@@ -34,7 +34,7 @@ Use `OverlayDropdownPreference` on OS3 and `GlassDropdownPreference` on OS4. Bot
 
 Place [ScalePreference.kt](../assets/examples/ScalePreference.kt), [SyncPolicy.kt](../assets/examples/SyncPolicy.kt), and [DialogFocus.kt](../assets/DialogFocus.kt) in one module and package. Call `ChoiceRows` inside the page `Scaffold` but outside the lazy list. The page owns the dialog and draft. The list decides which triggers to show. Pass the [page backdrop](surfaces.md#sampling) as `page`.
 
-If filtering can remove the trigger, bind `fallback` to a focusable control that stays on the page. Here **Show all** restores the list. The page supplies `visible` and `onShowAll`:
+The page supplies the current `percent` and `wifiOnly` values and updates them through `onScaleChange` and `onWifiOnlyChange`. If filtering can remove a trigger, bind `fallback` to a focusable control that stays on the page. Here `visible` controls row visibility and `onShowAll` restores the rows:
 
 ```kotlin
 val fallback = remember { FocusRequester() }

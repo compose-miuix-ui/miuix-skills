@@ -18,7 +18,7 @@ Measure from the start edge of the width-constrained content to the start of the
 | Full-width list in the [shared starter](../assets/Settings.kt) | Default `SmallTitle` inset of `28.dp` | `12.dp` card margin + `16.dp` row padding |
 | Form with `12.dp` padding on each side | `12.dp` parent padding + `16.dp` title padding | `12.dp` parent padding + `16.dp` row padding |
 
-For short groups, use [InsetSettingsGroup](../assets/examples/GroupedSettings.kt) to put the title and the entire card in one `Column`. Pass `insideMargin = PaddingValues(horizontal = 16.dp, vertical = 8.dp)` to the title. The outer `spacedBy` separates whole groups only, leaving `8.dp` between the bottom of the title text and the top of the card.
+For short groups, [InsetSettingsGroup](../assets/examples/GroupedSettings.kt) puts the title and card in one `Column`. The title uses `insideMargin = PaddingValues(horizontal = 16.dp, vertical = 8.dp)`. Apply `spacedBy` only between groups so the title stays `8.dp` above the card. Replace `securityRows()` and `appearanceRows()` with your app’s preference rows.
 
 ```kotlin
 Column(
@@ -48,6 +48,6 @@ Put [GroupedSettings.kt](../assets/examples/GroupedSettings.kt) in the same pack
 - **Order:** Outer margin → seam fill → background and corner clipping → inner padding. Use `squircleSurface` on the first and last segments to clip ripples. Draw only the background on middle segments. If a hairline remains, check whether an outer clip or offscreen layer cuts off the fill. Move animation clipping inside the seam fill layer.
 - **Dynamic rows:** Recompute the first and last rows after additions, removals, filtering or collapse. For enter and exit animations, combine hideable rows at either end with the nearest always-visible row in a single segment so they share corners. If only one row is always visible or all rows can hide, use one surface for the entire group. Avoid running list item placement animations while content expands or collapses within a row. Remove the group’s bottom spacing when the whole group collapses.
 
-Upstream rc07 includes `component/GroupedCardItems.kt` as sample code. For fixed rows, you can pass the segment modifier directly to the row’s root layout as in the upstream sample. If the row doesn’t accept a `modifier`, wrap it in a `Column` as in this example. `groupedCardItems`, `cardSegmentSurface` and `cardSegmentSeam` are not public library APIs.
+Apply the segment modifier once. If the row accepts a `modifier`, pass it to the row’s root. Otherwise, apply it to a wrapping `Column`. The bundled [settingsGroup](../assets/examples/GroupedSettings.kt) uses the wrapper, so the `row` slot only supplies content.
 
 To verify the result, switch between light and dark themes and toggle blur and smooth corners independently. Slowly scroll the seams past the top app bar, then expand and collapse the content. Look for horizontal lines within groups, strips of color outside groups and ripples that escape the card.

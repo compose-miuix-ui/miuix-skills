@@ -7,7 +7,7 @@ The examples use `0.9.5-rc07`. Keep `miuixVersion` in sync with the main library
 <a id="symbols"></a>
 ## miuix-icons-symbol: find icons and use them in bars
 
-Add `implementation("top.yukonga.miuix.kmp:miuix-icons-symbol:$miuixVersion")`. Check the name in the upstream icon browser or the `.icon.symbol` package in your IDE. Import `MiuixIcons` and the extension properties you use. `MiuixIcons.Symbol.Search` is a `VariableSymbol`.
+Add `implementation("top.yukonga.miuix.kmp:miuix-icons-symbol:$miuixVersion")`. Check the resolved library’s `top.yukonga.miuix.kmp.icon.symbol` package for available names. Import `MiuixIcons` from `top.yukonga.miuix.kmp.icon` and the extension property for each symbol. For example, importing `Search` makes `MiuixIcons.Symbol.Search` available as a `VariableSymbol`.
 
 - `Icon` uses `LocalContentColor` by default. Pass `tint = Color.Unspecified` to keep the original colors. In RTL, mirror only directional icons such as Back. Give standalone icon buttons a localized action label. Use `contentDescription = null` only if the parent control already has a label or the icon is purely decorative.
 - To draw a symbol directly, use `.symbol.Symbol` with a weight in `150f..700f`. If you omit `tint`, it uses the icon's built-in color or falls back to black. Specify a color explicitly in dark UIs.
@@ -35,7 +35,7 @@ For both OS3 and OS4, first distinguish [destinations from actions](navigation.m
 Choose spacing by button type. Keep it constant as the page scrolls or blur changes. Size the icons, not the touch targets.
 
 - **OS3:** Place `IconButton` controls directly in `TopAppBar.actions`. The borderless buttons already leave space around the `24.dp` icons. See [NotesActions](../assets/examples/NavigationIcons.kt).
-- **OS4:** Separate adjacent `GlassIconButton` surfaces with `Row(horizontalArrangement = Arrangement.spacedBy(8.dp))`, as in `GlassPage.kt`. Keep the gap even when the surfaces fade out. Use `28.dp` icons in both `GlassTopAppBar.actions` and `alternateActions`. See [GlassNotesActions](../assets/examples/GlassNavigation.kt).
+- **OS4:** In `GlassTopAppBar.actions` and `alternateActions`, use `Row(horizontalArrangement = Arrangement.spacedBy(8.dp))` to separate adjacent `GlassIconButton` controls. Keep the gap when the glass fades out. Size the icons to `28.dp`. See [GlassNotesActions](../assets/examples/GlassNavigation.kt).
 
 When sharing actions across styles, add the gap only in the glass branch. Spacing between buttons preserves the bar’s end inset, even with just one action.
 
@@ -43,13 +43,13 @@ When sharing actions across styles, add the gap only in the glass branch. Spacin
 ### Back buttons on detail pages
 
 - **OS3:** Pass `navigationIcon = { GoBack(onBack) }` to `TopAppBar`. [GoBack](../assets/examples/NavigationIcons.kt) uses `IconButton` and `MiuixIcons.Symbol.Back`.
-- **OS4:** Pass `navigationIcon = { GlassBackButton("Back", onBack) }` to `GlassTopAppBar`. [GlassBackButton](../assets/examples/GlassNavigation.kt) uses `GlassIconButton` to inherit the top app bar's material and button diameter. As in the upstream `GlassPage.kt` example, size the inner `ChevronBackward` to `28.dp` and keep the full button as the touch target.
+- **OS4:** Pass `navigationIcon = { GlassBackButton("Back", onBack) }` to `GlassTopAppBar`. [GlassBackButton](../assets/examples/GlassNavigation.kt) uses `GlassIconButton` to inherit the bar’s material and button diameter. Size only the inner `ChevronBackward` to `28.dp` so the full button remains tappable.
 - **Direction and semantics:** Mirror horizontally once in RTL. If the resource already mirrors itself, leave that behavior in place. Use a localized action label such as “Back” or “Cancel import”. Share exit logic with [system back](navigation.md#back). On a root page, use the navigation hierarchy to decide whether to show a back button.
 
 <a id="window"></a>
 ## miuix-window: desktop hosts and title bars
 
-`miuix-window` is for Desktop JVM only (Windows 10/11, macOS, and Linux). Upstream uses JDK 21. Keep the Compose Desktop runtime for the current platform and add `implementation("top.yukonga.miuix.kmp:miuix-window:$miuixVersion")` to the KMP desktop source set. For a standalone JVM module, use `miuix-window-desktop` instead.
+`miuix-window` is for Desktop JVM only (Windows 10/11, macOS, and Linux). Use JDK 21 to match the [rc07 toolchain](setup.md). Keep the Compose Desktop runtime for the current platform and add `implementation("top.yukonga.miuix.kmp:miuix-window:$miuixVersion")` to the KMP desktop source set. For a standalone JVM module, use `miuix-window-desktop` instead.
 
 1. Follow the [setup steps](setup.md) to prepare the shared sources, one style implementation, and [SettingsWindow.kt](../assets/desktop/SettingsWindow.kt), or generate them with `--window`. Apply `@OptIn(ExperimentalComposeUiApi::class)` locally to the entry point. If you already use `Window`, replace it with `MiuixWindow`.
 2. Let `application` own window state. Share [theme and smooth corners preferences](theme.md#corners) across windows. Each window manages its own focus, insets, and back stack. Wrap `MiuixWindow` in the theme and call `SettingsScreen` in the content. Draw a title bar only if the window uses custom decorations, isn't full screen, and has a positive title bar height.
@@ -68,4 +68,4 @@ Linux supports X11/XWayland and JBR's WLToolkit. If neither is available, `Linux
 --add-opens=java.desktop/java.awt=ALL-UNNAMED
 ```
 
-If you enable obfuscation in release builds, keep the JNA and window classes as described in the [window guide](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/docs/guide/miuix-window.md).
+**Release builds with ProGuard:** Keep the classes and members in `com.sun.jna.**` and `top.yukonga.miuix.kmp.window.**`. Preserve the names JNA uses for your library interfaces, callbacks and structure fields. Reuse rules already supplied by your packaging plugin. Launch the packaged app and test window dragging and controls. See [rc07 packaging rules](verify.md#sources) for comparison.

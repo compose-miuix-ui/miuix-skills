@@ -56,7 +56,7 @@
 <a id="checks"></a>
 ## 验证与复现
 
-在仓库根目录运行 `python3 tests/check.py`，离线检查双语文档配对、显式锚点、本地链接、代码示例、版本、生成参数、源码目录、依赖和已有输出保护。条件、默认值和例外的含义仍需逐项对照两版审查。`tests/` 位于技能安装包外。
+在仓库根目录运行 `python3 tests/check.py`，离线检查双语文档配对、锚点、本地链接、源码链接的版本和代码示例。脚本还检查生成参数、源码目录、依赖和已有输出保护。条件、默认值和例外的含义仍需逐项对照两版审查。`tests/` 位于技能安装包外。
 
 验证 `0.9.5-rc07` 模板时，准备 JDK 21、Android SDK 37.2 和 Gradle 9.9.4。选择一个新目录，使用已有的 Gradle Wrapper。默认从 Google Maven 和 Maven Central 解析依赖；若目标版本仅在本地发布，在生成工程的 `settings.gradle.kts` 中把本地 Maven 仓库加到 `dependencyResolutionManagement.repositories`，再执行第二条命令。
 

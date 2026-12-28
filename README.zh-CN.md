@@ -58,10 +58,10 @@ python3 .agents/skills/miuix/scripts/starter.py --platform kmp --theme os4 --lay
 
 将新目录中的源码和终端打印的依赖片段合入已有 Compose 模块。将模板的英文文案替换为项目的本地化资源。
 
-模板基于 [Miuix 0.9.5-rc07](https://github.com/compose-miuix-ui/miuix/tree/v0.9.5-rc07)，Android 需要[编译 SDK 37.2 或更高版本及返回事件宿主](docs/zh-CN/references/setup.md#android)。已有项目可先看[升级要点](docs/zh-CN/references/verify.md#upgrade)。
+模板基于 [Miuix 0.9.5-rc07](docs/zh-CN/references/verify.md#sources)，Android 需要[编译 SDK 37.2 或更高版本及返回事件宿主](docs/zh-CN/references/setup.md#android)。已有项目可先看[升级要点](docs/zh-CN/references/verify.md#upgrade)。
 
 ## 维护指南
 
-在同一次变更中同步更新英文规范和简体中文阅读版。两版都要区分 API 约束、设计建议和模板默认值。翻译时发现歧义，应同时澄清两版。安装包只包含 `skills/miuix`。
+在同一次变更中同步更新英文规范和简体中文阅读版。两版都要区分 API 约束、设计建议和模板默认值。翻译时发现歧义，应同时澄清两版。安装包只包含 `skills/miuix`。在各专题直接说明规则，链接到包内示例。仅供核对的源码链接集中放在[验收指南](docs/zh-CN/references/verify.md#sources)，并固定到对应版本。
 
 在本仓库运行 `python3 tests/check.py` 检查双语文档与生成器。桌面交互测试和 Android 构建步骤见[本地验证](CAPABILITIES.zh-CN.md#checks)。

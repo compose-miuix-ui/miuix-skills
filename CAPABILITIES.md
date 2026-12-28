@@ -56,7 +56,7 @@ Copy the files listed in each guide into the same package. [Runtime switching](s
 <a id="checks"></a>
 ## Local verification
 
-From the repository root, run `python3 tests/check.py` offline. It checks document pairs, explicit anchors, local links, code samples, versions, generator arguments, source directories, dependencies, and existing output protection. Review the meaning of conditions, defaults, and exceptions in both languages separately. The skill package excludes `tests/`.
+From the repository root, run `python3 tests/check.py` offline. It checks document pairs, anchors, local links, source link versions, and code samples. It also checks generator arguments, source directories, dependencies, and protection against overwriting existing output. Review the meaning of conditions, defaults, and exceptions in both languages separately. The skill package excludes `tests/`.
 
 To verify `0.9.5-rc07`, use JDK 21, Android SDK 37.2, and an existing Gradle 9.9.4 wrapper. Choose a new directory. Dependencies resolve from Google Maven and Maven Central by default. If the target version is only available locally, add the local Maven repository to `dependencyResolutionManagement.repositories` in the generated `settings.gradle.kts` before the second command.
 

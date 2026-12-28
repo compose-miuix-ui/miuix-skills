@@ -60,6 +60,8 @@ class PackageChecks(unittest.TestCase):
         pairs = self.document_pairs()
         english = {zh: en for en, zh in pairs.items()}
         anchors, links = {}, []
+        guide = self.skill / "references/verify.md"
+        sources = {guide: set(), pairs[guide]: set()}
         for doc in [*pairs, *english]:
             anchors[doc] = set()
             fence, columns, row = None, 0, 0
@@ -92,6 +94,10 @@ class PackageChecks(unittest.TestCase):
                 for link in re.findall(r"\]\(([^)]*)\)", line):
                     if not link.startswith(("https://", "http://")):
                         links.append((doc, link, where))
+                    elif english.get(doc, doc).is_relative_to(self.skill):
+                        self.assertTrue(doc in sources and "sources" in anchors[doc],
+                                        f"{where}: keep optional source links in verify.md#sources")
+                        sources[doc].add(link.replace("/docs/zh_CN/", "/docs/") if doc in english else link)
             self.assertIsNone(fence, doc)
             self.assertNotEqual(row, 1, doc)
         destinations = {doc: set() for doc in anchors}
@@ -109,6 +115,17 @@ class PackageChecks(unittest.TestCase):
             if anchor:
                 self.assertIn(unquote(anchor), anchors.get(target, ()), where)
             destinations[doc].add((target, unquote(anchor)))
+
+        # Offline: check the release pin and bilingual targets, not network availability.
+        self.assertTrue(sources[guide], "Missing versioned source links")
+        self.assertEqual(sources[guide], sources[pairs[guide]])
+        entry = (self.skill / "SKILL.md").read_text(encoding="utf-8")
+        for url in sources[guide]:
+            if re.search(r"/commit/[0-9a-f]{40}$", url):
+                continue
+            tag = re.search(r"/(?:blob|tree)/v(\d+\.\d+\.\d+[^/]*)", url)
+            self.assertIsNotNone(tag, f"Pin the source link to a release: {url}")
+            self.assertIn(f"`{tag[1]}`", entry, url)
 
         for en, zh in pairs.items():
             with self.subTest(guide=en.name):

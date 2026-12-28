@@ -58,10 +58,10 @@ python3 .agents/skills/miuix/scripts/starter.py --platform kmp --theme os4 --lay
 
 Merge the generated sources and the Gradle snippet printed to the terminal into an existing Compose module. Replace the starter's English labels with your project's localized resources.
 
-The starter targets [Miuix 0.9.5-rc07](https://github.com/compose-miuix-ui/miuix/tree/v0.9.5-rc07). Android requires [compile SDK 37.2 or later and a back event host](skills/miuix/references/setup.md#android). For existing projects, see [upgrade notes](skills/miuix/references/verify.md#upgrade).
+The starter targets [Miuix 0.9.5-rc07](skills/miuix/references/verify.md#sources). Android requires [compile SDK 37.2 or later and a back event host](skills/miuix/references/setup.md#android). For existing projects, see [upgrade notes](skills/miuix/references/verify.md#upgrade).
 
 ## Maintain the guides
 
-Update the English instructions and the Simplified Chinese reading edition in the same change. Keep API constraints, recommendations, and starter defaults distinct in both. If a translation reveals an ambiguity, clarify both versions. Only `skills/miuix` ships with the skill.
+Update the English instructions and the Simplified Chinese reading edition in the same change. Keep API constraints, recommendations, and starter defaults distinct in both. If a translation reveals an ambiguity, clarify both versions. Only `skills/miuix` ships with the skill. Explain each rule where it applies and link to bundled examples. Keep optional, versioned source links in [the verification guide](skills/miuix/references/verify.md#sources).
 
 Run `python3 tests/check.py` here to check both editions and the generator. See [local verification](CAPABILITIES.md#checks) for desktop interactions and Android builds.

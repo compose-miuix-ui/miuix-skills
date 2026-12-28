@@ -28,10 +28,10 @@ Use a navigation bar for peer destinations, a tab row for categories within a sc
 <a id="dual-style"></a>
 ### Switch styles at runtime
 
-Start with a [generated single-style settings screen](setup.md). Add [DualStyle.kt](../assets/examples/DualStyle.kt) and the other style's `SettingsShell.kt` to the same source set and package in the original module. Name the two style files `Os3Shell.kt` and `Os4Shell.kt` respectively. Keep one copy each of `Settings.kt` and `DialogFocus.kt` and combine the dependencies for both styles.
+Start with a [single-style starter](setup.md). Keep one [Settings.kt](../assets/Settings.kt) and one [DialogFocus.kt](../assets/DialogFocus.kt). Put [DualStyle.kt](../assets/examples/DualStyle.kt) and both style implementations in the same source set and package. Name the [OS3 file](../assets/os3/SettingsShell.kt) `Os3Shell.kt` and the [OS4 file](../assets/os4/SettingsShell.kt) `Os4Shell.kt` to avoid a JVM file class conflict. Include both styles’ dependencies.
 
 - If the starter owns the theme, replace `SettingsApp` with `DualStyle(value, onChange, style)`.
-- If the host already provides the theme (as in `SettingsWindow.kt`), extract the example’s `SettingsHost` and `when (style)` into a screen composable in the shared module. Call it instead of `SettingsScreen`, passing through `modifier` and `windowInsets` without nesting another `SettingsTheme`.
+- If the host already provides the theme (as in [SettingsWindow.kt](../assets/desktop/SettingsWindow.kt)), extract the example’s `SettingsHost` and `when (style)` into a screen composable in the shared module. Call it instead of `SettingsScreen`, passing through `modifier` and `windowInsets` without nesting another `SettingsTheme`.
 
 The caller owns the style (`SettingsStyle.OS3` or `SettingsStyle.OS4`), app data and navigation stack. The screen host retains the current tab, scroll state and draft name. Bars, overlays and backdrops are recreated when the style changes.
 
@@ -45,6 +45,8 @@ Keep both bars in composition in the same bottom slot and switch between them wi
 
 <a id="sampling"></a>
 ## OS4: which layer each component samples
+
+`bars`, `behindRail` and `page` are backdrop variables in the [OS4 starter](../assets/os4/SettingsShell.kt). Record the full area the control can cover, including during transitions.
 
 | Consumer | What to record | What to exclude |
 | --- | --- | --- |

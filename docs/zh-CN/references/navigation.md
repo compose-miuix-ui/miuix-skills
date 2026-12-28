@@ -18,7 +18,7 @@ implementation("top.yukonga.miuix.kmp:miuix-nav:$miuixVersion")
 implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:$serializationVersion")
 ```
 
-rc07 的 `rememberNavController` 和 `entry` 使用 JVM 21 内联字节码。Android 和 Desktop 的 Java、Kotlin 编译目标都要对齐到 21，可用 `kotlin { jvmToolchain(21) }`。仅更换 Gradle 运行时 JDK 不会覆盖显式编译目标。上游使用 Kotlin `2.5.0`、`serializationVersion = "1.13.0"`。Android 返回依赖与配置见[宿主要求](setup.md#android)。
+rc07 的 `rememberNavController` 和 `entry` 使用 JVM 21 内联字节码。Android 和 Desktop 的 Java、Kotlin 编译目标都要对齐到 21，可用 `kotlin { jvmToolchain(21) }`。仅更换 Gradle 运行时 JDK 不会覆盖显式编译目标。rc07 依赖示例采用 Kotlin `2.5.0` 和 `serializationVersion = "1.13.0"`。Android 返回依赖与配置见[宿主要求](setup.md#android)。
 
 ### 路由、页面身份与恢复
 

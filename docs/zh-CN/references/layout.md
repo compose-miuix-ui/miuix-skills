@@ -79,7 +79,7 @@
 
 - **切换页面**：`GlassNavigationBar` 拖动时预览，松手后提交，取消后恢复原选择。`capsuleMaxWidth = GlassNavigationBarDefaults.maxWidth(items.size)` 按项数限制胶囊宽度，尾部 `trailingAction` 和间距另算。
 - **操作选中内容**：[GlassSelectionBars](../../../skills/miuix/assets/examples/GlassNavigation.kt) 在同一底部槽位用 `visible` 切换导航栏和 `GlassActionBar`，保留两栏的项目与采样源到退场结束。操作索引交给 `onAction`，保持原导航选中项。宽屏已有侧栏时，可单独放操作栏。
-- **嵌入操作栏**：示例按整窗处理。若父层已消费部分底距或手动传入安全区，给两栏都设 `defaultWindowInsetsPadding = false`，在共同外层用 `Modifier.bottomBarPadding(safe, floating = true)` 统一避让。`safe` 按[父层消费方式](#insets)传入。
+- **嵌入操作栏**：示例按整窗处理。若父层已消费部分底距或手动传入安全区，给两栏都设 `defaultWindowInsetsPadding = false`，在共同外层用模板中的 [bottomBarPadding](../../../skills/miuix/assets/Settings.kt) 统一避让：`Modifier.bottomBarPadding(safe, floating = true)`。`safe` 按[父层消费方式](#insets)传入。
 
 <a id="top-bar"></a>
 ## 顶栏与内容联动
@@ -93,7 +93,7 @@
 - **OS4 侧栏**：通过 `GlassTopAppBar.contentModifier` 移动顶栏内容，正文同步避让，模糊带保持全宽。在 `WindowInsets.getLeft/getRight` 中按布局方向将 `progress` 应用于 start 侧。
 - **对齐上下边缘**：顶栏和侧栏共用 `safe.union(WindowInsets(top = GlassNavigationRailDefaults.MinTopInset))`。默认最小顶距 `8.dp`，加上 `CollapsedTop` 后按钮与胶囊距窗顶至少 `12.dp`。展开侧栏的底距取安全底距与 `Margin` 的较大值。手动接管时，组件内部已留 `Margin`，外层用 `exclude(WindowInsets(bottom = GlassNavigationRailDefaults.Margin))` 补差额。
 - **折叠胶囊**：显示玻璃侧栏时用 `titleAlpha = { rail.progress }`。收起且 `collapsedWidth > 0.dp` 时给 `centerObstructionStart` 传 `collapsedStart`，否则传 `Dp.Unspecified`。检查返回键、操作按钮和搜索框。
-- **搜索避让**：没有玻璃侧栏时，`searchTopPadding` 返回 `0.dp`。有侧栏时返回 `(extra + CollapsedTop + CollapsedHeight + 4.dp) * (1f - rail.progress)`，结果列表同步避让。`topInsets` 传原始顶部安全区时，`extra = (MinTopInset - safeTop).coerceAtLeast(0.dp)`；已含最小顶距时，`extra` 为零。
+- **搜索避让**：给 `GlassSearchOverlay` 的 `searchTopPadding` 传入计算额外顶距的函数。常量取自 `GlassNavigationRailDefaults`。没有玻璃侧栏时返回 `0.dp`，有侧栏时返回 `(extra + CollapsedTop + CollapsedHeight + 4.dp) * (1f - rail.progress)`，结果列表同步避让。`topInsets` 传原始顶部安全区时，`extra = (MinTopInset - safeTop).coerceAtLeast(0.dp)`；已含最小顶距时，`extra` 为零。
 
 <a id="overscroll"></a>
 ## 纵向与横向越界回弹
@@ -144,7 +144,9 @@ LazyColumn(
 
 ## 何时拆主从双栏
 
-设置目录、会话或文件列表与详情都放得下时再分栏。用窗口宽度减去两侧安全区和侧栏**目标**占宽，得到 `available`。仅当父层已按目标值预留这些空间时，才直接使用子窗格宽度。若父层按动画进度调整侧栏占位，从添加动态内距之前的宽度扣除目标占宽，不直接用当前帧的子窗格宽度。下例取值来自 Mishka，可按内容调整：
+列表和详情都放得下时再分栏。用窗口宽度减去两侧安全区和侧栏的**目标**占宽，得到 `available`。若父层已按目标值预留这些空间，就直接用剩余宽度。侧栏动画期间按目标占宽判断，避免按逐帧变化的宽度反复切换布局。
+
+下例用[宽屏条件](#breakpoints)判断 `wide`，列表至少需要 `360.dp`，详情至少需要 `400.dp`，分隔线另占 `1.dp`。最小宽度由内容决定，这些数值不是库的固定断点。
 
 ```kotlin
 val split = wide && available >= 360.dp + 1.dp + 400.dp

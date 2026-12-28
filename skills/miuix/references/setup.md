@@ -4,7 +4,7 @@
 
 Check the UI module, `settings.gradle.kts` and the version catalog. Use `top.yukonga.miuix.kmp:<module>:<version>` with the same version for all Miuix modules. Keep the project's Compose compiler and runtime, and check that the repositories include `google()` and `mavenCentral()`.
 
-The starters target `0.9.5-rc07`. Upstream uses Kotlin 2.5.0, Compose Multiplatform 1.13.0 and JDK 21. For an existing project, adapt the starter to the [version the project resolves](verify.md). If the project targets Android, check the [compile SDK and host requirements](#android) first.
+The starter targets `0.9.5-rc07`. The [rc07 build](verify.md#sources) uses Kotlin 2.5.0, Compose Multiplatform 1.13.0 and JDK 21. Match the starter to the [version your project resolves](verify.md#version). For Android, check the [compile SDK and host requirements](#android) first.
 
 | Project | Source directory | Where to declare dependencies | Example modules |
 | --- | --- | --- | --- |
@@ -24,7 +24,7 @@ Use the base names below for Miuix modules in KMP. Append `-android` in Android-
 
 ## Generate a starter or integrate it manually
 
-Run the installed [generator](../scripts/starter.py) from the target project's root. Point `--out` at a directory that doesn't exist yet. This command assumes a project-level `.agents` installation:
+Use Python 3.9+ to run the installed [generator](../scripts/starter.py) from the target project’s root. Point `--out` at a directory that doesn't exist yet. This command assumes a project-level `.agents` installation:
 
 ```sh
 python3 .agents/skills/miuix/scripts/starter.py --platform android --theme os3 --layout adaptive --package app.example.settings --out generated-settings
@@ -36,7 +36,7 @@ The script writes the source files under `src/` in the new directory and prints 
 - **Package:** Separate `--package` segments with dots. Start each segment with an ASCII letter and use only ASCII letters, digits, and underscores after it. The generator rejects Kotlin hard keywords and the `kotlin` root package. For KMP and JVM, it also rejects the `java` root package.
 - **Window:** `--window` generates a [desktop entry point](../assets/desktop/SettingsWindow.kt) for `jvm` or for `kmp` with a desktop JVM target. Only `--platform kmp --window` accepts `--jvm-target`. Its default `desktop` matches `jvm("desktop")`. Pass `jvm` for `jvm()` or `workstation` for `jvm("workstation")`.
 - **Single module:** Merge the files and dependencies into the existing Compose module. For KMP, put the snippet after the target declarations and the window dependency only in the matching JVM source set.
-- **Multiple modules:** Put the `commonMain` sources and dependencies in the shared module. `Settings.mode` exposes `ColorSchemeMode`, so export `miuix-ui` with `api`. The desktop launcher module depends on the shared module and contains `SettingsWindow.kt`, the [window dependency](optional.md#window) and the Desktop runtime. For a JVM-only launcher module, use `src/main/kotlin` and `miuix-window-desktop`. Use `implementation` for dependencies internal to a module.
+- **Multiple modules:** Put the `commonMain` sources and dependencies in the shared module. `Settings.mode` exposes `ColorSchemeMode`, so export `miuix-ui` with `api`. The desktop launcher module depends on the shared module and contains [SettingsWindow.kt](../assets/desktop/SettingsWindow.kt), the [window dependency](optional.md#window) and the Desktop runtime. For a JVM-only launcher module, use `src/main/kotlin` and `miuix-window-desktop`. Use `implementation` for dependencies internal to a module.
 
 **Manual integration:** Put [Settings.kt](../assets/Settings.kt), [DialogFocus.kt](../assets/DialogFocus.kt) and one style implementation ([OS3](../assets/os3/SettingsShell.kt) or [OS4](../assets/os4/SettingsShell.kt)) in the same module and package. For OS4, change the default call in `SettingsHost` from `Os3Shell()` to `Os4Shell()`. For a fixed bottom bar, set `AdaptiveLayout` to `false`. The generator applies both choices from your arguments. Include both styles only if you need to [switch at runtime](surfaces.md#dual-style).
 
@@ -60,7 +60,7 @@ If the app already has a root theme, merge [the colors and corners from Settings
 | State | Owner and restoration |
 | --- | --- |
 | App preferences | Use a settings repository to persist stable IDs and user choices, restore them after a restart, and share them across windows. |
-| Demo parameters | The demo page uses `remember` for settings such as material previews and individual bar styles. They can reset to the demo defaults when you return. |
+| Preview controls | If a material or bar style is only a preview, keep it in `remember` on the page. It resets when the page leaves composition, without changing saved preferences. |
 | Temporary interactions | Use `remember` for drag previews. For dialog visibility and drafts that must survive recreation, use `rememberSaveable` and `rememberTextFieldState` at page scope. For edits that require confirmation, persist only after the user confirms. |
 
 **Updating an older starter:** `onChange` in `SettingsApp` and `SettingsScreen` now takes a `SettingsUpdate`, i.e. `(Settings) -> Settings`, instead of a complete `Settings` value. In the in-memory example, replace `{ value = it }` with `{ update -> value = update(value) }`. This change is specific to this repository's starter, not a Miuix library upgrade.
@@ -72,7 +72,7 @@ The `remember` demo keeps preferences only in the current composition. The page 
 <a id="android"></a>
 ## Android compile SDK and host
 
-The rc07 Android AARs require **compile SDK 37.2 or higher** for both Android-only modules and KMP Android targets. Upstream uses AGP 9.5.3 and specifies the minor version inside the module's `android { … }` block:
+The rc07 Android AARs require **compile SDK 37.2 or higher** for both Android-only modules and KMP Android targets. With AGP 9.5.3, specify the minor version in the module’s `android { … }` block:
 
 ```kotlin
 compileSdk {
@@ -82,7 +82,7 @@ compileSdk {
 
 Set `targetSdk` according to the app's release plan. `minSdk` determines which Android versions can install the app. Standard modules start at API 24 and Blur at API 33. A manifest override affects only the `minSdk` merge.
 
-**Back handling:** Even in the settings starter alone, opening the name dialog registers a `NavigationBackHandler`. Upstream uses `ComponentActivity` from `androidx.activity:activity-compose:1.13.1` to provide `NavigationEventDispatcherOwner`. In a mixed View/Compose or custom host, first check that `LocalNavigationEventDispatcherOwner.current` is available. Then open the dialog, use system Back and reopen it.
+**Back handling:** The starter’s name dialog registers a `NavigationBackHandler`. On Android, provide a `NavigationEventDispatcherOwner` through the host, for example `ComponentActivity` with `androidx.activity:activity-compose:1.13.1`. In a mixed View/Compose or custom host, check `LocalNavigationEventDispatcherOwner.current`. Open the dialog, dismiss it with system Back and reopen it.
 
 **Window:** Call `enableEdgeToEdge()` and `setContent` in the Activity. For text input, check `android:windowSoftInputMode="adjustResize"`. Standalone pages fill the window. Embedded pages account for the [remaining insets](layout.md#insets).
 

@@ -2,15 +2,14 @@
 
 [English](../../../skills/miuix/references/verify.md) · [中文目录](../SKILL.zh-CN.md)
 
-## 依据优先级
+<a id="version"></a>
+## 核对实际版本
 
-1. **工程实际解析的制品**。检查 UI 模块、目标 variant、版本目录、锁文件和 `includeBuild` 替换。优先用 IDE 或匹配的源码包确认包名、重载、接收者、宿主和回调。
-2. **对应 tag 或 commit**。本技能基于 [v0.9.5-rc07](https://github.com/compose-miuix-ui/miuix/tree/v0.9.5-rc07)（[b461048b](https://github.com/compose-miuix-ui/miuix/commit/b461048b56b03983076a7c86d242410c8a1d3553)）。查阅同版[应用示例](https://github.com/compose-miuix-ui/miuix/tree/v0.9.5-rc07/example/shared/src/commonMain/kotlin)和[中文指南](https://github.com/compose-miuix-ui/miuix/tree/v0.9.5-rc07/docs/zh_CN/guide)。跟进 `main` 或[在线文档](https://compose-miuix-ui.github.io/miuix/zh_CN/)时，先核对与工程依赖的差异。
-3. **应用实践**。参考项目的组织方式。`AdaptiveTopAppBar`、`AppPageInsets`、`groupedCardItems` 都是应用内部实现，接入时优先复用目标项目的同类代码。
+1. **确认工程解析的制品**。检查 UI 模块与目标构建变体，核对版本目录、锁文件和 `includeBuild` 替换。用 IDE 或同版源码包确认包名、重载、接收者、宿主和回调。
+2. **复用应用结构**。先定位应用的主题、导航宿主和边距处理。示例展示如何组合 API，示例应用自定义的辅助函数不是库导出的接口。优先复用应用中的同类实现，或改写专题链接的随包示例。
+3. **核对该版本提供的组件**。两代样式的标准设置行都优先用 [Preference 组件](preferences.md#rows)。[OS4 采样表面](surfaces.md#sampling)先查 Glass 封装，只组合缺失的行为。若当前版本缺少所需材质或宿主，说明限制。
 
-上游示例可按问题定位：`AppContent.kt` 看导航层级，`utils/PageUtils.kt` 看边距和采样，`GlassPage.kt` 看玻璃表面，`component/GroupedCardItems.kt` 看拼接补色。对照实际应用时，先找它已有的宿主、边距和主题逻辑。
-
-新工程选满足需求的同版发布件。升级时核对弃用、模块迁移、平台门槛和已有补丁。非采样行先查 Preference；OS4 采样表面先查 Glass。只有缺少对应封装时才按[选型规则](preferences.md#rows)组装，缺少材质或宿主时说明版本限制。
+新工程选择满足要求的 Miuix 版本，各模块保持一致。升级前核对弃用、模块迁移、平台门槛和本地补丁。仅在需要时查阅[同版源码](#sources)。
 
 <a id="upgrade"></a>
 ## 升级到 0.9.5-rc07
@@ -31,7 +30,7 @@
 
 - **API 约束**：以目标版本的签名和实现为准。例如 `GlassSegmentedTabRow` 要求非空源，按[回退方式](surfaces.md#fallback)检查实际录制和绘制。
 - **应用实现**：对照用户可见的承诺。例如开关说明覆盖顶底栏，关闭后自定义底栏仍绘制模糊，就要检查该分支是否读取了偏好。
-- **产品或演示选择**：断点、底栏样式和演示组合以项目需求为准。指出具体影响后再判断是否需要修改。
+- **设计选择**：断点、底栏样式和组件组合以项目需求为准。指出具体影响后再判断是否需要修改。
 
 报告写明触发条件、源码位置、影响和建议，区分静态推断与运行时复现。
 
@@ -43,7 +42,7 @@
 | --- | --- |
 | 接入 | 用生成的 Gradle 片段验证源集及消费模块访问 `Settings.mode`。两套模板都有 Preference，纯 OS3 仅用普通组件和 Blur。Android 另查 [AAR 编译门槛、合并清单和返回宿主](setup.md#android)。 |
 | 选型 | 检查开关、滑杆、复选、单选和跳转行是否优先复用 Preference。OS4 的下拉、弹窗、面板和菜单先核对目标版本已有的 Glass 封装。双样式切回 OS3 时只创建普通组件；切换中保留选中项、列表位置与输入草稿。 |
-| 主题 | 对已接入存储的应用，连续修改两个字段，等异步回写后重启并核对两个值。分别切换模糊和圆角，检查普通表面、自绘和可配置的玻璃形状。演示参数按约定重置。 |
+| 主题 | 对已接入存储的应用，连续修改两个字段，等异步回写后重启并核对两个值。分别切换模糊和圆角，检查普通表面、自绘和可配置的玻璃形状。仅用于预览的调整不应改动已保存的偏好。 |
 | Monet | 核对平台色与显式种子色。用同一种子色从 `TonalSpot` 的 2025 切到 `Rainbow`、`Cmf` 再切回，显示值依次为 2021、2026、2025。 |
 | Android 宿主 | 按实际入口打开名称弹窗，系统返回后重开。让应用与系统使用相反的明暗模式，确认系统栏图标清晰。切换语言或旋转后，核对偏好、详情栈、草稿、触摸和键盘输入。混合 View 宿主检查 Insets 与 IME 回调。 |
 | 宽窄切换 | 改变窗口形态。自适应模式下，分别跨过 `600.dp` 可用宽度、`840.dp` 和 `1200.dp` 父级宽度。最后一个阈值控制侧栏展开。检查表单宽度、导航占位和标题避让。保留列表位置、选中项和草稿。同一宽度区间内重建，分别验证 OS4 侧栏能恢复手动展开和收起状态。 |
@@ -76,3 +75,13 @@
 | 图标与窗口 | 核对图标操作名称、明暗和 RTL。JVM 测试拖动、最大化、全屏；分别从父窗口和独立子窗口打开弹窗和菜单，确认各自承载。使用默认装饰时，Linux 回退后只显示系统标题栏。 |
 
 性能变更用相同数据和操作比较组合、测量与帧耗时。交付时区分编译、渲染、交互和真机结果，列出未覆盖的目标。
+
+<a id="sources"></a>
+## 按需核对 rc07 源码
+
+操作步骤和 Kotlin 示例已随技能安装。下列链接指向 Miuix [v0.9.5-rc07](https://github.com/compose-miuix-ui/miuix/tree/v0.9.5-rc07)（[b461048b](https://github.com/compose-miuix-ui/miuix/commit/b461048b56b03983076a7c86d242410c8a1d3553)），不是包内文件。若应用解析到其他版本，改查对应标签或提交，不以 `main` 为准。
+
+- **构建与兼容性**：[版本目录](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/gradle/libs.versions.toml)、[接入指南](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/docs/zh_CN/guide/getting-started.md)
+- **图标与桌面**：[符号图标](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/docs/zh_CN/guide/icons.md)、[窗口接入与 ProGuard](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/docs/zh_CN/guide/miuix-window.md)
+- **导航与布局**：[导航层级与栏位布局](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/example/shared/src/commonMain/kotlin/AppContent.kt)、[边距与顶栏](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/example/shared/src/commonMain/kotlin/utils/PageUtils.kt)
+- **材质与列表**：[设置页与模糊](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/example/shared/src/commonMain/kotlin/SettingsPage.kt)、[玻璃表面](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/example/shared/src/commonMain/kotlin/GlassPage.kt)、[拼接卡片与接缝](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/example/shared/src/commonMain/kotlin/component/GroupedCardItems.kt)

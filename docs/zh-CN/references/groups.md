@@ -20,7 +20,7 @@
 | [共享模板](../../../skills/miuix/assets/Settings.kt)的全宽列表 | `SmallTitle` 默认缩进 `28.dp` | 卡片外距 `12.dp` + 行内距 `16.dp` |
 | 左右已留 `12.dp` 的表单 | 父级 `12.dp` + 标题内距 `16.dp` | 父级 `12.dp` + 行内距 `16.dp` |
 
-短组用 [InsetSettingsGroup](../../../skills/miuix/assets/examples/GroupedSettings.kt) 把标题和整张卡片放在同一个 `Column` 内。标题传 `insideMargin = PaddingValues(horizontal = 16.dp, vertical = 8.dp)`。外层 `spacedBy` 只分隔组，标题下缘到卡片顶边仍为 `8.dp`。
+短组用 [InsetSettingsGroup](../../../skills/miuix/assets/examples/GroupedSettings.kt) 将标题和卡片放进同一个 `Column`。标题使用 `insideMargin = PaddingValues(horizontal = 16.dp, vertical = 8.dp)`。外层 `spacedBy` 只分隔组，标题下缘到卡片顶边仍为 `8.dp`。将 `securityRows()` 和 `appearanceRows()` 换成应用的设置行。
 
 ```kotlin
 Column(
@@ -50,6 +50,6 @@ Column(
 - **顺序**：外距 → 补色 → 背景与圆角裁切 → 内距。首尾用 `squircleSurface` 裁住涟漪，中段只画背景。若仍有细线，检查外层裁切或离屏层是否截断补色，将动画裁切移到补色层以内。
 - **动态行**：增删、过滤和折叠后重算首尾。有进退动画时，把可隐藏的首尾行与最近的常驻行合为一段，共用圆角。只有一行常驻或全部可隐藏时，整组共用一个表面。行内展开、收起时避免叠加列表项位移动画。整组收起时移除组底距。
 
-上游 rc07 的 `component/GroupedCardItems.kt` 是示例代码。固定行可像上游那样把分段修饰符直接传给行的根布局；若行不接收 `modifier`，沿用本例的 `Column` 包裹。`groupedCardItems`、`cardSegmentSurface` 和 `cardSegmentSeam` 都不是库的公开 API。
+每段只应用一次分段修饰符。行组件接受 `modifier` 时可直接传给行的根布局，否则用 `Column` 包裹并在外层应用。随包的 [settingsGroup](../../../skills/miuix/assets/examples/GroupedSettings.kt) 采用后者，`row` 插槽只需提供行内容。
 
 验收时分别切换明暗、模糊与平滑圆角，让接缝缓慢滚过顶栏，再展开、收起，检查组内横线、组外色条和涟漪越界。

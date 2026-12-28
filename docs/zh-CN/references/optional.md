@@ -9,7 +9,7 @@
 <a id="symbols"></a>
 ## miuix-icons-symbol：查找图标并接入栏位
 
-添加 `implementation("top.yukonga.miuix.kmp:miuix-icons-symbol:$miuixVersion")`。在上游图标浏览器或 IDE 的 `.icon.symbol` 包确认名称，导入 `MiuixIcons` 和所用的扩展属性。`MiuixIcons.Symbol.Search` 的类型是 `VariableSymbol`。
+添加 `implementation("top.yukonga.miuix.kmp:miuix-icons-symbol:$miuixVersion")`。在工程实际解析的 `top.yukonga.miuix.kmp.icon.symbol` 包中查找图标名。从 `top.yukonga.miuix.kmp.icon` 导入 `MiuixIcons`，再导入所需图标的扩展属性。例如，导入 `Search` 后即可使用 `VariableSymbol` 类型的 `MiuixIcons.Symbol.Search`。
 
 - `Icon` 默认跟随 `LocalContentColor`，保留原色传 `tint = Color.Unspecified`。RTL 仅镜像返回等方向性图标。独立图标按钮要有本地化操作名称；父控件已有名称或图标纯装饰时才用 `contentDescription = null`。
 - 直接绘制用 `.symbol.Symbol`，字重范围为 `150f..700f`。省略 `tint` 时优先使用图标内置色，缺少内置色时回退到黑色。暗色界面显式指定颜色。
@@ -37,7 +37,7 @@ OS3 和 OS4 都先区分[目的地与操作](navigation.md#tabs)。例如“设�
 间距由按钮类型决定，不随页面滚动或模糊开关变化。只调整图标尺寸，保留完整的点击范围。
 
 - **OS3**：在 `TopAppBar.actions` 中直接并排放置 `IconButton`。默认按钮没有外轮廓，`24.dp` 图标周围已有留白。见 [NotesActions](../../../skills/miuix/assets/examples/NavigationIcons.kt)。
-- **OS4**：按 `GlassPage.kt` 的做法，用 `Row(horizontalArrangement = Arrangement.spacedBy(8.dp))` 隔开相邻 `GlassIconButton` 的玻璃表面。即使表面淡出也保留间距。`GlassTopAppBar.actions` 和 `alternateActions` 均使用 `28.dp` 图标。见 [GlassNotesActions](../../../skills/miuix/assets/examples/GlassNavigation.kt)。
+- **OS4**：在 `GlassTopAppBar.actions` 和 `alternateActions` 中，用 `Row(horizontalArrangement = Arrangement.spacedBy(8.dp))` 排列相邻的 `GlassIconButton`。玻璃表面淡出时仍保留间距。图标尺寸用 `28.dp`。见 [GlassNotesActions](../../../skills/miuix/assets/examples/GlassNavigation.kt)。
 
 两代共用一组操作时，只在玻璃按钮分支加间距。间距只留在按钮之间，剩一个按钮时仍保留顶栏原有的末端边距。
 
@@ -45,13 +45,13 @@ OS3 和 OS4 都先区分[目的地与操作](navigation.md#tabs)。例如“设�
 ### 详情页返回按钮
 
 - **OS3**：在 `TopAppBar` 中传 `navigationIcon = { GoBack(onBack) }`。[GoBack](../../../skills/miuix/assets/examples/NavigationIcons.kt) 用 `IconButton` 和 `MiuixIcons.Symbol.Back`。
-- **OS4**：在 `GlassTopAppBar` 中传 `navigationIcon = { GlassBackButton("Back", onBack) }`。[GlassBackButton](../../../skills/miuix/assets/examples/GlassNavigation.kt) 用 `GlassIconButton` 继承顶栏材质和按钮直径。按上游 `GlassPage.kt` 示例，将内部的 `ChevronBackward` 设为 `28.dp`，保留整个按钮的点击范围。
+- **OS4**：在 `GlassTopAppBar` 中传 `navigationIcon = { GlassBackButton("Back", onBack) }`。[GlassBackButton](../../../skills/miuix/assets/examples/GlassNavigation.kt) 用 `GlassIconButton` 继承顶栏材质和按钮直径。只将内部的 `ChevronBackward` 设为 `28.dp`，保留整个按钮的点击范围。
 - **方向与语义**：RTL 下水平镜像一次，资源自带镜像时沿用资源行为。操作名称用本地化文本，如“返回”或“取消导入”。按钮和[系统返回](navigation.md#back)共用退出逻辑，根页按导航层级决定是否显示返回按钮。
 
 <a id="window"></a>
 ## miuix-window：桌面宿主与标题栏
 
-`miuix-window` 仅用于 Desktop JVM（Windows 10/11、macOS、Linux）。上游用 JDK 21。保留 Compose Desktop 当前平台运行时，在 KMP 桌面源集添加 `implementation("top.yukonga.miuix.kmp:miuix-window:$miuixVersion")`。纯 JVM 模块改用 `miuix-window-desktop`。
+`miuix-window` 仅用于 Desktop JVM（Windows 10/11、macOS、Linux）。使用 JDK 21 可与 [rc07 工具链](setup.md)保持一致。保留 Compose Desktop 当前平台运行时，在 KMP 桌面源集添加 `implementation("top.yukonga.miuix.kmp:miuix-window:$miuixVersion")`。纯 JVM 模块改用 `miuix-window-desktop`。
 
 1. 按[接入步骤](setup.md)准备共享源码、一套样式实现和 [SettingsWindow.kt](../../../skills/miuix/assets/desktop/SettingsWindow.kt)，或用 `--window` 生成。入口局部标注 `@OptIn(ExperimentalComposeUiApi::class)`。已有 `Window` 时用 `MiuixWindow` 替换它。
 2. `application` 持有窗口状态。多个窗口共享[主题与圆角偏好](theme.md#corners)，各自管理焦点、边距和导航栈。把主题放在 `MiuixWindow` 外，正文调用 `SettingsScreen`。窗口使用自绘装饰、处于非全屏状态且标题栏高度大于零时才绘制标题栏。
@@ -70,4 +70,4 @@ Linux 支持 X11/XWayland 和 JBR 的 WLToolkit。两者都不可用时，`Linux
 --add-opens=java.desktop/java.awt=ALL-UNNAMED
 ```
 
-发布包启用混淆时按[窗口指南](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/docs/zh_CN/guide/miuix-window.md)保留 JNA 和窗口类。
+**发布版使用 ProGuard 时**：保留 `com.sun.jna.**` 和 `top.yukonga.miuix.kmp.window.**` 中的类及成员。应用自定义的库接口、回调和结构体字段也要保留原名，供 JNA 查找。打包插件已提供的规则可直接复用。启动打包后的应用，验证窗口拖动和窗口控制按钮。需要对照时见 [rc07 打包规则](verify.md#sources)。

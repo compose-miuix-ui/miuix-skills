@@ -1,14 +1,13 @@
 # Version and acceptance checks
 
-## Which sources to trust
+<a id="version"></a>
+## Check the version in use
 
-1. **The artifacts the project resolves.** Check the UI module, target variant, version catalog, lockfiles and `includeBuild` substitutions. Prefer the IDE or matching source archives to confirm package names, overloads, receivers, hosts and callbacks.
-2. **The matching tag or commit.** This skill targets [v0.9.5-rc07](https://github.com/compose-miuix-ui/miuix/tree/v0.9.5-rc07) ([b461048b](https://github.com/compose-miuix-ui/miuix/commit/b461048b56b03983076a7c86d242410c8a1d3553)). See the [sample app](https://github.com/compose-miuix-ui/miuix/tree/v0.9.5-rc07/example/shared/src/commonMain/kotlin) and [guide](https://github.com/compose-miuix-ui/miuix/tree/v0.9.5-rc07/docs/guide) for that release. Before following `main` or the [online docs](https://compose-miuix-ui.github.io/miuix/), check what differs from the project's dependencies.
-3. **App conventions.** Follow the project's structure. `AdaptiveTopAppBar`, `AppPageInsets` and `groupedCardItems` are app-specific implementations. Prefer the target project's equivalents when integrating Miuix.
+1. **Identify the resolved artifacts.** Check the UI module and target variant, including the version catalog, lockfiles and `includeBuild` substitutions. Use your IDE or the matching source archive to confirm packages, overloads, receivers, hosts and callbacks.
+2. **Reuse the app’s structure.** Locate its theme, navigation host and inset handling. Examples show how to combine APIs. Helpers defined in a sample app are not library exports. Use the app’s equivalents or adapt the linked examples bundled with this skill.
+3. **Check what the release provides.** In both styles, prefer [Preference components](preferences.md#rows) for standard settings rows. For [OS4 surfaces that sample a backdrop](surfaces.md#sampling), check for a Glass wrapper first. Compose only the missing behavior. If the resolved version lacks a required material or host, explain the limitation.
 
-In the upstream sample, see `AppContent.kt` for the navigation hierarchy, `utils/PageUtils.kt` for insets and sampling, `GlassPage.kt` for glass surfaces and `component/GroupedCardItems.kt` for filling seams between joined cards. When comparing the sample with an app, first locate the app's existing host, inset and theme logic.
-
-For a new project, choose a release that meets your needs and use it across all modules. When upgrading, check deprecations, moves between modules, platform requirements and existing patches. Check Preference first for rows that don't sample a backdrop, and Glass first for OS4 surfaces that do. Only [assemble components yourself](preferences.md#rows) if there's no matching wrapper. If the version lacks the material or host you need, explain that limitation.
+For a new project, use one compatible Miuix release across all modules. Before upgrading, review deprecations, module moves, platform requirements and local patches. The [versioned source links](#sources) are optional.
 
 <a id="upgrade"></a>
 ## Upgrade to 0.9.5-rc07
@@ -29,7 +28,7 @@ Trace the user action from its entry point through state, recording and drawing.
 
 - **API constraints:** Use the target version's signatures and implementation. For example, `GlassSegmentedTabRow` requires a non-null backdrop. Check what actually gets recorded and drawn against the [fallback rules](surfaces.md#fallback).
 - **App behavior:** Compare the behavior with what the UI promises. If a toggle says it controls both bars but a custom bottom bar still draws blur when the toggle is off, check whether that branch reads the preference.
-- **Product or demo choices:** Judge breakpoints, bottom bar styles and demo combinations against the project's requirements. Describe the concrete impact before deciding whether to change anything.
+- **Design choices:** Judge breakpoints, bottom bar styles and component combinations against the project’s requirements. Describe the concrete impact before deciding whether to change anything.
 
 For each finding, report the trigger, source location, impact and recommendation. Separate static findings from behavior reproduced at runtime.
 
@@ -41,7 +40,7 @@ Follow the project's instructions and use its Gradle wrapper to compile the affe
 | --- | --- |
 | Integration | Use the generated Gradle snippet to check the source sets and confirm that a consuming module can access `Settings.mode`. Both starters include Preference. The OS3-only starter uses plain components and Blur. On Android, also check the [AAR compile SDK requirement, merged manifest and Back host](setup.md#android). |
 | Component choice | Check that switch, slider, checkbox, radio and navigation rows prefer Preference components. For OS4 dropdowns, dialogs, sheets and menus, check the target version for existing Glass wrappers first. When switching back to OS3 in a dual-style app, create only plain components. Preserve selections, list positions and input drafts through the switch. |
-| Theme | In apps with persistent storage, change two fields in quick succession, wait for the asynchronous writes, restart and check both values. Toggle blur and smooth corners separately. Check plain surfaces, custom drawing and configurable glass shapes. Demo parameters should reset as specified. |
+| Theme | In apps with persistent storage, change two fields in quick succession, wait for the asynchronous writes, restart and check both values. Toggle blur and smooth corners separately. Check plain surfaces, custom drawing and configurable glass shapes. Preview-only changes must leave saved preferences intact. |
 | Monet | Check platform colors and explicit seed colors. With the same seed, start at `TonalSpot` 2025, switch to `Rainbow`, then `Cmf`, then back to `TonalSpot`. The displayed values should be 2021, 2026 and 2025 respectively. |
 | Android host | Open the name dialog through the app's actual entry point, use system Back and reopen it. Set the app and system to opposite light and dark modes and check that the system bar icons are legible. After changing the language or rotating, check preferences, the detail back stack, drafts, touch and keyboard input. In mixed View/Compose hosts, check insets and IME callbacks. |
 | Resizing | Vary the window shape. In adaptive mode, cross `600.dp` of usable width, then `840.dp` and `1200.dp` of parent width. The last threshold controls rail expansion. Check form width, navigation space, and title clearance. Preserve list position, selection, and drafts. Recreate within the same OS4 width range and check both manual rail states. |
@@ -74,3 +73,13 @@ Follow the project's instructions and use its Gradle wrapper to compile the affe
 | Icons and windows | Check icon action names, light and dark modes and RTL. On JVM, test dragging, maximizing and full screen. Open dialogs and menus from both the parent window and a standalone child window. Each window should host its own overlays. With default decorations, the Linux fallback should show only the system title bar. |
 
 For performance changes, compare composition, measurement and frame times using the same data and actions. Report compilation, rendering, interaction and physical-device results separately, and list the targets you didn't cover.
+
+<a id="sources"></a>
+## Optional: check the rc07 sources
+
+The instructions and Kotlin examples are included in the skill. The links below point to Miuix [v0.9.5-rc07](https://github.com/compose-miuix-ui/miuix/tree/v0.9.5-rc07) ([b461048b](https://github.com/compose-miuix-ui/miuix/commit/b461048b56b03983076a7c86d242410c8a1d3553)), not the installed files. If the app resolves another version, compare against its tag or commit instead of `main`.
+
+- **Build and compatibility:** [Version catalog](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/gradle/libs.versions.toml), [Setup](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/docs/guide/getting-started.md)
+- **Icons and desktop:** [Symbol icons](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/docs/guide/icons.md), [Window integration and ProGuard](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/docs/guide/miuix-window.md)
+- **Navigation and layout:** [Navigation hierarchy and bar placement](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/example/shared/src/commonMain/kotlin/AppContent.kt), [Insets and top app bars](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/example/shared/src/commonMain/kotlin/utils/PageUtils.kt)
+- **Materials and lists:** [Settings and blur](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/example/shared/src/commonMain/kotlin/SettingsPage.kt), [Glass surfaces](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/example/shared/src/commonMain/kotlin/GlassPage.kt), [Joined cards and seams](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/example/shared/src/commonMain/kotlin/component/GroupedCardItems.kt)

@@ -5,8 +5,8 @@ Store blur and smooth corners separately at the app level. Both preferences defa
 <a id="blur"></a>
 ## Blur preference and effective state
 
-- **When blur is active:** `blurActive = value.blurEnabled && isRuntimeShaderSupported()`. Calculate the effective state of smooth corners separately. On API 24–32, the starter shows both switches as off and disables them, preserving both preferences.
-- **Custom bars:** First determine whether the current component library and layout show the bar. Then use one condition for [dedicated recording, drawing and fallback](blur.md#custom), for example `sampleBar = showFloatingBar && blurActive`. If the top and bottom bars share a backdrop, keep recording while either bar still samples it.
+- **Effective blur:** Read the user’s preference from `value` in the [starter](../assets/Settings.kt). Compute `blurActive = value.blurEnabled && isRuntimeShaderSupported()` and evaluate smooth corners separately. On API 24–32 the starter shows both switches as off and disables them, preserving both preferences.
+- **Custom bars:** Use one condition for [recording, drawing and fallback](blur.md#custom). If two bars share a backdrop, keep recording while either still samples it.
 - **When blur is off:** Use a solid background for plain bars. On OS4, keep the [component-specific fallback](surfaces.md#fallback). Preserve the controls, selection, and interactions in both styles. A custom `glassPanel` already clips its fallback to the shape but provides no background fill by default. For a solid background, supply a fill via `fallback`. `shadow` and `stroke` control the shadow and outline separately.
 
 <a id="corners"></a>

@@ -36,7 +36,7 @@ OS3 用 `OverlayDropdownPreference`，OS4 用 `GlassDropdownPreference`。两者
 
 将 [ScalePreference.kt](../../../skills/miuix/assets/examples/ScalePreference.kt)、[SyncPolicy.kt](../../../skills/miuix/assets/examples/SyncPolicy.kt) 和 [DialogFocus.kt](../../../skills/miuix/assets/DialogFocus.kt) 放进同一模块、同一包。在页面 `Scaffold` 内、惰性列表外调用 `ChoiceRows`。页面保管弹窗和草稿，列表只决定显示哪些入口。`page` 是[整页采样源](surfaces.md#sampling)。
 
-入口可能被过滤时，把 `fallback` 绑定到同一页面常驻的可聚焦控件。下面用“Show all”（显示全部）恢复列表，`visible` 和 `onShowAll` 由页面提供：
+页面提供当前的 `percent` 和 `wifiOnly`，并通过 `onScaleChange` 和 `onWifiOnlyChange` 更新它们。若筛选会移除入口，将 `fallback` 绑定到页面常驻的可聚焦控件。下例用 `visible` 控制行的显示，`onShowAll` 恢复全部行：
 
 ```kotlin
 val fallback = remember { FocusRequester() }

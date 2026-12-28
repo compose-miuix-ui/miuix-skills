@@ -7,8 +7,8 @@
 <a id="blur"></a>
 ## 模糊偏好与实际效果
 
-- **生效条件**：`blurActive = value.blurEnabled && isRuntimeShaderSupported()`。圆角单独计算。模板在 API 24–32 将两项显示为关闭并禁用，保留各自偏好。
-- **自定义栏**：先按当前组件库和布局确认栏是否显示，再用同一条件控制[专用录制、绘制与回退](blur.md#custom)。例如 `sampleBar = showFloatingBar && blurActive`。顶底栏共用源时，按仍在采样的栏决定是否保留录制。
+- **模糊生效条件**：[模板](../../../skills/miuix/assets/Settings.kt)中的 `value` 表示用户偏好。用 `blurActive = value.blurEnabled && isRuntimeShaderSupported()` 判断模糊是否生效，平滑圆角单独判断。模板在 API 24–32 将两项显示为关闭并禁用，保留各自偏好。
+- **自定义栏**：用同一条件控制[录制、绘制与回退](blur.md#custom)。若两个栏共用采样源，只要其中一个还在采样，就保留录制。
 - **关闭模糊**：普通栏恢复实色背景。OS4 沿用[各组件的无采样回退](surfaces.md#fallback)。两种样式都保留控件、选中项和交互。自定义 `glassPanel` 在回退时已按形状裁切，默认不填底色。需要实色时显式提供 `fallback` 填充，阴影和描边分别由 `shadow` 和 `stroke` 控制。
 
 <a id="corners"></a>

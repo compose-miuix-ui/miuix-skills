@@ -16,7 +16,7 @@ implementation("top.yukonga.miuix.kmp:miuix-nav:$miuixVersion")
 implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:$serializationVersion")
 ```
 
-In rc07, `rememberNavController` and `entry` inline JVM 21 bytecode. Set both Java and Kotlin compilation targets to 21 on Android and Desktop. You can use `kotlin { jvmToolchain(21) }`. Changing only the JDK that runs Gradle won't override explicit compilation targets. Upstream uses Kotlin `2.5.0` and `serializationVersion = "1.13.0"`. For Android back dependencies and configuration, see [Host requirements](setup.md#android).
+In rc07, `rememberNavController` and `entry` inline JVM 21 bytecode. Set both Java and Kotlin compilation targets to 21 on Android and Desktop. You can use `kotlin { jvmToolchain(21) }`. Changing only the JDK that runs Gradle won't override explicit compilation targets. With Kotlin `2.5.0`, the rc07 example uses `serializationVersion = "1.13.0"`. See [Android back handling](setup.md#android) for dependencies and host configuration.
 
 ### Routes, page identity, and restoration
 

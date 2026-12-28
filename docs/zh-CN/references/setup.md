@@ -6,7 +6,7 @@
 
 检查 UI 模块、`settings.gradle.kts` 和版本目录。Miuix 坐标为 `top.yukonga.miuix.kmp:<module>:<version>`，各模块使用同一版本。沿用项目的 Compose 编译器和运行时，确认仓库包含 `google()` 和 `mavenCentral()`。
 
-模板基于 `0.9.5-rc07`。上游使用 Kotlin 2.5.0、Compose Multiplatform 1.13.0、JDK 21。已有项目按[实际解析版本](verify.md)适配。含 Android 目标时先查[编译 SDK 与宿主](#android)。
+模板基于 `0.9.5-rc07`，[rc07 构建](verify.md#sources)使用 Kotlin 2.5.0、Compose Multiplatform 1.13.0 和 JDK 21。按[工程实际解析的版本](verify.md#version)适配模板。含 Android 目标时先查[编译 SDK 与宿主要求](#android)。
 
 | 工程 | 源码目录 | 依赖写在哪里 | 模块示例 |
 | --- | --- | --- | --- |
@@ -26,7 +26,7 @@
 
 ## 生成与手动接入
 
-在目标工程根目录调用已安装的[生成器](../../../skills/miuix/scripts/starter.py)。`--out` 指向尚未创建的目录。以下命令使用项目级 `.agents` 安装路径：
+在目标工程根目录用 Python 3.9+ 运行已安装的[生成器](../../../skills/miuix/scripts/starter.py)。`--out` 指向尚未创建的目录。以下命令使用项目级 `.agents` 安装路径：
 
 ```sh
 python3 .agents/skills/miuix/scripts/starter.py --platform android --theme os3 --layout adaptive --package app.example.settings --out generated-settings
@@ -38,7 +38,7 @@ python3 .agents/skills/miuix/scripts/starter.py --platform android --theme os3 -
 - **包名**：`--package` 用点分隔，每段以 ASCII 字母开头，后续仅用 ASCII 字母、数字或下划线。生成器拒绝 Kotlin 硬关键字和 `kotlin` 根包；KMP 和 JVM 还会拒绝 `java` 根包。
 - **窗口**：`--window` 为 `jvm` 工程或有桌面 JVM 目标的 `kmp` 工程生成[桌面入口](../../../skills/miuix/assets/desktop/SettingsWindow.kt)。只有 `--platform kmp --window` 可传 `--jvm-target`。默认值 `desktop` 对应 `jvm("desktop")`；`jvm()` 传 `jvm`，`jvm("workstation")` 传 `workstation`。
 - **单模块**：合入已有 Compose 模块。KMP 片段放在目标声明之后，窗口依赖只放在对应 JVM 源集。
-- **多模块**：共享模块接收 `commonMain` 源码和依赖。`Settings.mode` 公开 `ColorSchemeMode`，用 `api` 导出 `miuix-ui`。桌面启动模块依赖共享模块，接收 `SettingsWindow.kt`、[窗口依赖](optional.md#window)和 Desktop 运行时。纯 JVM 启动模块用 `src/main/kotlin` 和 `miuix-window-desktop`。仅供模块内部使用的依赖用 `implementation`。
+- **多模块**：共享模块接收 `commonMain` 源码和依赖。`Settings.mode` 公开 `ColorSchemeMode`，用 `api` 导出 `miuix-ui`。桌面启动模块依赖共享模块，接收 [SettingsWindow.kt](../../../skills/miuix/assets/desktop/SettingsWindow.kt)、[窗口依赖](optional.md#window)和 Desktop 运行时。纯 JVM 启动模块用 `src/main/kotlin` 和 `miuix-window-desktop`。仅供模块内部使用的依赖用 `implementation`。
 
 **手动接入**：把 [Settings.kt](../../../skills/miuix/assets/Settings.kt)、[DialogFocus.kt](../../../skills/miuix/assets/DialogFocus.kt) 和一份样式实现（[OS3](../../../skills/miuix/assets/os3/SettingsShell.kt) 或 [OS4](../../../skills/miuix/assets/os4/SettingsShell.kt)）放到同一模块、同一包。选 OS4 时把 `SettingsHost` 的默认调用从 `Os3Shell()` 改为 `Os4Shell()`；固定底栏时把 `AdaptiveLayout` 设为 `false`。生成器已按参数完成这两步。需要[运行时切换](surfaces.md#dual-style)时再接入两套样式。
 
@@ -62,7 +62,7 @@ fun SettingsDemo() {
 | 状态 | 持有者与恢复方式 |
 | --- | --- |
 | 应用偏好 | 由设置仓库持久化稳定 ID 和用户选择，应用重启后恢复，各窗口共用。 |
-| 演示参数 | 如材质预览、独立栏位样式，由示例页用 `remember` 持有，重新进入可恢复演示默认值。 |
+| 预览选项 | 材质或栏位样式仅供预览时，在页面内用 `remember` 保存。页面离开组合后预览重置，不改动已保存的偏好。 |
 | 临时交互 | 拖动预览用 `remember`。需要跨重建保留的弹窗可见性和草稿放在页面层，用 `rememberSaveable` 和 `rememberTextFieldState` 恢复。需要确认的编辑在用户确认后才写入仓库。 |
 
 **更新旧模板**：`SettingsApp` 和 `SettingsScreen` 的 `onChange` 现在接收 `SettingsUpdate`，即 `(Settings) -> Settings`，而非完整的 `Settings`。内存示例把 `{ value = it }` 改为 `{ update -> value = update(value) }`。这是本仓库的模板变更，与 Miuix 库的版本升级无关。
@@ -74,7 +74,7 @@ fun SettingsDemo() {
 <a id="android"></a>
 ## Android 编译与宿主
 
-rc07 的 Android AAR 要求 **编译 SDK 至少为 37.2**，纯 Android 和 KMP 的 Android 目标都适用。上游使用 AGP 9.5.3，在模块的 `android { … }` 中指定次版本：
+rc07 的 Android AAR 要求 **编译 SDK 至少为 37.2**，纯 Android 和 KMP 的 Android 目标都适用。使用 AGP 9.5.3 时，在模块的 `android { … }` 中指定次版本：
 
 ```kotlin
 compileSdk {
@@ -84,7 +84,7 @@ compileSdk {
 
 `targetSdk` 按应用发布计划设置。`minSdk` 决定可安装的系统版本，普通模块从 API 24 起，Blur 从 API 33 起。清单豁免只影响 `minSdk` 合并。
 
-**返回宿主**：即使只用设置模板，打开名称弹窗也会注册 `NavigationBackHandler`。上游用 `androidx.activity:activity-compose:1.13.1` 的 `ComponentActivity` 提供 `NavigationEventDispatcherOwner`。混合 View 或自定义宿主先确认 `LocalNavigationEventDispatcherOwner.current` 可用，再实测弹窗打开、系统返回和重开。
+**返回宿主**：模板的名称弹窗会注册 `NavigationBackHandler`。Android 宿主须提供 `NavigationEventDispatcherOwner`，例如使用 `androidx.activity:activity-compose:1.13.1` 的 `ComponentActivity`。混合 View 或自定义宿主先检查 `LocalNavigationEventDispatcherOwner.current` 是否可用，再打开弹窗，用系统返回关闭并重新打开。
 
 **窗口**：Activity 用 `enableEdgeToEdge()` 和 `setContent`。有输入框时检查 `android:windowSoftInputMode="adjustResize"`。独立页面铺满窗口，嵌入页面按[剩余安全区](layout.md#insets)布局。
 

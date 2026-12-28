@@ -77,7 +77,7 @@ A docked bar also adjusts label spacing and, for large bottom insets, the height
 
 - **Switching pages:** `GlassNavigationBar` previews the selection during a drag, commits it on release and restores the original selection on cancellation. `capsuleMaxWidth = GlassNavigationBarDefaults.maxWidth(items.size)` limits the capsule width by item count. Account for `trailingAction` and its spacing separately.
 - **Acting on a selection:** [GlassSelectionBars](../assets/examples/GlassNavigation.kt) uses `visible` to switch between the navigation bar and `GlassActionBar` in the same bottom slot. Keep both bars’ items and backdrops until the exit finishes. Pass the action index to `onAction` and preserve the original navigation selection. On wide screens with a navigation rail, you can show the action bar on its own.
-- **Embedding an action bar:** The example assumes a full window. If the parent has consumed part of the bottom inset or you supply safe insets manually, set `defaultWindowInsetsPadding = false` on both bars and apply `Modifier.bottomBarPadding(safe, floating = true)` to their common parent. Pass `safe` according to [how the parent consumes insets](#insets).
+- **Embedding an action bar:** The example assumes a full window. If the parent has consumed part of the bottom inset or you supply safe insets manually, set `defaultWindowInsetsPadding = false` on both bars and apply the starter’s [bottomBarPadding](../assets/Settings.kt) to their common parent: `Modifier.bottomBarPadding(safe, floating = true)`. Pass `safe` according to [how the parent consumes insets](#insets).
 
 <a id="top-bar"></a>
 ## Coordinate the top app bar with content
@@ -91,7 +91,7 @@ A docked bar also adjusts label spacing and, for large bottom insets, the height
 - **OS4 navigation rail:** Move the top app bar content with `GlassTopAppBar.contentModifier` and shift the page content by the same amount. Keep the blur band full width. In `WindowInsets.getLeft/getRight`, apply `progress` to the start side according to the layout direction.
 - **Top and bottom alignment:** Share `safe.union(WindowInsets(top = GlassNavigationRailDefaults.MinTopInset))` between the top app bar and navigation rail. The default minimum top inset is `8.dp`. Adding `CollapsedTop` places the buttons and capsule at least `12.dp` from the top of the window. The expanded rail’s bottom spacing is the greater of the safe bottom inset and `Margin`. When handling this manually, the component already reserves `Margin` internally. Apply only the difference outside it with `exclude(WindowInsets(bottom = GlassNavigationRailDefaults.Margin))`.
 - **Collapsed capsule:** When showing a glass navigation rail, use `titleAlpha = { rail.progress }`. When the rail is collapsed and `collapsedWidth > 0.dp`, pass `collapsedStart` to `centerObstructionStart`. Otherwise pass `Dp.Unspecified`. Check the back button, action buttons and search field.
-- **Search clearance:** Without a glass navigation rail, `searchTopPadding` returns `0.dp`. With a rail, it returns `(extra + CollapsedTop + CollapsedHeight + 4.dp) * (1f - rail.progress)`. Apply the same clearance to the results list. If `topInsets` contains the raw safe top inset, use `extra = (MinTopInset - safeTop).coerceAtLeast(0.dp)`. If it already includes the minimum top inset, `extra` is zero.
+- **Search clearance:** Pass a lambda to `GlassSearchOverlay`’s `searchTopPadding`. Use the constants from `GlassNavigationRailDefaults`. Return `0.dp` without a glass navigation rail. With a rail, return `(extra + CollapsedTop + CollapsedHeight + 4.dp) * (1f - rail.progress)`. Apply the same clearance to the results list. If `topInsets` contains the raw safe top inset, use `extra = (MinTopInset - safeTop).coerceAtLeast(0.dp)`. If it already includes the minimum top inset, `extra` is zero.
 
 <a id="overscroll"></a>
 ## Vertical and horizontal overscroll
@@ -142,7 +142,9 @@ Test overscroll by dragging and holding. Use a mouse wheel, keyboard, or trackpa
 
 ## When to use a list-detail layout
 
-For settings categories, conversations, or files, split the view only when both panes fit. Compute `available` from the window width minus the side insets and the rail’s **target** width. Use the child width directly only if the parent already reserved those amounts. If the parent animates the rail inset, base the decision on the width before that animated padding, not the current frame’s child width. Adapt these example values from Mishka to your content:
+Split a list and its detail view only when both fit. For `available`, subtract the side insets and the rail’s **target** width from the window width. If the parent already reserved them, use the remaining width directly. During animation, use the rail’s target width rather than its current width to avoid repeated layout changes.
+
+The example uses the [wide layout condition](#breakpoints) for `wide`. It needs at least `360.dp` for the list and `400.dp` for details, plus `1.dp` for the divider. Choose minima that fit your content; these are not library breakpoints.
 
 ```kotlin
 val split = wide && available >= 360.dp + 1.dp + 400.dp

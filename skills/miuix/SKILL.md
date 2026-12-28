@@ -9,12 +9,14 @@ description: >-
 
 Start with the user action, who owns the state, and how much space the page has. Then choose components and materials. Examples target `0.9.5-rc07`.
 
+Reuse the app’s existing code or adapt the linked examples in `assets/`. Helpers defined there are not Miuix APIs.
+
 Reply in the user's language unless asked otherwise. Keep API names and identifiers intact. The starter uses English labels. In an app, follow its resource and localization conventions.
 
 ## Decide what applies
 
 - **Product requirements** define the outcome. Keep the app's data, resources, navigation, callbacks, and accessibility semantics unless the requested change affects them.
-- **API constraints** define what's possible. Check the target module, resolved version, platform, and host. Explain any version differences and prefer a solution that works with the current dependencies. See [upgrades](references/verify.md#upgrade).
+- **API constraints** define what's possible. Check the target module, resolved version, platform, and host. Explain any version differences and prefer a solution that works with the current dependencies. See [version checks](references/verify.md#version) and [upgrades](references/verify.md#upgrade).
 - **Design guidance** supports the interaction. Follow the app's theme, layout, and similar screens. Distinguish changing UI libraries from switching the whole OS3/OS4 style or restyling one bar.
 - **Starter recommendations** apply only when the product leaves a choice open. Choose the platform by UI module: a shared KMP module with an Android target still uses `kmp`. Start with `os3` and `adaptive`; choose `compact` to keep the bottom bar at every width. Pass all three choices explicitly, along with the package name and output directory. Ask only about decisions that affect the implementation.
 

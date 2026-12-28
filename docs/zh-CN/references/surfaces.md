@@ -30,10 +30,10 @@ OS3 和 OS4 是两种应用样式，共用 `MiuixTheme`。以下包名都以 `to
 <a id="dual-style"></a>
 ### 运行时切换样式
 
-以[生成的单套设置页](setup.md)为起点。把 [DualStyle.kt](../../../skills/miuix/assets/examples/DualStyle.kt) 和另一套 `SettingsShell.kt` 放到原模块的同一源集、同一包，分别将两份样式文件命名为 `Os3Shell.kt`、`Os4Shell.kt`。保留一份 `Settings.kt` 和 `DialogFocus.kt`，合并两套依赖。
+从[单样式模板](setup.md)起步，保留一份 [Settings.kt](../../../skills/miuix/assets/Settings.kt) 和一份 [DialogFocus.kt](../../../skills/miuix/assets/DialogFocus.kt)。将 [DualStyle.kt](../../../skills/miuix/assets/examples/DualStyle.kt) 和两套样式实现放在同一源集、同一包。把 [OS3 文件](../../../skills/miuix/assets/os3/SettingsShell.kt)命名为 `Os3Shell.kt`，[OS4 文件](../../../skills/miuix/assets/os4/SettingsShell.kt)命名为 `Os4Shell.kt`，避免 JVM 文件类重名。合并两套依赖。
 
 - 由模板提供主题时，用 `DualStyle(value, onChange, style)` 代替 `SettingsApp`。
-- 宿主已提供主题时（如 `SettingsWindow.kt`），在共享模块中把示例里的 `SettingsHost` 和 `when (style)` 提取为页面组件。用该组件代替 `SettingsScreen`，透传 `modifier` 和 `windowInsets`，避免再套一层 `SettingsTheme`。
+- 宿主已提供主题时（如 [SettingsWindow.kt](../../../skills/miuix/assets/desktop/SettingsWindow.kt)），在共享模块中把示例里的 `SettingsHost` 和 `when (style)` 提取为页面组件。用该组件代替 `SettingsScreen`，透传 `modifier` 和 `windowInsets`，避免再套一层 `SettingsTheme`。
 
 调用方持有 `SettingsStyle.OS3` 或 `SettingsStyle.OS4`、业务数据和导航栈。页面宿主保留当前标签、滚动状态和名称草稿；栏、弹层与采样源随样式重建。
 
@@ -47,6 +47,8 @@ OS3 和 OS4 是两种应用样式，共用 `MiuixTheme`。以下包名都以 `to
 
 <a id="sampling"></a>
 ## OS4：谁读取哪一层
+
+`bars`、`behindRail` 和 `page` 是 [OS4 模板](../../../skills/miuix/assets/os4/SettingsShell.kt)中的采样源变量。录制范围应覆盖控件可能经过的整个区域，包括转场过程。
 
 | 使用方 | 录制内容 | 排除 |
 | --- | --- | --- |
