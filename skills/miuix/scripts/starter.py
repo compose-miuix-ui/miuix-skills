@@ -55,6 +55,8 @@ def main():
         dest = args.out.joinpath("src", source_set, "kotlin", *parts, src.name)
         dest.parent.mkdir(parents=True, exist_ok=True)
         text = src.read_text(encoding="utf-8").replace("package demo.settings", f"package {args.package}", 1)
+        if src.name == "Settings.kt" and args.theme == "os4":
+            text = text.replace("Os3Shell()", "Os4Shell()", 1)
         if args.layout == "compact":
             text = text.replace("const val AdaptiveLayout = true", "const val AdaptiveLayout = false", 1)
         dest.write_text(text, encoding="utf-8")
@@ -65,7 +67,7 @@ def main():
     if args.window and not kmp:
         modules.append("window")
     print("// Merge into the existing Compose module. Align with the project's verified Miuix version.")
-    print('val miuixVersion = "0.9.5-rc06"')
+    print('val miuixVersion = "0.9.5-rc07"')
     if kmp:
         print("kotlin {")
         print("    sourceSets {")
@@ -85,11 +87,11 @@ def main():
         print("    }")
         print("}")
     print(f"// Generated sources: {args.out / 'src'}")
-    print(f"// Existing Compose host: {args.package}.SettingsApp(value, onChange)")
+    print(f"// Existing Compose host: {args.package}.SettingsApp(value, onChange = {{ edit -> value = edit(value) }})")
     if args.window:
         print(f"// Standalone Desktop entry: {args.package}.SettingsWindowKt (requires Compose Desktop runtime)")
     if args.platform != "jvm":
-        print("// Android (rc06): compileSdk 37.2 or later. Use a NavigationEventDispatcherOwner, e.g. activity-compose 1.13.0.")
+        print("// Android: compileSdk 37.2 or later. Use a NavigationEventDispatcherOwner, e.g. activity-compose 1.13.1.")
         print("// Android minSdk 24–32: see references/setup.md for the Blur manifest override and shader fallback.")
 
 

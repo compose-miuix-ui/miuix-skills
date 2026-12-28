@@ -58,7 +58,7 @@ internal fun <T> LazyListScope.settingsGroup(
         val base = Modifier.fillMaxWidth().padding(
             start = 12.dp, end = 12.dp, bottom = if (last) 12.dp else 0.dp,
         )
-        val joined = if (!last && bottom == 0.dp && fill.alpha == 1f) {
+        val joined = if (!last && fill.alpha == 1f) {
             base.drawBehind {
                 if (size.height <= 0f) return@drawBehind
                 val y = (size.height - 2f).coerceAtLeast(0f)

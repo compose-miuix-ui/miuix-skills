@@ -1,38 +1,38 @@
 ---
 name: miuix
 description: >-
-  用 Miuix（top.yukonga.miuix.kmp）开发、迁移或审查 Android Jetpack Compose、Compose Multiplatform 和 Desktop JVM 界面。适用于 HyperOS 3/4、OS3/OS4、miuix-blur、miuix-glass、折叠顶栏、返回按钮、越界回弹、Preference、SmallTitle、宽屏侧栏与双栏、insets、弹层、平滑圆角、拼接卡片细线、miuix-nav、miuix-icons-symbol 和 miuix-window。Use for Miuix UI, adaptive layouts, blur and glass. 仅在项目已使用 Miuix 或任务明确选用 Miuix 时启用。
+  用 Miuix（top.yukonga.miuix.kmp）开发、迁移、排查或审查 Android Jetpack Compose、Compose Multiplatform 和 Desktop JVM 界面。覆盖 HyperOS 3/4、OS3/OS4、miuix-blur、miuix-glass、Preference、SmallTitle、导航、搜索、弹层、平滑圆角、越界回弹、自适应布局和桌面窗口。Use for Miuix UI, blur and glass. 适用于已经使用 Miuix 或明确选用 Miuix 的项目。
 ---
 
 # Miuix 应用开发
 
-先检查目标模块的构建文件、版本目录、主题、导航和相似页面。按工程实际解析的 Miuix 版本调整模板，依赖升级单独评估。改已有应用时，保留数据、资源、回调、返回逻辑和无障碍语义。
+先确定用户要完成的操作、当前页面的状态归属和实际可用空间，再选组件与材质。示例基于 `0.9.5-rc07`。
 
-## 先判断，再按需阅读
+## 决策依据
 
-| 判断项 | 选择与参考 |
+- **产品意图**决定交互结果。改已有应用时，先保留业务数据、资源、导航、回调和无障碍语义，只改变本次要求的行为。
+- **API 约束**决定可行方案。检查目标模块、实际解析版本、平台和宿主。遇到版本差异，说明影响，优先给出当前依赖能实现的方案。升级见[版本核对](references/verify.md#upgrade)。
+- **设计建议**服务于操作。沿用目标工程的主题、布局和同类页面。区分切换组件库、切换整套 OS3 / OS4 样式和只改变一处栏位。
+- **模板建议**只在产品没有约定时使用。平台按 UI 所在模块选择，含 Android 目标的 KMP 共享模块仍选 `kmp`。样式和布局可从 `os3` 和 `adaptive` 起步；始终需要底栏时选 `compact`。生成器要求显式传入这三项。只询问会改变实现的待定项。
+
+## 按任务选择资料
+
+| 要做什么 | 从哪里开始 |
 | --- | --- |
-| 平台 | 按 UI 所在模块和源集选择[依赖坐标与宿主](references/setup.md)。区分纯 Android、KMP 和纯 JVM；含 Android 目标的 KMP 模块仍按 KMP 接入。 |
-| 布局 | 结合[可用宽度与内容](references/layout.md)，分别决定是否换侧栏、限制正文宽度或拆成主从双栏。 |
-| 样式 | 按产品设计选择 [OS3 或 OS4](references/surfaces.md)。Android 版本、明暗模式和着色器能力与样式选择相互独立。 |
-| 模糊 | 两种样式共用[偏好与能力判断](references/setup.md#blur)。OS3 用[普通栏模糊](references/blur.md)，OS4 用[玻璃组件的采样与回退](references/surfaces.md#sampling)。 |
+| 新建设置页 | [工程接入](references/setup.md) → [生成器](scripts/starter.py)。Android 先核对[编译 SDK 与返回宿主](references/setup.md#android) |
+| 新建其他页面或迁移界面 | 复用已有宿主，按[布局与滚动](references/layout.md)、[组件与材质](references/surfaces.md)组合；运行时换样式见[双样式示例](assets/examples/DualStyle.kt) |
+| 改主题、圆角或模糊 | [主题与设备能力](references/theme.md)、[OS3 普通栏](references/blur.md)、[OS4 分层采样](references/surfaces.md#sampling) |
+| 改设置行或列表 | [设置行与选择器](references/preferences.md)、[标题与拼接卡片](references/groups.md) |
+| 改弹层、输入或搜索 | [模态焦点与返回](references/overlays.md#dialogs)、[搜索与恢复](references/overlays.md#search) |
+| 改导航、图标或桌面窗口 | [路由与页面状态](references/navigation.md)、[图标](references/optional.md#symbols)、[桌面窗口](references/optional.md#window) |
+| 排查或审查 | 沿用户操作核对状态、布局、绘制和退出后的结果，按[验收清单](references/verify.md)报告触发条件、位置、影响和建议 |
 
-已有项目沿用现有方案。新项目只问影响实现的待定项。用户授权自行决定时，手机默认纯 Android 和底栏，桌面或多端默认自适应布局；样式默认 OS3。说明所选方案。
+## 实现原则
 
-- **新页面**：按[接入指南](references/setup.md)使用[生成器](scripts/starter.py)，或将 [Settings](assets/Settings.kt)、[DialogFocus](assets/DialogFocus.kt) 与 [OS3](assets/os3/SettingsShell.kt) 或 [OS4](assets/os4/SettingsShell.kt) 配对。Android 先核对[编译 SDK 和返回宿主](references/setup.md#android)。
-- **局部改动**：沿用页面结构和[状态保存周期](references/setup.md#state)。按需查[设置行与单选](references/surfaces.md#rows)、[滑杆](references/surfaces.md#scale)、[弹窗与焦点](references/surfaces.md#dialogs)、[搜索](references/surfaces.md#search)或[分组与拼接补色](references/groups.md)。各专题链接到可复制的 Kotlin 示例。
-- **审查**：沿实际操作路径核对[版本与验收项](references/verify.md)，区分 API 约束、产品要求和模板默认值。先确认产品切换的是组件库（Miuix / Material）、整套样式（OS3 / OS4），还是单个栏的外观。
-- **可选模块**：按任务读[导航与恢复](references/optional.md#nav)、[符号图标](references/optional.md#symbols)或 [JVM 窗口](references/optional.md#window)。
+1. **交互决定组件，材质决定表面。** 两代的开关、滑杆、复选、单选和跳转行优先用 `miuix-preference`。OS3 用普通组件。OS4 的 Dialog、BottomSheet、Dropdown 和菜单先查目标版本的 Glass 实现，复用满足需求的封装，只组合缺失部分。
+2. **每项状态有一个所有者。** 应用保存偏好，导航宿主持有历史，页面持有跨重建草稿，组件处理临时反馈。切换样式或窗口尺寸时保留业务状态。[按保存周期选择](references/setup.md#state)。
+3. **同一遮挡只避让一次。** 同一原点、同一侧的遮挡取最大值，依次占位才相加。分别判断导航形式、正文限宽和主从分栏。正文与顶栏共用滚动行为，每个滚动区只接一套[回弹](references/layout.md#overscroll)。
+4. **只采样控件背后的内容。** 录制层覆盖实际采样范围，控件自身和遮罩留在源外。平滑圆角与模糊分别保存，按[设备能力](references/theme.md#blur)显示实际效果。
+5. **一次操作产生一次业务结果。** 由当前交互层接收输入、焦点和返回。确认、取消、关闭动画各有职责。弹层结束时把焦点交给仍有效的入口或当前页面的替代目标。
 
-## 实现要点
-
-1. **设置行与弹层分开选**：两代的开关、滑杆、复选、单选和跳转行都优先用 `miuix-preference`。纯 OS3 用普通组件。OS4 的 Dialog、BottomSheet、Dropdown 等采样表面先查目标版本的 Glass 实现，有对应组件就直接用，只组装缺失的部分。
-2. **主题**：各窗口的 `MiuixTheme` 和 `LocalSquircleEnabled` 共用应用偏好。平滑圆角与模糊独立，默认均开启。有主题设置时提供持久化的全局开关。界面显示[实际生效值](references/setup.md#corners)。
-3. **布局与采样**：用 Miuix `Scaffold`，安全区只扣一次。背景和录制层铺满窗格，采样范围排除控件自身。仅对同色、不透明的内部直边接缝补色。
-4. **顶栏与返回**：普通竖屏默认展开大标题，上滑收起，回到顶部继续下拉展开。[自适应布局](references/layout.md#top-bar)在宽屏固定紧凑标题。OS4 [返回按钮](references/optional.md#back)用 `GlassIconButton`，内放 `28.dp` 的 `ChevronBackward`。
-5. **分组标题**：[SmallTitle](references/groups.md#small-title) 放在卡外、组前。默认水平缩进共 `28.dp`，含父级缩进；上下各 `8.dp`。组间距加在整组之间。
-6. **越界回弹**：按滚动方向接入 [Miuix 回弹](references/layout.md#overscroll)，关闭该滚动区的 Compose 默认效果。正文与顶栏联动时，先 `overScrollVertical` 再 `nestedScroll`，把回弹位移赋给 `overscrollOffset`。
-7. **图标风格**：底栏和侧栏的导航项优先用填充图标，其他位置优先用描边图标。同组保持[风格一致](references/optional.md#icon-style)。例如“设置”在底栏用 `AppSettings`，在顶栏用 `Settings`。
-8. **[导航转场圆角](references/optional.md#nav-corners)**：全屏单窗格的 `NavDisplay` 用 `rememberNavSystemCornerRadius()` 读取屏幕圆角。小窗、分屏和多栏内的独立窗格用 `0.dp`，各窗格用 `clipToBounds()` 限制转场范围。
-
-改动代码后按[版本与验收清单](references/verify.md)编译受影响目标、操作改动路径，区分已验证行为和未覆盖的平台。
+按改动编译受影响的目标，实际操作变更路径。交付时区分静态判断、编译通过、交互验证和未覆盖的平台。

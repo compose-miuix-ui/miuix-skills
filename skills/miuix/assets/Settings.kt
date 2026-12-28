@@ -9,13 +9,14 @@ import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.SaveableStateHolder
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.basic.Card
@@ -37,6 +38,7 @@ import top.yukonga.miuix.kmp.symbol.toImageVector
 import top.yukonga.miuix.kmp.theme.ColorSchemeMode
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.ThemeController
+import top.yukonga.miuix.kmp.utils.getRoundedCorner
 import top.yukonga.miuix.kmp.utils.overScrollVertical
 
 private const val AdaptiveLayout = true
@@ -49,18 +51,22 @@ data class Settings(
     val blurEnabled: Boolean = true,
 )
 
+// The owner applies each edit to its latest snapshot, including after an asynchronous write.
+typealias SettingsUpdate = (Settings) -> Settings
+
 internal val tabs = listOf("资料", "设置")
-internal val modes = ColorSchemeMode.entries
-internal val modeLabels = modes.map { mode ->
-    when (mode) {
-        ColorSchemeMode.System -> "跟随系统"
-        ColorSchemeMode.Light -> "浅色"
-        ColorSchemeMode.Dark -> "深色"
-        ColorSchemeMode.MonetSystem -> "动态色 · 跟随系统"
-        ColorSchemeMode.MonetLight -> "动态色 · 浅色"
-        ColorSchemeMode.MonetDark -> "动态色 · 深色"
-    }
-}
+internal val modeGroups = listOf(
+    mapOf(
+        ColorSchemeMode.System to "跟随系统",
+        ColorSchemeMode.Light to "浅色",
+        ColorSchemeMode.Dark to "深色",
+    ),
+    mapOf(
+        ColorSchemeMode.MonetSystem to "动态色 · 跟随系统",
+        ColorSchemeMode.MonetLight to "动态色 · 浅色",
+        ColorSchemeMode.MonetDark to "动态色 · 深色",
+    ),
+)
 
 @Composable
 internal fun rememberTabIcons() = remember {
@@ -81,33 +87,85 @@ private fun settingsInsets() = WindowInsets.systemBars.union(WindowInsets.captio
 @Composable
 fun SettingsApp(
     value: Settings,
-    onChange: (Settings) -> Unit,
+    onChange: (SettingsUpdate) -> Unit,
     modifier: Modifier = Modifier,
-    windowInsets: WindowInsets = settingsInsets(),
+    windowInsets: WindowInsets? = null,
 ) {
     SettingsTheme(value) { SettingsScreen(value, onChange, modifier, windowInsets) }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     value: Settings,
-    onChange: (Settings) -> Unit,
+    onChange: (SettingsUpdate) -> Unit,
     modifier: Modifier = Modifier,
-    windowInsets: WindowInsets = settingsInsets(),
+    windowInsets: WindowInsets? = null,
 ) {
-    // Only raw measurements need subtraction. Insets padding and Scaffold consume their own share.
+    SettingsHost(value, onChange, modifier, windowInsets)
+}
+
+// Retain interaction state above the style boundary. Each shell owns only its visual surfaces.
+internal class SettingsPage(
+    val value: Settings,
+    val onChange: (SettingsUpdate) -> Unit,
+    val safe: WindowInsets,
+    val bottomInsets: WindowInsets?,
+    val wide: Boolean,
+    val expandRail: Boolean,
+    val runtimeShaderSupported: Boolean,
+    val tab: Int,
+    val onSelect: (Int) -> Unit,
+    val editor: NameEditor,
+    val list: LazyListState,
+    val scroll: ScrollBehavior,
+    val pages: SaveableStateHolder,
+) {
+    val blur get() = value.blurEnabled && runtimeShaderSupported
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun SettingsHost(
+    value: Settings,
+    onChange: (SettingsUpdate) -> Unit,
+    modifier: Modifier = Modifier,
+    windowInsets: WindowInsets? = null,
+    runtimeShaderSupported: Boolean = isRuntimeShaderSupported(),
+    shell: @Composable SettingsPage.() -> Unit = { Os3Shell() },
+) {
+    val selected = rememberSaveable { mutableIntStateOf(1) }
+    val editor = rememberNameEditor()
+    val profileList = rememberLazyListState()
+    val appearanceList = rememberLazyListState()
+    val profileScroll = MiuixScrollBehavior()
+    val appearanceScroll = MiuixScrollBehavior()
+    val pages = rememberSaveableStateHolder()
+    // Supply original insets. Only the breakpoint calculation needs explicit subtraction.
+    val safe = windowInsets ?: settingsInsets()
     val consumed = remember { MutableWindowInsets() }
-    val padding = remember(windowInsets) { windowInsets.exclude(consumed) }.asPaddingValues()
+    val onConsumed = remember { { insets: WindowInsets -> consumed.insets = insets } }
+    val padding = remember(safe) { safe.exclude(consumed) }.asPaddingValues()
     val direction = LocalLayoutDirection.current
-    BoxWithConstraints(modifier.fillMaxSize().onConsumedWindowInsetsChanged { consumed.insets = it }) {
+    val density = LocalDensity.current
+    BoxWithConstraints(modifier.fillMaxSize().onConsumedWindowInsetsChanged(onConsumed)) {
         val usable = maxWidth - padding.calculateLeftPadding(direction) - padding.calculateRightPadding(direction)
         val wide = AdaptiveLayout && usable >= 600.dp && (maxWidth >= 840.dp || maxHeight < maxWidth * 1.2f)
-        SettingsShell(
-            value, onChange, windowInsets, wide,
+        val profile = selected.intValue == 0
+        SettingsPage(
+            value = value,
+            onChange = onChange,
+            safe = safe,
+            bottomInsets = if (windowInsets == null && consumed.getBottom(density) == 0) null else safe,
+            wide = wide,
             expandRail = maxWidth >= 1200.dp,
-            runtimeShaderSupported = isRuntimeShaderSupported(),
-        )
+            runtimeShaderSupported = runtimeShaderSupported,
+            tab = selected.intValue,
+            onSelect = { selected.intValue = it },
+            editor = editor,
+            list = if (profile) profileList else appearanceList,
+            scroll = if (profile) profileScroll else appearanceScroll,
+            pages = pages,
+        ).shell()
     }
 }
 
@@ -115,10 +173,18 @@ fun SettingsScreen(
 internal fun rememberBodySource(enabled: Boolean): LayerBackdrop? =
     if (enabled) rememberLayerBackdrop(backgroundColor = MiuixTheme.colorScheme.surface) else null
 
-// Match rc06's minimum bottom gap while respecting padding already applied by a parent.
-internal fun bottomBarInsets(safe: WindowInsets) = safe
-    .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
-    .union(WindowInsets(bottom = 24.dp))
+@Composable
+internal fun Modifier.bottomBarPadding(insets: WindowInsets?, floating: Boolean): Modifier {
+    if (insets == null) return this
+    val radius = getRoundedCorner()
+    val gap = when {
+        !floating -> (radius * 0.25f).coerceAtMost(21.dp)
+        radius <= 0.dp -> 21.dp
+        else -> (radius * 0.38f).coerceIn(12.dp, 28.dp)
+    }
+    val edges = insets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+    return windowInsetsPadding(edges.union(WindowInsets(bottom = gap)))
+}
 
 // Keep the draft at a stable call site, outside the popup host and its exit animation.
 internal class NameEditor(val draft: TextFieldState, visible: MutableState<Boolean>) {
@@ -134,45 +200,35 @@ internal class NameEditor(val draft: TextFieldState, visible: MutableState<Boole
 
     fun dismiss() { editing = false }
 
-    fun save(commit: (String) -> Unit) {
+    fun save(onChange: (SettingsUpdate) -> Unit) {
         if (!canSave) return
         val name = draft.text.toString().trim()
         editing = false
-        commit(name)
+        onChange { it.copy(name = name) }
     }
 }
 
 @Composable
-internal fun rememberNameEditor(): NameEditor {
+private fun rememberNameEditor(): NameEditor {
     val draft = rememberTextFieldState()
     val visible = rememberSaveable { mutableStateOf(false) }
     return remember(draft, visible) { NameEditor(draft, visible) }
 }
 
 @Composable
-internal fun SettingsScaffold(
-    tab: Int,
-    safe: WindowInsets,
-    horizontal: WindowInsets,
+internal fun SettingsPage.SettingsScaffold(
+    contentInsets: Modifier,
     backdrop: LayerBackdrop?,
-    topBar: @Composable (ScrollBehavior, LazyListState) -> Unit,
+    topBar: @Composable () -> Unit,
     bottomBar: @Composable () -> Unit,
-    rows: @Composable ColumnScope.() -> Unit,
+    modePicker: @Composable () -> Unit,
 ) {
-    // The two fixed tabs keep independent offsets. The bars stay mounted across changes.
-    val profileList = rememberLazyListState()
-    val appearanceList = rememberLazyListState()
-    val profileScroll = MiuixScrollBehavior()
-    val appearanceScroll = MiuixScrollBehavior()
-    val list = if (tab == 0) profileList else appearanceList
-    val scroll = if (tab == 0) profileScroll else appearanceScroll
     val bar = scroll.state
     val onOverscroll: (Float) -> Unit = remember(bar) { { bar.overscrollOffset = it } }
-    val pages = rememberSaveableStateHolder()
     Scaffold(
         containerColor = Color.Transparent,
         contentWindowInsets = safe.only(WindowInsetsSides.Vertical),
-        topBar = { topBar(scroll, list) },
+        topBar = topBar,
         bottomBar = bottomBar,
     ) { padding ->
         // The recording already fills its background. Keep horizontal insets inside it.
@@ -182,7 +238,7 @@ internal fun SettingsScaffold(
             Modifier.layerBackdrop(backdrop)
         }
         Box(
-            Modifier.fillMaxSize().then(surface).windowInsetsPadding(horizontal),
+            Modifier.fillMaxSize().then(surface).then(contentInsets),
             contentAlignment = Alignment.TopCenter,
         ) {
             pages.SaveableStateProvider(tab) {
@@ -200,7 +256,7 @@ internal fun SettingsScaffold(
                     item {
                         val top = if (tab == 0) 12.dp else 0.dp
                         Card(modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = top, bottom = 12.dp)) {
-                            rows()
+                            SettingsRows(modePicker)
                         }
                     }
                 }
@@ -210,19 +266,12 @@ internal fun SettingsScaffold(
 }
 
 @Composable
-internal fun SettingsRows(
-    tab: Int,
-    value: Settings,
-    onChange: (Settings) -> Unit,
-    editor: NameEditor,
-    runtimeShaderSupported: Boolean,
-    modePicker: @Composable () -> Unit,
-) {
+private fun SettingsPage.SettingsRows(modePicker: @Composable () -> Unit) {
     if (tab == 0) {
         ArrowPreference(
             title = "显示名称",
             summary = value.name,
-            modifier = Modifier.focusRequester(editor.focus.trigger),
+            modifier = editor.focus.triggerModifier(),
             onClick = { editor.open(value.name) },
             holdDownState = editor.editing,
         )
@@ -235,13 +284,13 @@ internal fun SettingsRows(
         summary = reason,
         enabled = runtimeShaderSupported,
         checked = value.smoothCorners && runtimeShaderSupported,
-        onCheckedChange = { onChange(value.copy(smoothCorners = it)) },
+        onCheckedChange = { checked -> onChange { it.copy(smoothCorners = checked) } },
     )
     SwitchPreference(
         title = "背景模糊",
         summary = reason,
         enabled = runtimeShaderSupported,
         checked = value.blurEnabled && runtimeShaderSupported,
-        onCheckedChange = { onChange(value.copy(blurEnabled = it)) },
+        onCheckedChange = { checked -> onChange { it.copy(blurEnabled = checked) } },
     )
 }

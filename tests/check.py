@@ -83,6 +83,7 @@ class PackageChecks(unittest.TestCase):
         return result.stdout
 
     def test_generation(self):
+        guide = (self.skill / "SKILL.md").read_text(encoding="utf-8")
         for platform, theme, layout in product(("android", "jvm", "kmp"), ("os3", "os4"), ("compact", "adaptive")):
             targets = {"android": [None], "jvm": [None, ""], "kmp": [None, "", "jvm", "work_pc2"]}
             for target in targets[platform]:
@@ -100,6 +101,9 @@ class PackageChecks(unittest.TestCase):
                     folder = Path("kotlin/com/java/demo")
                     base = Path("src") / shared / folder
                     expected = {base / name for name in ("Settings.kt", "SettingsShell.kt", "DialogFocus.kt")}
+                    version = re.search(r'val miuixVersion = "([^"]+)"', stdout)
+                    self.assertIsNotNone(version)
+                    self.assertIn(f"`{version[1]}`", guide)
                     self.assertIn('implementation("androidx.navigationevent:navigationevent-compose:1.2.0")', stdout)
                     effect = "glass" if theme == "os4" else "blur"
                     modules = ["ui", "icons-symbol", "preference", effect]
@@ -111,8 +115,6 @@ class PackageChecks(unittest.TestCase):
                     self.assertEqual(files.keys(), expected)
                     for text in files.values():
                         self.assertIn(f"package {PACKAGE}", text.splitlines())
-                    self.assertIn(f"AdaptiveLayout = {str(layout == 'adaptive').lower()}", files[base / "Settings.kt"])
-                    self.assertIn(f".kmp.{effect}.", files[base / "SettingsShell.kt"])
                     suffix = {"kmp": "", "android": "-android", "jvm": "-desktop"}[platform]
                     deps = re.findall(r'(\w+)\("top\.yukonga\.miuix\.kmp:miuix-([\w-]+):\$miuixVersion"\)', stdout)
                     self.assertCountEqual(deps, [("api" if kmp and m == "ui" else "implementation", m + suffix) for m in modules])

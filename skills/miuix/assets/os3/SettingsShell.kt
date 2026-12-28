@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.focusRequester
@@ -19,6 +18,9 @@ import top.yukonga.miuix.kmp.blur.textureBlur
 import top.yukonga.miuix.kmp.overlay.OverlayDialog
 import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
+
+private val modes = modeGroups.flatMap { it.keys }
+private val modeLabels = modeGroups.flatMap { it.values }
 
 // Both bars draw over the same list, never over a recording of the Scaffold itself.
 @Composable
@@ -35,17 +37,7 @@ private fun barBackground(source: LayerBackdrop?): Modifier {
 }
 
 @Composable
-internal fun SettingsShell(
-    value: Settings,
-    onChange: (Settings) -> Unit,
-    safe: WindowInsets,
-    wide: Boolean,
-    expandRail: Boolean,
-    runtimeShaderSupported: Boolean,
-) {
-    val blur = value.blurEnabled && runtimeShaderSupported
-    var tab by rememberSaveable { mutableIntStateOf(1) }
-    val editor = rememberNameEditor()
+internal fun SettingsPage.Os3Shell() {
     val icons = rememberTabIcons()
     val horizontal = safe.only(if (wide) WindowInsetsSides.End else WindowInsetsSides.Horizontal)
 
@@ -61,7 +53,7 @@ internal fun SettingsShell(
                         .windowInsetsPadding(safe.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical)),
                 ) {
                     tabs.forEachIndexed { index, title ->
-                        NavigationRailItem(tab == index, { tab = index }, icons[index], title)
+                        NavigationRailItem(tab == index, { onSelect(index) }, icons[index], title)
                     }
                 }
             }
@@ -70,8 +62,8 @@ internal fun SettingsShell(
                 val bars = rememberBodySource(blur)
                 val background = barBackground(bars)
                 SettingsScaffold(
-                    tab, safe, horizontal, bars,
-                    topBar = { scroll, _ ->
+                    Modifier.windowInsetsPadding(horizontal), bars,
+                    topBar = {
                         TopAppBar(
                             title = tabs[tab],
                             expandable = !wide,
@@ -79,31 +71,30 @@ internal fun SettingsShell(
                             color = Color.Transparent,
                             defaultWindowInsetsPadding = false,
                             modifier = background.windowInsetsPadding(horizontal)
-                                .windowInsetsPadding(safe.only(WindowInsetsSides.Top)),
+                                .windowInsetsPadding(safe.only(WindowInsetsSides.Top))
+                                .consumeWindowInsets(WindowInsets.systemBars.only(WindowInsetsSides.Top)),
                         )
                     },
                     bottomBar = {
                         if (!wide) {
                             NavigationBar(
-                                modifier = background.windowInsetsPadding(bottomBarInsets(safe)),
+                                modifier = background.bottomBarPadding(bottomInsets, floating = false),
                                 color = Color.Transparent,
-                                defaultWindowInsetsPadding = false,
+                                defaultWindowInsetsPadding = bottomInsets == null,
                             ) {
                                 tabs.forEachIndexed { index, title ->
-                                    NavigationBarItem(tab == index, { tab = index }, icons[index], title)
+                                    NavigationBarItem(tab == index, { onSelect(index) }, icons[index], title)
                                 }
                             }
                         }
                     },
                 ) {
-                    SettingsRows(tab, value, onChange, editor, runtimeShaderSupported) {
-                        OverlayDropdownPreference(
-                            title = "颜色模式",
-                            items = modeLabels,
-                            selectedIndex = modes.indexOf(value.mode),
-                            onSelectedIndexChange = { onChange(value.copy(mode = modes[it])) },
-                        )
-                    }
+                    OverlayDropdownPreference(
+                        title = "颜色模式",
+                        items = modeLabels,
+                        selectedIndex = modes.indexOf(value.mode),
+                        onSelectedIndexChange = { index -> onChange { it.copy(mode = modes[index]) } },
+                    )
                 }
             }
         }
@@ -116,6 +107,7 @@ internal fun SettingsShell(
             focus.Panel(editor.editing, editor::dismiss, lastEnabled = editor.canSave) {
                 TextField(
                     state = editor.draft,
+                    readOnly = !editor.editing,
                     label = "显示名称",
                     lineLimits = TextFieldLineLimits.SingleLine,
                     modifier = Modifier.focusRequester(focus.first).fillMaxWidth().padding(bottom = 12.dp),
@@ -124,7 +116,7 @@ internal fun SettingsShell(
                     TextButton("取消", editor::dismiss, Modifier.weight(1f).focusRequester(focus.cancel), enabled = editor.editing)
                     TextButton(
                         text = "保存",
-                        onClick = { editor.save { onChange(value.copy(name = it)) } },
+                        onClick = { editor.save(onChange) },
                         enabled = editor.canSave,
                         modifier = Modifier.weight(1f).focusRequester(focus.last),
                         colors = ButtonDefaults.textButtonColorsPrimary(),

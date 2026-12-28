@@ -2,7 +2,6 @@ package demo.settings
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -19,6 +18,7 @@ import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.textureBlur
 import top.yukonga.miuix.kmp.material.EdgeStrokes
 import top.yukonga.miuix.kmp.material.edgeStroke
+import top.yukonga.miuix.kmp.squircle.rememberSquircleShape
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 @Composable
@@ -27,14 +27,14 @@ internal fun FloatingTabs(
     icons: List<ImageVector>,
     labels: List<String>,
     selected: Int,
-    safe: WindowInsets,
+    bottomInsets: WindowInsets?,
     select: (Int) -> Unit,
 ) {
     val colors = MiuixTheme.colorScheme
     val fill = colors.surfaceContainer
     val radius = FloatingToolbarDefaults.CornerRadius
     val effect = if (source != null) {
-        val shape = remember(radius) { RoundedCornerShape(radius) }
+        val shape = rememberSquircleShape(remember(radius) { RoundedCornerShape(radius) })
         val stroke = if (colors.surface.luminance() < 0.5f) EdgeStrokes.MiddleDark else EdgeStrokes.MiddleLight
         val tint = remember(fill) { listOf(BlendColorEntry(fill.copy(alpha = 0.6f))) }
         Modifier.textureBlur(
@@ -44,12 +44,12 @@ internal fun FloatingTabs(
             colors = BlurDefaults.blurColors(blendColors = tint),
         ).edgeStroke(shape, stroke)
     } else Modifier
-    Box(Modifier.windowInsetsPadding(bottomBarInsets(safe))) {
+    Box(Modifier.bottomBarPadding(bottomInsets, floating = true)) {
         FloatingNavigationBar(
             modifier = effect,
             color = if (source == null) fill else Color.Transparent,
             cornerRadius = radius,
-            defaultWindowInsetsPadding = false,
+            defaultWindowInsetsPadding = bottomInsets == null,
         ) {
             labels.forEachIndexed { index, label ->
                 FloatingNavigationBarItem(selected == index, { select(index) }, icons[index], label)

@@ -46,7 +46,7 @@ fun main() = application {
                         }
                     }
                 }
-                SettingsScreen(value, { value = it }, Modifier.weight(1f).fillMaxWidth())
+                SettingsScreen(value, { edit -> value = edit(value) }, Modifier.weight(1f).fillMaxWidth())
             }
         }
     }

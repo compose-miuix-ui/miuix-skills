@@ -3,11 +3,13 @@ package demo.settings
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -20,72 +22,131 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val scaleRange = 80..110
 
+internal enum class Choice(val title: String) {
+    Scale("页面缩放"), Sync("自动同步"),
+}
+
+// 在 Scaffold 内包住整页。列表按需放置两个入口，弹窗和草稿随页面保留。
 @Composable
-fun ScalePreference(
+fun ChoiceRows(
     percent: Int,
+    wifiOnly: Boolean,
     page: Backdrop?,
-    onChange: (Int) -> Unit,
+    onScaleChange: (Int) -> Unit,
+    onWifiOnlyChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
+    fallback: FocusRequester? = null,
+    content: @Composable (scale: @Composable () -> Unit, sync: @Composable () -> Unit) -> Unit,
 ) {
     var preview by remember(percent) { mutableIntStateOf(percent) }
-    var editing by rememberSaveable { mutableStateOf(false) }
-    val focus = remember { DialogFocus() }
     val draft = rememberTextFieldState()
-    val dismiss = { editing = false }
-    SliderPreference(
-        modifier = modifier.then(focus.background).focusRequester(focus.trigger),
-        title = "页面缩放",
-        value = preview.toFloat(),
-        valueText = "$preview%",
-        valueRange = scaleRange.first.toFloat()..scaleRange.last.toFloat(),
-        steps = scaleRange.last - scaleRange.first - 1,
-        onValueChange = { preview = it.roundToInt() },
-        // This setting keeps the last preview even if a drag is interrupted.
-        onValueChangeFinished = { if (preview != percent) onChange(preview) },
-        onClick = {
-            draft.setTextAndPlaceCursorAtEnd(percent.toString())
-            editing = true
-        },
-        holdDownState = editing,
-    )
+    val scaleFocus = remember(fallback) { DialogFocus(fallback) }
+    val syncFocus = remember(fallback) { DialogFocus(fallback) }
+    var choice by rememberSaveable { mutableStateOf(Choice.Scale) }
+    var show by rememberSaveable { mutableStateOf(false) }
+    // 退场期间保留原内容和焦点，动画结束后再接受下一次打开。
+    var closing by remember { mutableStateOf(false) }
+    val focus = if (choice == Choice.Scale) scaleFocus else syncFocus
+    val dismiss = {
+        closing = true
+        show = false
+    }
+
+    fun open(row: Choice) {
+        if (show || closing) return
+        if (row == Choice.Scale) draft.setTextAndPlaceCursorAtEnd(percent.toString())
+        choice = row
+        show = true
+    }
+
+    Box(modifier.then(focus.background)) {
+        content(
+            {
+                SliderPreference(
+                    modifier = scaleFocus.triggerModifier(),
+                    title = Choice.Scale.title,
+                    value = preview.toFloat(),
+                    valueText = "$preview%",
+                    valueRange = scaleRange.first.toFloat()..scaleRange.last.toFloat(),
+                    steps = scaleRange.last - scaleRange.first - 1,
+                    onValueChange = { preview = it.roundToInt() },
+                    // 拖动中断也提交最后一次预览。
+                    onValueChangeFinished = { if (preview != percent) onScaleChange(preview) },
+                    onClick = { open(Choice.Scale) },
+                    holdDownState = show && choice == Choice.Scale,
+                )
+            },
+            {
+                SyncPolicy(
+                    wifiOnly = wifiOnly,
+                    modifier = syncFocus.triggerModifier(),
+                    onClick = { open(Choice.Sync) },
+                    holdDownState = show && choice == Choice.Sync,
+                )
+            },
+        )
+    }
     GlassDialog(
-        show = editing,
+        show = show,
         backdrop = page,
-        title = "页面缩放",
+        title = choice.title,
         onDismissRequest = dismiss,
-        onDismissFinished = focus::restore,
+        onDismissFinished = {
+            closing = false
+            focus.restore()
+        },
     ) {
-        val next = draft.text.toString().toIntOrNull()?.takeIf { it in scaleRange }
-        focus.Panel(editing, dismiss, lastEnabled = next != null) {
-            GlassTextField(
-                state = draft,
-                modifier = Modifier.focusRequester(focus.first),
-                label = "输入整数百分比（80–110）",
-                lineLimits = TextFieldLineLimits.SingleLine,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            )
-            Spacer(Modifier.height(12.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                GlassDialogButton(
-                    onClick = dismiss,
-                    enabled = editing,
-                    modifier = Modifier.weight(1f).focusRequester(focus.cancel),
-                ) {
-                    Text("取消", style = MiuixTheme.textStyles.button)
+        when (choice) {
+            Choice.Scale -> ScaleInput(draft, focus, show, dismiss) { next ->
+                if (show) {
+                    dismiss()
+                    if (next != percent) onScaleChange(next)
                 }
-                GlassDialogButton(
-                    onClick = {
-                        if (editing && next != null) {
-                            dismiss()
-                            if (next != percent) onChange(next)
-                        }
-                    },
-                    enabled = editing && next != null,
-                    modifier = Modifier.weight(1f).focusRequester(focus.last),
-                    role = GlassDialogButtonRole.Primary,
-                ) {
-                    Text("确定", style = MiuixTheme.textStyles.button)
+            }
+            Choice.Sync -> SyncOptions(wifiOnly, focus, show, dismiss) { next ->
+                if (show) {
+                    dismiss()
+                    if (next != wifiOnly) onWifiOnlyChange(next)
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScaleInput(
+    draft: TextFieldState,
+    focus: DialogFocus,
+    show: Boolean,
+    dismiss: () -> Unit,
+    onConfirm: (Int) -> Unit,
+) {
+    val next = draft.text.toString().toIntOrNull()?.takeIf { it in scaleRange }
+    focus.Panel(show, dismiss, lastEnabled = next != null) {
+        GlassTextField(
+            state = draft,
+            readOnly = !show,
+            modifier = Modifier.focusRequester(focus.first),
+            label = "输入整数百分比（${scaleRange.first}–${scaleRange.last}）",
+            lineLimits = TextFieldLineLimits.SingleLine,
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        )
+        Spacer(Modifier.height(12.dp))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            GlassDialogButton(
+                onClick = dismiss,
+                enabled = show,
+                modifier = Modifier.weight(1f).focusRequester(focus.cancel),
+            ) {
+                Text("取消", style = MiuixTheme.textStyles.button)
+            }
+            GlassDialogButton(
+                onClick = { if (next != null) onConfirm(next) },
+                enabled = show && next != null,
+                modifier = Modifier.weight(1f).focusRequester(focus.last),
+                role = GlassDialogButtonRole.Primary,
+            ) {
+                Text("确定", style = MiuixTheme.textStyles.button)
             }
         }
     }

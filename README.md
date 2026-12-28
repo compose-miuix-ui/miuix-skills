@@ -7,10 +7,10 @@
 - **工程接入与生成**：按平台生成 HyperOS 3 或 4 风格的设置页 Kotlin 源码、Gradle 依赖片段和可选的桌面窗口入口。
 - **组件与主题**：设置行优先用 `miuix-preference`，OS4 弹窗、面板和菜单优先用已有 Glass 组件。覆盖明暗模式、Monet 动态色、平滑圆角、背景模糊和低版本回退。
 - **布局与滚动**：适配底栏、侧栏、主从双栏和系统安全区，处理顶栏折叠、分组标题对齐与横纵向越界回弹。
-- **导航与交互**：按位置选用填充或描边图标，处理搜索、导航栈、弹窗焦点、系统返回与状态恢复。
+- **导航与交互**：区分页面导航和上下文操作，处理分组下拉、搜索历史、弹窗焦点、系统返回与状态恢复。
 - **排查与审查**：按项目实际依赖版本检查组件选型，定位玻璃重影、卡片细线、重复边距和状态丢失等问题。
 
-查看[完整能力清单、组件对照与 Kotlin 示例](CAPABILITIES.md)，或直接查阅[接入指南](skills/miuix/references/setup.md)和[验收清单](skills/miuix/references/verify.md)。
+查看[能力清单与 Kotlin 示例](CAPABILITIES.md)，或直接查阅[接入指南](skills/miuix/references/setup.md)、[组件对照](skills/miuix/references/surfaces.md)和[验收清单](skills/miuix/references/verify.md)。
 
 ## 安装
 
@@ -52,6 +52,6 @@ npx skills add compose-miuix-ui/miuix-skills --skill miuix --copy
 python3 .agents/skills/miuix/scripts/starter.py --platform kmp --theme os4 --layout adaptive --window --package demo.settings --out miuix-starter
 ```
 
-将新目录中的源码和终端打印的依赖片段合入已有 Compose 工程。模板基于 `0.9.5-rc06`，Android 需要[编译 SDK 37.2 或更高版本及返回事件宿主](skills/miuix/references/setup.md#android)。
+将新目录中的源码和终端打印的依赖片段合入已有 Compose 工程。模板基于 [Miuix 0.9.5-rc07](https://github.com/compose-miuix-ui/miuix/tree/v0.9.5-rc07)，Android 需要[编译 SDK 37.2 或更高版本及返回事件宿主](skills/miuix/references/setup.md#android)。已有项目可先看[升级要点](skills/miuix/references/verify.md#upgrade)。
 
 在本仓库运行 `python3 tests/check.py` 检查文档与生成器。桌面交互测试和 Android 构建步骤见[本地验证](CAPABILITIES.md#checks)。
