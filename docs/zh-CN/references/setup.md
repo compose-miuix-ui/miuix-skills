@@ -15,14 +15,14 @@
 | KMP 的 JVM 窗口 | `src/desktopMain/kotlin` 或 `src/jvmMain/kotlin` | 对应 JVM 源集 | `miuix-window` |
 | 纯 JVM Desktop | `src/main/kotlin` | 模块 `dependencies` | `miuix-ui-desktop`、`miuix-window-desktop` |
 
-下文使用模块基础名。KMP 直接使用基础名，纯 Android 加 `-android`，纯 JVM 加 `-desktop`。
+下文的 Miuix 模块名按 KMP 坐标书写。纯 Android 模块加 `-android`，纯 JVM 模块加 `-desktop`。AndroidX 依赖不加这些后缀。
 
 - 两代都用 `miuix-ui`，它已包含 `miuix-core` 和 `miuix-squircle`。模板导航图标另需 `miuix-icons-symbol`。已有 `ImageVector` 可替换 `rememberTabIcons` 并移除这项直接依赖。
 - 两套模板都直接依赖 `miuix-preference` 和 `androidx.navigationevent:navigationevent-compose:1.2.0`。前者提供设置行，后者供 [DialogFocus](../../../skills/miuix/assets/DialogFocus.kt) 在弹窗退场时接管返回。
-- 纯 OS3 用普通组件，栏位模糊另加 `miuix-blur`（含 `miuix-material`）。仅用实色时可一起移除 Blur 依赖、录制、绘制和开关代码。
+- OS3 用普通组件。模板为栏位模糊引入 `miuix-blur`（传递导出 `miuix-material`）。若只用实色栏，可先从共享页面和 OS3 样式实现中移除 Blur 相关导入、采样源类型、录制、模糊绘制和开关，再移除 Blur 依赖。
 - OS4 加 `miuix-glass`，它传递引入 Blur、Material 和 UI，Preference 仍需单独声明。关闭模糊时保留 Glass 组件。双样式应用合并两套依赖。
-- rc07 的 `miuix-ui` 不再依赖 `material3-window-size-class`。应用直接使用该库时自行声明依赖，仅按[可用宽度换栏](layout.md)的模板无需添加。
-- [导航](navigation.md)和[窗口](optional.md#window)按需添加。KMP 共享代码用共享资源；Activity、文件选择、AWT 和存储由平台层提供。iOS、macOS Native、JS、Wasm 先核实发布目标和 Kotlin Archive 支持，交给 Gradle 从基础坐标解析平台变体。
+- rc07 的 `miuix-ui` 不再依赖 `material3-window-size-class`。直接使用该库时自行声明依赖。模板按[窗口形态和可用宽度](layout.md#breakpoints)换栏，无需该库。
+- [导航](navigation.md)和[窗口](optional.md#window)按需添加。KMP 共享代码用共享资源；Activity、文件选择、AWT 和存储由平台层提供。iOS、macOS Native、JS、Wasm 先核实模块发布了哪些目标、工程的 Kotlin 工具链是否支持 Kotlin Archive。由 Gradle 从基础坐标解析平台变体。
 
 ## 生成与手动接入
 
@@ -36,7 +36,7 @@ python3 .agents/skills/miuix/scripts/starter.py --platform android --theme os3 -
 
 - **平台和样式**：`--platform android|kmp|jvm`，`--theme os3|os4`。`--layout compact` 固定底栏，`adaptive` 按[窗口形态与可用宽度](layout.md#breakpoints)换栏。
 - **包名**：`--package` 用点分隔，每段以 ASCII 字母开头，后续仅用 ASCII 字母、数字或下划线。生成器拒绝 Kotlin 硬关键字和 `kotlin` 根包；KMP 和 JVM 还会拒绝 `java` 根包。
-- **窗口**：`--window` 生成 [Desktop 入口](../../../skills/miuix/assets/desktop/SettingsWindow.kt)。KMP 的 `--jvm-target` 接收目标名：默认 `desktop` 对应 `jvm("desktop")`，`jvm()` 传 `jvm`，`jvm("workstation")` 传 `workstation`。
+- **窗口**：`--window` 为 `jvm` 工程或有桌面 JVM 目标的 `kmp` 工程生成[桌面入口](../../../skills/miuix/assets/desktop/SettingsWindow.kt)。只有 `--platform kmp --window` 可传 `--jvm-target`。默认值 `desktop` 对应 `jvm("desktop")`；`jvm()` 传 `jvm`，`jvm("workstation")` 传 `workstation`。
 - **单模块**：合入已有 Compose 模块。KMP 片段放在目标声明之后，窗口依赖只放在对应 JVM 源集。
 - **多模块**：共享模块接收 `commonMain` 源码和依赖。`Settings.mode` 公开 `ColorSchemeMode`，用 `api` 导出 `miuix-ui`。桌面启动模块依赖共享模块，接收 `SettingsWindow.kt`、[窗口依赖](optional.md#window)和 Desktop 运行时。纯 JVM 启动模块用 `src/main/kotlin` 和 `miuix-window-desktop`。仅供模块内部使用的依赖用 `implementation`。
 
@@ -61,9 +61,9 @@ fun SettingsDemo() {
 
 | 状态 | 持有者与恢复方式 |
 | --- | --- |
-| 产品偏好 | 设置仓库持久化稳定 ID 和用户选择。应用重启后恢复，各窗口共用。 |
+| 应用偏好 | 由设置仓库持久化稳定 ID 和用户选择，应用重启后恢复，各窗口共用。 |
 | 演示参数 | 如材质预览、独立栏位样式，由示例页用 `remember` 持有，重新进入可恢复演示默认值。 |
-| 临时交互 | 拖动预览用 `remember`。需要跨重建保留的弹窗可见性和输入草稿放在页面层，用 `rememberSaveable` 和 `rememberTextFieldState` 恢复。确认后才写入仓库。 |
+| 临时交互 | 拖动预览用 `remember`。需要跨重建保留的弹窗可见性和草稿放在页面层，用 `rememberSaveable` 和 `rememberTextFieldState` 恢复。需要确认的编辑在用户确认后才写入仓库。 |
 
 **更新旧模板**：`SettingsApp` 和 `SettingsScreen` 的 `onChange` 现在接收 `SettingsUpdate`，即 `(Settings) -> Settings`，而非完整的 `Settings`。内存示例把 `{ value = it }` 改为 `{ update -> value = update(value) }`。这是本仓库的模板变更，与 Miuix 库的版本升级无关。
 
@@ -101,15 +101,15 @@ SideEffect {
 
 这里的 `window` 来自 Activity，导入 `androidx.core.view.WindowCompat` 和 `androidx.compose.ui.graphics.luminance`。验收时让系统保持浅色，应用切到深色，再切回跟随系统。
 
-主 Activity 和独立 Activity 共用主题、圆角和模糊偏好，各自管理窗口边距、焦点和采样源。重建时先恢复页面与草稿，区分[启动 Intent 和新 Intent](navigation.md#tabs)。切换语言若需暂时拦截输入，将标记限定在即将退出的 Activity 实例。
+让主 Activity 和独立 Activity 共用主题、平滑圆角和模糊偏好。每个 Activity 分别管理自己的窗口边距、焦点和采样源。重建时先恢复页面与草稿，区分[启动 Intent 和新 Intent](navigation.md#tabs)。切换语言若需暂时拦截输入，将标记限定在即将退出的 Activity 实例。
 
-**混合 View 宿主**：`MiuixTheme` 在 API 30+ 默认启用挖孔修正。它会给 `LocalView` 的父 View（否则根 View）设置 Insets 监听器和动画回调，最后一个使用者退出时清空回调。若同一 View 已由宿主管理这两项，在主题外提供 `LocalDisplayCutoutFixEnabled provides false`（`.theme` 包），由宿主统一处理，并验证横屏缺口与 IME 动画。其他情况保留默认修正。
+**混合 View 宿主**：`MiuixTheme` 在 API 30+ 默认启用挖孔修正。它会给 `LocalView` 的父 View（否则根 View）设置 Insets 监听器和动画回调，最后一个使用该修正的主题离开组合时清空两项回调。若宿主已在同一 View 上设置其中任一回调，默认修正可能覆盖它。两项回调应由同一方管理。若由宿主接管，在主题外提供 `LocalDisplayCutoutFixEnabled provides false`（`.theme` 包），由宿主处理两项回调。验证横屏缺口和 IME 动画。
 
 rc07 仅在当前窗口与最大窗口的边界一致时优先采用窗口指标中的缺口，否则使用系统派发给当前窗口的 `DisplayCutout`。横屏切换分屏和小窗时，检查实际缺口处有避让，窗口外的挖孔不占用正文空间。
 
 ### API 24–32 兼容
 
-检查最终依赖中的 Blur，包括 OS3 直接引入、OS4 通过 Glass 引入和 KMP 共享模块带入的版本。Glass 自身的 `minSdk` 为 24，传递引入的 Blur 仍要求 33。若应用覆盖 API 24–32 且引入 Blur，先为每个入口提供能力判断和实色回退，再按项目策略合入以下豁免。保留已有 `tools:overrideLibrary` 项。需要其他兼容方案时，先确认依赖选择和最低系统版本。
+检查最终依赖中的 Blur，包括 OS3 直接引入、OS4 通过 Glass 引入和 KMP 共享模块带入的版本。Glass 自身的 `minSdk` 为 24，传递引入的 Blur 仍要求 33。若应用覆盖 API 24–32 且引入 Blur，先为每个入口提供能力判断和对应的[无采样回退](surfaces.md#fallback)，再按项目策略合入以下豁免。保留已有 `tools:overrideLibrary` 项。需要其他兼容方案时，先确认依赖选择和最低系统版本。
 
 ```xml
 <manifest xmlns:tools="http://schemas.android.com/tools">

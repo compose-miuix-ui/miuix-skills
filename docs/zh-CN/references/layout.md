@@ -17,8 +17,9 @@
 
 同样剩 `800.dp` 时，`840 × 1000 dp` 窗口左右共避让 `40.dp`，达到宽屏条件；`800 × 1000 dp` 无水平遮挡，但窗口较窄且偏高，使用底栏。
 
-`adaptive` 模式下，两侧安全区为零时，`600 × 720 dp` 用底栏，`600 × 719 dp` 用侧栏。模板在宽度达到 `1200.dp` 时默认展开侧栏。已有项目可沿用自己的断点，或按用户选择保留悬浮底栏。只为实际显示的栏录制背景、预留空间。
+`adaptive` 模式下，两侧安全区为零时，`600 × 720 dp` 用底栏，`600 × 719 dp` 用侧栏。两套模板都以 `1200.dp` 父级宽度为侧栏展开阈值。OS3 直接跟随阈值，OS4 以此为默认值，允许手动切换。已有项目可沿用自己的断点，或按用户选择保留悬浮底栏。只为实际显示的栏录制背景、预留空间。
 
+<a id="hierarchy"></a>
 ## 导航层级
 
 以下结构适用于多个同级页面和详情栈。单页可省去栈和同级导航。只用点击切换标签时，可像模板一样让顶底栏共用一个页面 `Scaffold`。
@@ -55,9 +56,9 @@
 | 位置 | 做法 |
 | --- | --- |
 | 窗口 | 主页和详情都用 `WindowInsets.systemBars.union(WindowInsets.captionBar).union(WindowInsets.displayCutout)`。`union` 对同侧遮挡取最大值。桌面 `Column` 已预留的标题栏高度计入已占空间。 |
-| [OS3 侧栏](../../../skills/miuix/assets/os3/SettingsShell.kt) | `NavigationRail` 在 `Row` 中占宽，处理 start 和上下安全区。`weight(1f)` 的内容消费已占的 start，保留 end。顶栏可模糊，录制整个剩余窗格。 |
+| [OS3 侧栏](../../../skills/miuix/assets/os3/SettingsShell.kt) | `NavigationRail` 在 `Row` 中占宽，处理 start 和上下安全区。`weight(1f)` 的内容消费已占的 start，保留 end。顶栏模糊生效时，录制整个剩余窗格。 |
 | [OS4 侧栏](../../../skills/miuix/assets/os4/SettingsShell.kt) | `GlassNavigationRail` 悬浮，背景和录制层保持全宽。先用 `windowInsetsPadding` 避开系统区，再用独立的布局内距在 start 侧留出 `(Margin + ExpandedWidth) * progress`。自定义侧栏时换成实际宽度。 |
-| 顶底栏 | 有栏用 `Scaffold` 实测栏高，空栏保留对应安全区。普通顶栏始终避让顶部系统栏，`defaultWindowInsetsPadding = false` 关闭默认水平避让。玻璃顶栏还会关闭额外的顶部最小间距，手动处理时与侧栏对齐。 |
+| 顶底栏 | 有栏用 `Scaffold` 实测栏高，空槽位保留对应安全区。设 `defaultWindowInsetsPadding = false` 后，两种顶栏仍会处理未消费的顶部 `systemBars`，水平避让由调用方负责。玻璃顶栏还需调用方处理顶部显示缺口、标题栏和 `MinTopInset`。父层已处理的边距要标记为已消费。 |
 | 正文 | 模板给页面 `Scaffold` 传 `safe.only(WindowInsetsSides.Vertical)`，内容容器负责水平避让。列表通过 `contentPadding` 应用边距，用 `consumeWindowInsets` 标记已消费的空间。 |
 
 **嵌套 Scaffold**：Pager 铺满窗格，将外层底栏的 `PaddingValues` 传给各页滚动内容。两层都以同一原点返回完整边距时，用 `remember(inner, outer) { mergeEdges(inner, outer) }` 在布局阶段逐边取最大值。见 [MergeEdges.kt](../../../skills/miuix/assets/examples/MergeEdges.kt)。
@@ -86,7 +87,7 @@
 `expandable` 决定顶栏能否展开，`scrollBehavior` 控制滚动时的折叠进度。`adaptive` 模板按[换栏条件](#breakpoints)判断 `wide`。例如，两侧安全区为零时，`700 × 900 dp` 用可折叠大标题，`700 × 780 dp` 和 `840 × 1000 dp` 用固定的紧凑标题。单页应用也可沿用这一判断。
 
 - **滚动**：普通竖屏首次进入时展开大标题。上滑先收起标题，再滚动正文。回到顶部后继续下拉，标题重新展开。内容较短时也保留可滚动的容器。
-- **宽窄切换**：每页的列表状态和 `MiuixScrollBehavior()` 都保留在宽窄布局分支外。宽屏固定标题，列表继续记录滚动位置。切回窄屏时，正文已滚动的页面保持收起，位于顶部的页面展开。
+- **宽窄切换**：每页的列表状态和 `MiuixScrollBehavior()` 放在布局分支外。标题固定时仍跟踪嵌套滚动。切回可折叠标题时，若 `contentOffset < 0f`，标题保持收起。程序化跳转可能绕过嵌套滚动。例如 `scrollToItem(0)` 后，若要在列表顶部展开标题，还要把 `heightOffset` 和 `contentOffset` 重置为 `0f`。
 - **顶栏参数**：[OS3](../../../skills/miuix/assets/os3/SettingsShell.kt) 的 `TopAppBar` 和 [OS4](../../../skills/miuix/assets/os4/SettingsShell.kt) 的 `GlassTopAppBar` 都传 `expandable = !wide` 和 `scrollBehavior = scroll`。OS4 另传 `isContentScrolled = list.canScrollBackward`，让按钮材质跟随正文的滚动状态。详情页在 `navigationIcon` 放[返回按钮](optional.md#back)。
 - **OS4 侧栏**：通过 `GlassTopAppBar.contentModifier` 移动顶栏内容，正文同步避让，模糊带保持全宽。在 `WindowInsets.getLeft/getRight` 中按布局方向将 `progress` 应用于 start 侧。
 - **对齐上下边缘**：顶栏和侧栏共用 `safe.union(WindowInsets(top = GlassNavigationRailDefaults.MinTopInset))`。默认最小顶距 `8.dp`，加上 `CollapsedTop` 后按钮与胶囊距窗顶至少 `12.dp`。展开侧栏的底距取安全底距与 `Margin` 的较大值。手动接管时，组件内部已留 `Margin`，外层用 `exclude(WindowInsets(bottom = GlassNavigationRailDefaults.Margin))` 补差额。
@@ -120,7 +121,7 @@ LazyColumn(
 }
 ```
 
-`onOffsetChanged` 在拖动和松手回弹期间报告当前位移（px）。每次用这个值更新 `overscrollOffset`，让玻璃顶栏跟随回弹。`contentOffset` 记录实际滚动量，`heightOffset` 控制标题高度，两者由滚动行为维护。回弹位移只在当前手势和动画期间有效。组件在复位、卸载或更换回调时向原回调发送 `0f`，新回调接收当前位移。
+`onOffsetChanged` 在拖动和回弹期间以像素报告越界位移，舍入到同一像素的变化会合并。用报告值更新 `overscrollOffset`，让玻璃顶栏跟随回弹。位移与嵌套滚动量 `contentOffset`、标题高度偏移 `heightOffset` 分开维护。复位、卸载或更换回调时，仅当上次报告值非零，才向原回调补发 `0f`。新回调接收最近报告的位移。
 
 | 滚动区 | 接法 |
 | --- | --- |
@@ -131,7 +132,9 @@ LazyColumn(
 | 内置滚动的标签栏 | `GlassScrollableTabRow` 已有 `horizontalScroll`。在组件的 `modifier` 上加 `overScrollHorizontal()`，用 `CompositionLocalProvider(LocalOverscrollFactory provides null)` 仅包住该组件。见 [GlassHeaderTabs](../../../skills/miuix/assets/examples/GlassNavigation.kt)。 |
 | 搜索结果和底部面板 | 各自持有列表状态，按[搜索层](overlays.md#search)或[底部面板](overlays.md#dialogs)的接口传递偏移。 |
 
-**嵌套手势**：列表和外层 `PullToRefresh` 选一处连接顶栏。纵向回弹会把下拉手势让给正在处理刷新的容器或可下拉关闭的面板。验收回弹时按住拖动；滚轮、键盘和发出滚轮事件的触控板用于验证普通滚动。
+**嵌套手势**：列表使用 `overScrollVertical` 时，按上例在列表上连接顶栏。外层 `PullToRefresh` 不再传 `topAppBarScrollBehavior`，避免回弹被计入正文滚动量。若刷新容器能处理本次下拉，纵向回弹会让路。底部面板仅在 `enableNestedScroll` 和 `allowDismiss` 均开启，且从内容顶部开始下拉时才可接管。一次拖动中途到达顶部，不会转为关闭面板。
+
+验收回弹时按住拖动；用滚轮、键盘或触控板的滚轮事件验证普通滚动。
 
 ## 按内容决定宽度
 
@@ -140,7 +143,7 @@ LazyColumn(
 
 ## 何时拆主从双栏
 
-设置目录、会话或文件浏览需要同时展示列表和详情时，用剩余宽度 `available` 判断是否分栏。若从整窗测量，扣除两侧安全区和侧栏**目标**占宽，让分栏决策在侧栏动画期间保持稳定。若父层已预留这些空间，直接用剩余窗格宽度。以下参数来自 Mishka，可按内容调整：
+设置目录、会话或文件列表与详情都放得下时再分栏。用窗口宽度减去两侧安全区和侧栏**目标**占宽，得到 `available`。仅当父层已按目标值预留这些空间时，才直接使用子窗格宽度。若父层按动画进度调整侧栏占位，从添加动态内距之前的宽度扣除目标占宽，不直接用当前帧的子窗格宽度。下例取值来自 Mishka，可按内容调整：
 
 ```kotlin
 val split = wide && available >= 360.dp + 1.dp + 400.dp

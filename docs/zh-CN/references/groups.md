@@ -1,4 +1,4 @@
-# 拼接卡片：逐行惰性组合，逐缝补色
+# 分组标题与拼接卡片
 
 [English](../../../skills/miuix/references/groups.md) · [中文目录](../SKILL.zh-CN.md)
 
@@ -8,12 +8,12 @@
 ## SmallTitle 与边距
 
 - **标题**：把 `SmallTitle` 放在卡外、组前，使用“网络”“外观”等本地化组名。单组页面可用页名代替组名。空组连同标题和间距一起移除。行说明用 `summary`。
-- **对齐**：`SmallTitle` 默认用 `subtitle` 和 `onBackgroundVariant`，`insideMargin` 水平 `28.dp`、垂直 `8.dp`。标题和默认设置行的文字从同一位置开始。行内距自定义或带前置图标时，按实际排版调整。
+- **对齐**：`SmallTitle` 默认用 `subtitle` 和 `onBackgroundVariant`，`insideMargin` 水平 `28.dp`、垂直 `8.dp`。标题按行内文字的实际起点对齐。`CheckboxPreference` 和 `RadioButtonPreference` 默认把控件放在起始侧，即使没有图标也会推移文字。按需调整标题缩进，或将控件移到末尾。
 - **间距**：页首有标题时用标题自带的间距；直接从卡片开始时，给首段 `12.dp` 顶距。长组按行拆分时，拼接段之间保持零间距，组底距只给末段，一般为 `12.dp`，紧凑组可用 `6.dp`。页尾已留足空间时末组可用 `0.dp`。
 
 ### 父容器已有缩进时
 
-从限宽后的正文起边量到文字起边，父容器的缩进计入总距离。以没有前置图标的默认设置行为例：
+从限宽后的正文起边量到文字起边，父容器的缩进计入总距离。下例使用默认行内距，起始侧没有图标、控件或其他内容：
 
 | 布局 | 标题文字起边 | 行文字起边 |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ Column(
 
 ## 先保证拼接连续，再按需补色
 
-按排序、筛选后的完整分组确定首尾，滚动视口只决定当前显示哪些行。先检查相邻行是否同色、无外距、内边缘为直角。只有降采样可能产生接缝时，才由上一段向下补色一次。下表是示例取值，按实际圆角和渲染条件调整。
+按排序、筛选后的完整分组确定首尾，滚动视口只决定当前显示哪些行。先检查相邻段是否同色、接缝处无间距、相接的边角为直角。只有降采样可能产生接缝时，才由上一段向下补色一次。下表是示例取值，按实际圆角和渲染条件调整。
 
 | 行 | 顶角 | 底角 | 不透明底边补偿 |
 | --- | --- | --- | --- |
@@ -43,7 +43,7 @@ Column(
 | 中间每行 | 0.dp | 0.dp | 向下 2px |
 | 末行 | 0.dp | 16.dp | 无 |
 
-将 [GroupedSettings.kt](../../../skills/miuix/assets/examples/GroupedSettings.kt) 放进页面同包。在 `LazyColumn` 里调用 `settingsGroup(group, title, rows, id, row)`，传入本地化标题和已排序、筛选的行。`group` 在全列表唯一，`id` 在组内唯一。行键带组名长度，两种 ID 都可以包含冒号。
+将 [GroupedSettings.kt](../../../skills/miuix/assets/examples/GroupedSettings.kt) 放进页面同包。在 `LazyColumn` 里调用 `settingsGroup(group, title, rows, id, row)`，传入本地化标题和已排序、筛选的行。`group` 用全列表唯一的稳定 ID，不用本地化的 `title`。每行的 `id` 在组内稳定且唯一。行键包含 `group` 的长度，因此两种 ID 都可包含冒号。
 
 - **行内容**：分段表面已提供卡片背景。两种样式都优先放入 `SwitchPreference`、`SliderPreference`、`CheckboxPreference` 等[现成设置行](preferences.md#rows)。用稳定业务 ID 作 `key`，按可复用布局设置 `contentType`。位移动画按需用于会重排的行。
 - **为什么是 2px**：RenderNode 在 `0.5×` 降采样时，每段边缘独立抗锯齿，接缝可能透出底色。沿同色、不透明的直底边，从内侧 `2px` 画到外侧 `2px`。这里用物理像素，布局和点击范围保持原样。跳过零高段、圆底、末段和半透明 `GlassCard`，半透明层重叠会变深。

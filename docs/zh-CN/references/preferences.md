@@ -22,13 +22,13 @@ OS3 用 `OverlayDropdownPreference`，OS4 用 `GlassDropdownPreference`。两者
 | 需求 | 构建方式 | 设置行显示与收起 |
 | --- | --- | --- |
 | 纯文本单选 | `items`、`selectedIndex`、`onSelectedIndexChange` | 选择后菜单收起，调用方按索引更新业务值。索引越界时不显示选中值和勾选。 |
-| 说明、图标、逐项禁用 | `entry = DropdownEntry(items = …)`，每项用 `DropdownItem(text = …, summary = …, icon = …, enabled = …, selected = …, onClick = …)` | 显示首个选中项，`collapseOnSelection` 默认 `true`。 |
-| 分组或多选 | `entries = listOf(…)`，用稳定 ID 集合派生每项的 `selected`，在 `onClick` 中更新集合 | 换行显示所有选中项。默认 `collapseOnSelection = entries.size <= 1`，按传入组数计算。连续多选显式传 `false`。 |
+| 说明、图标、逐项禁用 | `entry = DropdownEntry(items = …)`，每项用 `DropdownItem(text = …, summary = …, icon = …, enabled = …, selected = …, onClick = …)` | 取首个选中项的 `text`，即使为空也不继续查找。`collapseOnSelection` 默认 `true`。 |
+| 分组或多选 | `entries = listOf(…)`，用稳定 ID 集合派生每项的 `selected`，在 `onClick` 中更新集合 | 逐行显示已选项中非空白的 `text`，不以图标或 `summary` 代替。默认 `collapseOnSelection = entries.size <= 1`，按传入组数计算。连续多选显式传 `false`。 |
 
 - [OS4 设置页](../../../skills/miuix/assets/os4/SettingsShell.kt)把普通配色和动态色分成两组，共用一个 `ColorSchemeMode`，因此显式传 `collapseOnSelection = true`，任一组选定后都收起菜单。
 - `DropdownEntry.enabled = false` 禁用整组，`DropdownItem.enabled = false` 只禁用单项。空组跳过，非空组间显示分隔线。`GlassDropdownPreference` 整行禁用或所有组为空时，已展开的菜单也会关闭。
 - **自有锚点**：在根 `BoxScope` 中调用 `GlassDropdownPopup`，用 `boundsInWindow()` 取得 `anchorBounds`。调用方维护 `show`，在 `onDismissRequest` 中收起。它和 `GlassIconDropdownMenu` 都支持 `entry`、`entries`，收起规则同上。
-- **级联菜单**：将 `GlassIconDropdownMenu` 与 `GlassIconButton` 放在同一个根 `BoxScope`。按钮用 `Modifier.glassPopupAnchor(anchor, cornerRadius)`，菜单传同一个 `anchor`，`anchorContent` 绘制按钮内容。非空 `children` 打开子菜单，点击叶项调用 `DropdownItem.onClick`，`collapseOnSelection = true` 时收起两级。普通下拉不展开 `children`。
+- **级联菜单**：将 `GlassIconDropdownMenu` 与 `GlassIconButton` 放在同一个根 `BoxScope`。按钮用 `Modifier.glassPopupAnchor(anchor, cornerRadius)`，菜单传同一个 `anchor`，`anchorContent` 绘制按钮内容。只有一级菜单项的 `children` 非空时才展开子菜单。无子项的一级项和所有二级项直接调用 `DropdownItem.onClick`，不再展开。`collapseOnSelection = true` 时，选择二级项会请求收起两级菜单。非级联下拉忽略 `children`。
 - 自绘菜单内容时，`GlassPopupItem(item = item, onClick = …)` 只调用传入的行回调。需要执行选项操作时在回调中调用 `item.onClick?.invoke()`，自行处理收起，并传 `enabled = entry.enabled && item.enabled`。
 
 <a id="choices"></a>
@@ -74,5 +74,5 @@ ChoiceRows(percent, wifiOnly, page, onScaleChange, onWifiOnlyChange, fallback = 
 
 ## 颜色与数值选择
 
-- `ColorPalette` 适合选择色块，默认 7 行、12 个色相列，可选灰度列。宽屏下色板高度上限为 `180.dp`，用 `cornerRadius` 调整网格外角。精确调色用 `ColorPicker`，颜色滑条支持点击轨道和拖动；轻点滑块应保持原值。
+- `ColorPalette` 默认 7 行、12 个色相列，另含 1 个灰度列。传 `includeGrayColumn = false` 可隐藏灰度列。`180.dp` 高度上限仅适用于色块网格，预览、透明度滑杆和间距另占空间。用 `cornerRadius` 调整网格外角。精确调色用 `ColorPicker`，颜色滑条支持点击轨道和拖动；轻点滑块应保持原值。
 - `NumberPicker` 适合从连续整数中逐项选择。`itemHeight` 表示相邻项的中心间距，默认 `42.dp`。调整间距时同时检查首尾项、选中位置和禁用态文字。

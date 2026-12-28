@@ -2,14 +2,14 @@
 
 [English](../../../skills/miuix/references/theme.md) · [中文目录](../SKILL.zh-CN.md)
 
-用户选择保存在应用层，平台能力只影响当前绘制。模板提供两个独立开关，首次使用默认开启；已有产品沿用自己的默认值与存储策略。
+应用层分别保存模糊和平滑圆角偏好。模板中两项偏好默认开启，开关显示设备上实际生效的状态。已有应用沿用自己的默认值和存储策略。
 
 <a id="blur"></a>
 ## 模糊偏好与实际效果
 
 - **生效条件**：`blurActive = value.blurEnabled && isRuntimeShaderSupported()`。圆角单独计算。模板在 API 24–32 将两项显示为关闭并禁用，保留各自偏好。
 - **自定义栏**：先按当前组件库和布局确认栏是否显示，再用同一条件控制[专用录制、绘制与回退](blur.md#custom)。例如 `sampleBar = showFloatingBar && blurActive`。顶底栏共用源时，按仍在采样的栏决定是否保留录制。
-- **关闭模糊**：恢复实色背景，保留控件、选中项和交互。OS4 按[各组件的采样规则](surfaces.md#fallback)回退。自定义 `glassPanel` 在回退时已按形状裁切，默认不填底色。需要实色时显式提供 `fallback` 填充，阴影和描边分别由 `shadow` 和 `stroke` 控制。
+- **关闭模糊**：普通栏恢复实色背景。OS4 沿用[各组件的无采样回退](surfaces.md#fallback)。两种样式都保留控件、选中项和交互。自定义 `glassPanel` 在回退时已按形状裁切，默认不填底色。需要实色时显式提供 `fallback` 填充，阴影和描边分别由 `shadow` 和 `stroke` 控制。
 
 <a id="corners"></a>
 ## 主题和圆角

@@ -12,7 +12,7 @@
 - **隔离**：将 [DialogFocus](../../../skills/miuix/assets/DialogFocus.kt) 的 `background` 用于整个底页，根 `popupHost` 留在外面。打开时聚焦输入框或已选项，Tab 和 Shift+Tab 在可用控件间循环，Enter 激活按钮，Escape 关闭。触摸遮罩、键盘焦点和读屏语义分别处理。
 - **恢复**：页面为每个入口保留一个 `DialogFocus`，在对应行调用 `triggerModifier()`。退场结束后调用 `restore()`，优先回到仍挂载的入口；入口消失或无法获焦时，改用已绑定的 `fallback`。跳转到新页面时由新页面接管焦点。
 - **对话框和面板退场**：用 `show` 控制 Dialog 和 Sheet，关闭时把 `show` 设为 `false`，保留组合直到动画结束。退场期禁用操作，回调也检查最新状态。中途重新打开会取消退场，`onDismissFinished` 仅用于动画确实结束后的清理。
-- **菜单退场**：`OverlayListPopup` 和玻璃 Popup 打开时，点外部只关闭菜单。退场开始后旧菜单停止接收点击，后续触摸可到达底页或再次点开锚点。保留菜单内容、滚动位置和采样源到退场结束；`GlassDropdownPopup` 可在 `onDismissFinished` 清理。
+- **菜单退场**：`OverlayListPopup` 和玻璃菜单打开时会拦截外部点击并请求关闭，不触发底页操作。调用方管理 `show` 时，在 `onDismissRequest` 中将其设为 `false`。退场开始后旧菜单停止接收点击，后续触摸可到达底页或再次点开锚点。保留菜单内容、滚动位置和采样源到退场结束；`GlassDropdownPopup` 可在 `onDismissFinished` 清理。
 - **材质**：玻璃弹窗负责采样。内部按需使用 `GlassCard`、`GlassTextField` 和 `GlassDialogButton`，设置行继续用 Preference。`WindowDialog` 由平台宿主承载；Android 使用独立窗口，Skiko 按宿主内分层处理，见[桌面窗口](optional.md#window)。
 - **草稿**：参考 [NameEditor](../../../skills/miuix/assets/Settings.kt)，在稳定的页面作用域持有 `rememberTextFieldState` 和可恢复的编辑状态。只在主动打开时从已保存值初始化，重建时保留当前输入。取消、遮罩和返回共用放弃逻辑。同步提交先结束编辑再通知调用者；异步提交先锁定操作，成功再关闭，失败保留草稿供重试。
 - **短窗口**：弹窗限高，滚动由内容实现。[DialogFocus.Panel](../../../skills/miuix/assets/DialogFocus.kt) 已处理纵向滚动和回弹。窗口较矮、键盘弹出或文本较长时，把正文和操作放在同一滚动区。预览可以截断，草稿保留全文。
@@ -28,7 +28,7 @@
 
 [GlassSearch.kt](../../../skills/miuix/assets/examples/GlassSearch.kt) 是带 `Scaffold` 的单窗格页面。调用 `GlassSearch(entries, blurActive, onResult)`，传入 `SearchItem(id, title, summary)` 列表。标题与说明用于匹配，稳定且唯一的 `id` 用于列表键和 `onResult`。同名结果用说明区分。数据变化时传入新列表。
 
-关闭时保留最近一次非空查询。普通关闭后恢复入口焦点；选择结果后把 ID 交给调用方，由详情页接管焦点。再次展开时输入框为空。有历史词时，用户点“Restore last search”（恢复上次搜索）才填入。搜索页离开组合时，由仍在组合中的[导航宿主](navigation.md#tabs)按页面保存历史。
+示例筛选时去除查询词首尾空白。关闭时，输入含非空白字符才用原文更新历史；空串或纯空白输入保留原有历史。普通关闭后恢复入口焦点；选择结果后把 ID 交给调用方，由详情页接管焦点。再次展开时输入框为空。有历史词时，用户点“Restore last search”（恢复上次搜索）才填入。搜索页离开组合时，由仍在组合中的[导航宿主](navigation.md#tabs)按页面保存历史。
 
 - **编辑中断**：若要恢复尚未提交的输入，清空前在页面或路由状态中另存快照。rc07 没有清空完成回调。要求无缝保留输入、选区或键盘时，沿用受控搜索框并复用玻璃材质。
 - **焦点与返回**：只让当前可见页面响应搜索操作和返回。展开时聚焦输入框，底页的点击、焦点和读屏语义都应隔离。页面有底栏或侧栏时，把它们也放进隔离范围；从详情返回时核对焦点和键盘。

@@ -10,7 +10,7 @@ Use a navigation bar for peer destinations, a tab row for categories within a sc
 | --- | --- | --- |
 | Screen | `basic.Scaffold` | Use `basic.Scaffold` too, recording the background in layers. |
 | Top app bar, back button and actions | `TopAppBar` with rectangular `textureBlur` and `IconButton` controls | `GlassTopAppBar` and `GlassIconButton`. Buttons inside the bar inherit its material. |
-| Narrow-screen navigation | `NavigationBar` with `NavigationBarItem` for full-width blur, or `FloatingNavigationBar` with `FloatingNavigationBarItem` to blur only the capsule | `GlassNavigationBar` with a `List<GlassNavigationItem>`, the selected item and `onSelect` |
+| Narrow-screen navigation | `NavigationBar` with `NavigationBarItem` for full-width blur, or `FloatingNavigationBar` with `FloatingNavigationBarItem` to blur only the capsule | `GlassNavigationBar` with a `List<GlassNavigationItem>`, `selectedIndex` and `onSelect` |
 | Wide-screen navigation | Reserve space for `NavigationRail` with `NavigationRailItem`. Remove the bottom bar but keep the top app bar blur. | `GlassNavigationRail` with the same navigation data as the bottom bar |
 | Categories and actions within a screen | `TabRow`, `FloatingActionButton`, `FloatingToolbar` | `GlassTabRow`, `GlassFloatingActionButton`, `GlassFloatingToolbar` sample the content underneath. |
 | Batch actions on selected items | `FloatingToolbar` | [GlassActionBar](../assets/examples/GlassNavigation.kt). Return to the previous navigation state after the action. |
@@ -30,7 +30,10 @@ Use a navigation bar for peer destinations, a tab row for categories within a sc
 
 Start with a [generated single-style settings screen](setup.md). Add [DualStyle.kt](../assets/examples/DualStyle.kt) and the other style's `SettingsShell.kt` to the same source set and package in the original module. Name the two style files `Os3Shell.kt` and `Os4Shell.kt` respectively. Keep one copy each of `Settings.kt` and `DialogFocus.kt` and combine the dependencies for both styles.
 
-Replace `SettingsApp` with `DualStyle(value, onChange, style)`. The caller owns the style (`SettingsStyle.OS3` or `SettingsStyle.OS4`), app data and navigation stack. The screen host retains the current tab, scroll state and draft name. Bars, overlays and backdrops are recreated when the style changes.
+- If the starter owns the theme, replace `SettingsApp` with `DualStyle(value, onChange, style)`.
+- If the host already provides the theme (as in `SettingsWindow.kt`), extract the example’s `SettingsHost` and `when (style)` into a screen composable in the shared module. Call it instead of `SettingsScreen`, passing through `modifier` and `windowInsets` without nesting another `SettingsTheme`.
+
+The caller owns the style (`SettingsStyle.OS3` or `SettingsStyle.OS4`), app data and navigation stack. The screen host retains the current tab, scroll state and draft name. Bars, overlays and backdrops are recreated when the style changes.
 
 ### Navigation and contextual actions
 
@@ -53,7 +56,7 @@ Keep both bars in composition in the same bottom slot and switch between them wi
 | Standalone `GlassSecondaryPopup` | Composite a separate recording of the first-level menu over the page backdrop. Keep it until the submenu finishes exiting. | The submenu itself |
 | `GlassSearchOverlay` | The component records search content internally. Pass the blur setting, spacing and scroll offset as described in [search layout](overlays.md#search). | The search bar and its blur band |
 
-1. Attach `layerBackdrop(page)` to the content container of the root `Scaffold`, leaving `popupHost` outside the recording. The `GlassDropdownPreference` row stays in the list, but the root host draws its menu, so the menu can safely sample `page`.
+1. Attach `layerBackdrop(page)` to the root `Scaffold` content, leaving `popupHost` outside the recording. By default, `GlassDropdownPreference` uses `renderInRootScaffold = true`, so its menu can sample `page`. If you use a nested host instead, keep it outside the recording or choose a backdrop that excludes it.
 2. Create backdrops when [blur is active](theme.md#blur). Attach `layerBackdrop` only once per backdrop. Multiple controls can read it. Fill the pane with the main content and paint its background before making room for the navigation rail and limiting content width. The starter uses `backgroundColor = surface` for `bars`. Since `page` and `behindRail` already include the full content, use `rememberLayerBackdrop()` directly and make the host `Scaffold` transparent.
 3. If the bottom bar sits outside a Pager, you can record the Pager separately and let each page record its content for its own top app bar. For solid colors or ghosting, first check recording order, sampling bounds and the number of scrims. If a horizontal line moves with a list seam, see [how to fill seams](groups.md).
 
@@ -67,7 +70,7 @@ If the user disables blur or the device lacks support, keep the glass controls a
 | `GlassNavigationBar`, `GlassActionBar` | Explicitly pass `backdrop = null`. Both use the theme's `surfaceContainer` fill. |
 | `GlassNavigationRail`, glass FAB and toolbars | Pass `backdrop = null` for the component's fallback fill. If you customize the fill, keep icons and text legible. |
 | `GlassDialog`, `GlassBottomSheet`, `GlassDropdownPreference`, `GlassDropdownPopup`, `GlassPopup` | Pass `backdrop = null` for an opaque fill. |
-| `GlassTopAppBar` | Pass `backdrop = null`. Prefer `progressiveBlur = blurActive`. The bar draws progressive blur only when `progressiveBlur` is `true` and the backdrop is valid. |
+| `GlassTopAppBar` | Pass `backdrop = null` to stop sampling. The default gradient scrim still responds to scrolling and collapse. The whole bar does not become opaque. Prefer `progressiveBlur = blurActive`; progressive blur requires both `progressiveBlur = true` and a valid backdrop. |
 | `GlassTabRow` | You can pass `backdrop = null`. Inside a glass header, also check for an inherited backdrop. |
 | `GlassSegmentedTabRow` | Requires a non-null `Backdrop`. You can pass `source ?: rememberLayerBackdrop()`. Leave the spare backdrop unattached; it only satisfies the parameter requirement. When blur is off, set `surfaceAlpha = 0f` to keep the track and selection visible, and check for a backdrop inherited from the header. |
 | `GlassTransformPopup`, `GlassSecondaryPopup` | `null` may reuse the anchor's backdrop. Also check backdrops inherited from the button and header. With `GlassIconDropdownMenu`, check any explicit `secondaryBackdrop` too. |

@@ -15,7 +15,7 @@ OS3 用 `miuix-blur` 为 `TopAppBar`、`NavigationBar` 或 `FloatingNavigationBa
 
 1. [模糊生效](theme.md#blur)时用 `rememberLayerBackdrop(backgroundColor = surface)` 创建采样源。关闭时停止录制，保留页面和滚动状态。恢复前台后图层可能更换，缓存派生对象时将源作为键。
 2. 在栏的 `windowInsetsPadding` 之前绘制背景，覆盖缺口与状态栏。用 `textureBlur` 只模糊背景，保持前景文字清晰。模板示例用 `RectangleShape`、`blurRadius = 25f` 和 `surface.copy(alpha = 0.8f)`。这里的半径直接传 dp 数值。
-3. 让一层负责背景。模板的 `barBackground` 在模糊和实色 `surface` 之间切换，栏本身的 `color` 始终透明。若用 `Box` 分层，先画 `matchParentSize()` 的模糊背景，再放栏。关闭模糊时由背景层或栏本身填充 `surface`。
+3. 让一层负责背景。模板的 `barBackground` 在模糊和实色 `surface` 之间切换，栏本身的 `color` 始终透明。若用 `Box` 分层，先画 `matchParentSize()` 的模糊背景，再放栏。手动避让时，实色回退也在同一背景层、应用边距前填充 `surface`。栏自行避让时才可直接使用栏的底色。
 4. 主题变化时同步更新混色。独立页面可用栏自带的安全区处理；嵌入场景按[剩余边距](layout.md#insets)处理。栏内空白处的点击由栏拦截，防止误触列表。
 
 ## 悬浮底栏：只模糊胶囊
@@ -31,11 +31,11 @@ OS3 用 `miuix-blur` 为 `TopAppBar`、`NavigationBar` 或 `FloatingNavigationBa
 <a id="custom"></a>
 ## 自定义栏：录制和绘制共用一个条件
 
-两种样式都按[实际显示的栏和模糊偏好](theme.md#blur)计算 `sampleBar`，把结果同时传给 Pager 和栏。
+两种样式都按[栏是否可见和模糊生效值](theme.md#blur)计算 `sampleBar`，例如 `showFloatingBar && blurActive`。将结果同时传给 Pager 和栏。
 
 | 条件 | 背景录制 | 栏的绘制 |
 | --- | --- | --- |
-| 栏可见且 `sampleBar` 为真 | 挂载专用 `layerBackdrop`，按需录制图标副本 | 采样、模糊、折射并叠加半透明填充 |
+| 栏可见且 `sampleBar` 为真 | 挂载专用 `layerBackdrop`，按需录制图标副本 | 采样并模糊背景，仅在设计需要时混色或折射 |
 | 栏可见且 `sampleBar` 为假 | 停止专用录制和副本采样 | 用实色填充，保留选中指示器、点击和拖动 |
 | 切到其他组件库、侧栏或其他栏型 | 移除原栏专用录制，保留其他控件仍使用的源 | 由当前控件决定效果 |
 

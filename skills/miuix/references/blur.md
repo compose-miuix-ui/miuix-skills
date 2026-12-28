@@ -13,7 +13,7 @@ Fill the pane and record the background before applying horizontal insets and an
 
 1. When [blur is active](theme.md#blur), create the backdrop with `rememberLayerBackdrop(backgroundColor = surface)`. When blur is off, stop recording but keep the screen and scroll state. The layer can change when the app returns to the foreground, so key any cached derived objects by the backdrop.
 2. Draw the background before the bar's `windowInsetsPadding` to cover display cutouts and the status bar. Use `textureBlur` to blur only the background, keeping foreground text sharp. The starter uses `RectangleShape`, `blurRadius = 25f` and `surface.copy(alpha = 0.8f)`. Pass the numeric radius in dp directly here.
-3. Give one layer responsibility for the background. The starter's `barBackground` switches between blur and a solid `surface` while the bar's own `color` stays transparent. If you use a `Box` for layering, draw the blurred background with `matchParentSize()` first, then place the bar on top. When blur is off, fill with `surface` on either the background layer or the bar itself.
+3. Give one layer responsibility for the background. The starter's `barBackground` switches between blur and a solid `surface` while the bar's own `color` stays transparent. If you use a `Box` for layering, draw the blurred background with `matchParentSize()` first, then place the bar on top. With manual insets, draw the solid `surface` fallback on the same layer before inset padding. The bar can supply its own solid color if it handles the insets itself.
 4. Update the tint when the theme changes. Standalone screens can use the bar's built-in inset handling. For embedded bars, account for the [remaining insets](layout.md#insets). Have the bar intercept taps on empty areas so they don't activate list items underneath.
 
 ## Floating bottom bars: blur only the capsule
@@ -29,11 +29,11 @@ For custom gradients, rc07's `ProgressiveBlur` applies smooth interpolation afte
 <a id="custom"></a>
 ## Custom bars: use one condition for recording and drawing
 
-For both styles, calculate `sampleBar` from [bar visibility and the effective blur preference](theme.md#blur). Pass the result to both the Pager and the bar.
+In both styles, base `sampleBar` on [bar visibility and effective blur](theme.md#blur), for example `showFloatingBar && blurActive`. Pass it to both the Pager and the bar.
 
 | Condition | Background recording | Bar rendering |
 | --- | --- | --- |
-| Bar visible and `sampleBar` true | Attach a dedicated `layerBackdrop`. Record copies of icons as needed. | Sample, blur and refract the background, then overlay a translucent fill. |
+| Bar visible and `sampleBar` true | Attach a dedicated `layerBackdrop`. Record icon copies only if needed. | Sample and blur the background. Apply tint or refraction only if the design calls for it. |
 | Bar visible and `sampleBar` false | Stop the dedicated recording and stop sampling icon copies. | Use a solid fill. Keep the selection indicator, taps and dragging. |
 | Switch to another component library, a navigation rail or a different bar type | Remove the old bar's dedicated recording. Keep backdrops still in use by other controls. | Let the current control determine the effect. |
 

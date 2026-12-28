@@ -12,7 +12,7 @@
 | [专题示例](#examples) | 按场景组合的 Kotlin 文件及宿主约定 | 传入业务数据、稳定 ID、操作回调和实际可用区域 |
 | 开发与审查指南 | 按目标版本选择组件，排查布局、材质、交互和恢复问题 | 确认产品规则，在目标平台验收 |
 
-生成的页面含 Profile（资料）和 Settings（设置）两个标签，支持名称编辑、普通与动态配色、平滑圆角和模糊独立开关。`compact` 固定使用底栏，`adaptive` 根据窗口形态和可用宽度换栏。主从分栏、搜索、多栈导航和运行时切换样式按业务需要接入。
+生成的页面含 Profile（资料）和 Settings（设置）两个标签，支持编辑显示名称、选择普通或动态配色、平滑圆角和模糊独立开关。`compact` 固定使用底栏，`adaptive` 根据窗口形态和可用宽度换栏。主从分栏、搜索、多栈导航和运行时切换样式按业务需要接入。
 
 ## 平台与用法
 
@@ -20,7 +20,7 @@
 - **Compose Multiplatform**：共享界面、跨模块依赖和平台边界。iOS、macOS Native、JS、Wasm 需核对所选模块的发布目标，并在应用工程验证。
 - **Desktop JVM**：纯 JVM 或 KMP 的桌面目标、[窗口与标题栏](docs/zh-CN/references/optional.md#window)、键盘操作及窗口缩放。
 
-`--platform` 选 `android`、`kmp` 或 `jvm`；`--theme` 选 `os3` 或 `os4`；`--layout` 选 `compact` 或 `adaptive`。`--package` 指定包名，`--out` 指向新目录。桌面入口加 `--window`，KMP 可用 `--jvm-target` 对齐实际目标名。详见[工程接入](docs/zh-CN/references/setup.md)。
+`--platform` 选 `android`、`kmp` 或 `jvm`；`--theme` 选 `os3` 或 `os4`；`--layout` 选 `compact` 或 `adaptive`。`--package` 指定包名，`--out` 指向新目录。`--window` 仅用于 `jvm` 或有桌面 JVM 目标的 `kmp` 工程。只有 `--platform kmp --window` 可用 `--jvm-target` 指定目标名（默认 `desktop`）。详见[工程接入](docs/zh-CN/references/setup.md)。
 
 ## 按需求查找
 
@@ -56,7 +56,7 @@
 <a id="checks"></a>
 ## 验证与复现
 
-在仓库根目录运行 `python3 tests/check.py`，离线检查双语文档配对、显式锚点、引用、代码示例、版本、生成参数、源码目录、依赖和已有输出保护。`tests/` 位于技能安装包外。
+在仓库根目录运行 `python3 tests/check.py`，离线检查双语文档配对、显式锚点、本地链接、代码示例、版本、生成参数、源码目录、依赖和已有输出保护。条件、默认值和例外的含义仍需逐项对照两版审查。`tests/` 位于技能安装包外。
 
 验证 `0.9.5-rc07` 模板时，准备 JDK 21、Android SDK 37.2 和 Gradle 9.9.4。选择一个新目录，使用已有的 Gradle Wrapper。默认从 Google Maven 和 Maven Central 解析依赖；若目标版本仅在本地发布，在生成工程的 `settings.gradle.kts` 中把本地 Maven 仓库加到 `dependencyResolutionManagement.repositories`，再执行第二条命令。
 
@@ -65,7 +65,7 @@ python3 tests/prepare.py /tmp/miuix-checks
 /path/to/gradlew -p /tmp/miuix-checks :os3:desktopTest :os4:desktopTest :jvm:test :androidOs3:assembleDebug :android:assembleDebug
 ```
 
-- **自动验证**：两套 KMP 桌面交互、独立 JVM 消费、Android 两套 APK 编译和清单合并。桌面测试使用受控输入和模拟的能力条件；实际着色器回退以设备表现为准。
+- **自动验证**：验证两套样式的 KMP 桌面交互、独立 JVM 模块接入、两套 Android APK 的编译与清单合并。桌面测试使用受控输入和模拟的能力条件；实际着色器回退以设备表现为准。
 - **原生窗口**：在可打开桌面窗口的环境中，给 `tests/prepare.py` 加 `--native-windows`。`:jvm:test` 会打开主窗口与独立对话窗口，检查各自的弹层归属。
 - **设备验收**：安装 APK 后按[验收清单](docs/zh-CN/references/verify.md)检查系统返回、IME、触摸、横竖屏和低版本回退。真机性能和其他 KMP 目标在对应环境验收。
 - **产品集成**：示例宿主使用内存状态。偏好跨重启恢复、异步写入和多窗口同步由应用的[设置仓库](docs/zh-CN/references/setup.md#state)验证。

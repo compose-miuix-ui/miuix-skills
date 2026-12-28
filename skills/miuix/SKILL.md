@@ -1,7 +1,7 @@
 ---
 name: miuix
 description: >-
-  Build, migrate, debug, or review Miuix (top.yukonga.miuix.kmp) UI for Android Jetpack Compose, Compose Multiplatform, and Desktop JVM. Covers HyperOS 3/4 (OS3/OS4), miuix-preference, miuix-blur, miuix-glass, SmallTitle, navigation, search, overlays, adaptive layouts, and desktop windows. Use when the project uses Miuix or the user explicitly requests it.
+  Build, migrate, debug, or review Miuix (top.yukonga.miuix.kmp) UI for Android Jetpack Compose, Compose Multiplatform, and Desktop JVM. Use when the project uses Miuix or the user explicitly requests it. Covers HyperOS 3/4 (OS3/OS4), miuix-preference, miuix-blur, miuix-glass, SmallTitle, collapsing top app bars, smooth corners, overscroll, navigation, search, overlays, adaptive layouts, and desktop windows.
   使用 Miuix 开发、迁移、排查和审查 Compose 界面，涵盖设置页、折叠顶栏、分组标题、玻璃效果、平滑圆角、越界回弹、导航、搜索、弹层和自适应布局。适用于已使用或明确选用 Miuix 的项目。
 ---
 
@@ -16,7 +16,7 @@ Reply in the user's language unless asked otherwise. Keep API names and identifi
 - **Product requirements** define the outcome. Keep the app's data, resources, navigation, callbacks, and accessibility semantics unless the requested change affects them.
 - **API constraints** define what's possible. Check the target module, resolved version, platform, and host. Explain any version differences and prefer a solution that works with the current dependencies. See [upgrades](references/verify.md#upgrade).
 - **Design guidance** supports the interaction. Follow the app's theme, layout, and similar screens. Distinguish changing UI libraries from switching the whole OS3/OS4 style or restyling one bar.
-- **Starter recommendations** apply only when the product leaves a choice open. Choose the platform by UI module: a shared KMP module with an Android target still uses `kmp`. Start with `os3` and `adaptive`; choose `compact` to keep the bottom bar at every width. The generator requires all three choices. Ask only about decisions that affect the implementation.
+- **Starter recommendations** apply only when the product leaves a choice open. Choose the platform by UI module: a shared KMP module with an Android target still uses `kmp`. Start with `os3` and `adaptive`; choose `compact` to keep the bottom bar at every width. Pass all three choices explicitly, along with the package name and output directory. Ask only about decisions that affect the implementation.
 
 ## Choose a reference
 
@@ -34,7 +34,7 @@ Reply in the user's language unless asked otherwise. Keep API names and identifi
 
 1. **Choose controls by action and surfaces by material.** In both styles, prefer `miuix-preference` for switches, sliders, checkboxes, radio buttons, and navigation rows. Use plain components for OS3. For OS4 dialogs, bottom sheets, dropdowns, and menus, check the target version's Glass components first. Reuse what fits and compose only the missing behavior.
 2. **Give each state one owner.** The app stores preferences, the navigation host owns history, the page retains drafts across recreation, and components handle transient feedback. Keep business state across style and window changes. See [state lifetimes](references/setup.md#state).
-3. **Account for each obstruction once.** On the same edge, take the maximum for obstructions measured from the same origin. Add only consecutive spaces. Decide separately whether to change navigation, cap content width, or split into list and detail. Share scroll behavior between the body and top app bar. Use one [overscroll effect](references/layout.md#overscroll) per scrollable region.
+3. **Account for each obstruction once.** On the same edge, take the maximum for obstructions measured from the same origin. Add their sizes only when one starts where the other ends. Decide separately whether to change navigation, cap content width, or split into list and detail. Share scroll behavior between the body and top app bar. Use one [overscroll effect](references/layout.md#overscroll) per scrollable region.
 4. **Sample only what's behind the control.** Record the entire sampled region, excluding the control and scrim. Store smooth corners and blur separately. Render what the [device supports](references/theme.md#blur).
 5. **One action, one outcome.** The active layer handles input, focus, and back. Keep confirmation, cancellation, and exit cleanup separate. After dismissal, restore focus to the trigger if available or to another target on the current page.
 

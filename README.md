@@ -6,8 +6,8 @@ The [`miuix`](skills/miuix/SKILL.md) skill helps coding agents build, migrate, a
 
 ## What it covers
 
-- **Project setup:** Generate Kotlin sources for an OS3 or OS4 settings page, Gradle dependencies, and an optional desktop entry point.
-- **Components and theme:** Prefer `miuix-preference` for settings and existing Glass components for OS4 dialogs, sheets, and menus. Handle light and dark modes, Monet colors, smooth corners, background blur, and device fallbacks.
+- **Project setup:** Generate Kotlin sources for a HyperOS 3 (OS3) or HyperOS 4 (OS4) settings page, a Gradle dependency snippet, and an optional desktop entry point.
+- **Components and theme:** Prefer `miuix-preference` for standard settings rows. For OS4 dialogs, sheets, dropdowns, and menus, prefer the Glass components in the target version. Handle light and dark modes, Monet colors, smooth corners, background blur, and device fallbacks.
 - **Layout and scrolling:** Adapt bottom bars, navigation rails, list-detail panes, and system insets. Coordinate collapsing top app bars, section headings, and vertical and horizontal overscroll.
 - **Navigation and interaction:** Separate destinations from contextual actions. Handle grouped dropdowns, search history, dialog focus, system back, and state restoration.
 - **Debugging and review:** Check components against the resolved library version. Diagnose ghosting, hairline seams, double padding, and lost state.
@@ -46,11 +46,11 @@ The installed `miuix/` directory needs `SKILL.md`, `references/`, `assets/`, and
 
 ## Example request
 
-> Use $miuix to migrate the existing settings page to OS4. Preserve preference storage and back behavior. Use a bottom bar on phones and a navigation rail on wide screens.
+> Use $miuix to migrate the existing settings page to OS4. Preserve preference storage and back behavior. Use a bottom bar in narrow windows and a navigation rail in wide windows.
 
 ## Generate a settings page
 
-Use Python 3.9+ and adjust the script path to your installation:
+Use Python 3.9+ and adjust the script path to your installation. This example targets a KMP module with a desktop JVM target named `desktop`. For a shared UI module without a desktop launcher, omit `--window`.
 
 ```sh
 python3 .agents/skills/miuix/scripts/starter.py --platform kmp --theme os4 --layout adaptive --window --package demo.settings --out miuix-starter

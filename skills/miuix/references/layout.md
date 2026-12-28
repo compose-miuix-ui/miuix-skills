@@ -15,8 +15,9 @@ The [shared starter](../assets/Settings.kt) uses a root `BoxWithConstraints` to 
 
 Consider two windows with `800.dp` remaining. An `840 × 1000 dp` window with `40.dp` of combined horizontal insets meets the wide-screen criteria. An `800 × 1000 dp` window with no horizontal insets is narrower and relatively tall, so it uses a bottom bar.
 
-In `adaptive` mode with no side insets, `600 × 720 dp` uses a bottom bar and `600 × 719 dp` uses a navigation rail. The starter expands the rail by default when the width reaches `1200.dp`. Existing projects can keep their breakpoints or retain a floating bottom bar if the user prefers it. Record the background and reserve space only for the bar or rail actually shown.
+In `adaptive` mode with no side insets, `600 × 720 dp` uses a bottom bar and `600 × 719 dp` uses a navigation rail. Both starters use `1200.dp` of parent width as the expansion threshold. OS3 follows it directly. OS4 uses it as a default that the user can override. Existing projects can keep their breakpoints or retain a floating bottom bar if the user prefers it. Record the background and reserve space only for the bar or rail actually shown.
 
+<a id="hierarchy"></a>
 ## Navigation hierarchy
 
 Use this structure for multiple peer pages and a detail stack. A single page can omit the stack and peer navigation. If users switch tabs only by tapping, the top app bar and bottom bar can share a page `Scaffold` as in the starter.
@@ -55,7 +56,7 @@ For example, if the system bottom inset is `48.dp` and the parent handles `20.dp
 | Window | Use `WindowInsets.systemBars.union(WindowInsets.captionBar).union(WindowInsets.displayCutout)` for both home and detail pages. `union` takes the maximum on each edge. Count the title bar height already reserved by the desktop `Column` as occupied space. |
 | [OS3 navigation rail](../assets/os3/SettingsShell.kt) | `NavigationRail` takes up width in a `Row` and handles the start, top and bottom insets. The `weight(1f)` content consumes the start inset already accounted for and keeps the end inset. For a blurred top app bar, record the entire remaining pane. |
 | [OS4 navigation rail](../assets/os4/SettingsShell.kt) | `GlassNavigationRail` floats over the content. Keep the background and recording layer full width. First apply `windowInsetsPadding` for system insets, then use separate layout padding to reserve `(Margin + ExpandedWidth) * progress` on the start side. For a custom rail, substitute its actual width. |
-| Top app bar and bottom bar | Where a bar is present, use the height `Scaffold` measures. Where the slot is empty, keep the corresponding safe inset. A plain top app bar always accounts for the top system bar. `defaultWindowInsetsPadding = false` disables default horizontal inset handling. On a glass top app bar it also disables the extra minimum top spacing. Align the bar with the rail when handling insets manually. |
+| Top and bottom bars | Use the height measured by `Scaffold` for each bar, or the corresponding safe inset for an empty slot. With `defaultWindowInsetsPadding = false`, both top app bars still handle unconsumed top `systemBars` but leave horizontal insets to you. For the glass bar, also account for the top cutout, caption bar, and `MinTopInset`. Mark any insets handled by the parent as consumed. |
 | Content | The starter passes `safe.only(WindowInsetsSides.Vertical)` to the page `Scaffold`. The content container handles horizontal insets. Apply list padding through `contentPadding` and mark the space as consumed with `consumeWindowInsets`. |
 
 **Nested scaffolds:** Let the pager fill the pane and pass the outer bottom bar’s `PaddingValues` to each page’s scrollable content. If both scaffolds return full padding measured from the same origin, use `remember(inner, outer) { mergeEdges(inner, outer) }` to take the maximum on each edge during layout. See [MergeEdges.kt](../assets/examples/MergeEdges.kt).
@@ -84,7 +85,7 @@ A docked bar also adjusts label spacing and, for large bottom insets, the height
 `expandable` determines whether the top app bar can expand. `scrollBehavior` controls how far it collapses during scrolling. The `adaptive` starter determines `wide` using the [navigation rail criteria](#breakpoints). For example, with no side insets, `700 × 900 dp` uses a collapsible large title, while `700 × 780 dp` and `840 × 1000 dp` use a fixed compact title. Single-page apps can use the same criteria.
 
 - **Scrolling:** In a typical portrait layout, start with the large title expanded. Swiping up collapses the title before scrolling the content. Once the content returns to the top, pulling down further expands the title again. Keep a scrollable container even for short content.
-- **Switching widths:** Keep each page’s list state and `MiuixScrollBehavior()` outside the wide and narrow layout branches. On wide screens, keep the title fixed while the list continues tracking its scroll position. When switching back to a narrow layout, keep the title collapsed on pages scrolled away from the top and expand it on pages at the top.
+- **Switching widths:** Keep each page’s list state and `MiuixScrollBehavior()` outside the layout branches. The scroll behavior still tracks nested scrolling while the title is fixed. On return to a collapsible title, `contentOffset < 0f` keeps it collapsed. A programmatic jump can bypass nested scrolling. For example, after `scrollToItem(0)`, reset `heightOffset` and `contentOffset` to `0f` to expand the title at the top.
 - **Top app bar parameters:** Pass `expandable = !wide` and `scrollBehavior = scroll` to both [OS3](../assets/os3/SettingsShell.kt) `TopAppBar` and [OS4](../assets/os4/SettingsShell.kt) `GlassTopAppBar`. On OS4, also pass `isContentScrolled = list.canScrollBackward` so the button material reflects the content’s scroll state. On detail pages, put the [back button](optional.md#back) in `navigationIcon`.
 - **OS4 navigation rail:** Move the top app bar content with `GlassTopAppBar.contentModifier` and shift the page content by the same amount. Keep the blur band full width. In `WindowInsets.getLeft/getRight`, apply `progress` to the start side according to the layout direction.
 - **Top and bottom alignment:** Share `safe.union(WindowInsets(top = GlassNavigationRailDefaults.MinTopInset))` between the top app bar and navigation rail. The default minimum top inset is `8.dp`. Adding `CollapsedTop` places the buttons and capsule at least `12.dp` from the top of the window. The expanded rail’s bottom spacing is the greater of the safe bottom inset and `Margin`. When handling this manually, the component already reserves `Margin` internally. Apply only the difference outside it with `exclude(WindowInsets(bottom = GlassNavigationRailDefaults.Margin))`.
@@ -118,7 +119,7 @@ LazyColumn(
 }
 ```
 
-`onOffsetChanged` reports the current offset in px during the drag and the return animation after release. Assign each value to `overscrollOffset` so the glass top app bar follows the overscroll. The scroll behavior maintains `contentOffset`, which tracks actual scrolling, and `heightOffset`, which controls title height. The overscroll offset applies only during the current gesture and animation. On reset, disposal or callback replacement, the component sends `0f` to the original callback. A new callback receives the current offset.
+`onOffsetChanged` reports the overscroll displacement in pixels during dragging and rebound. It coalesces changes that round to the same pixel. Assign the reported value to `overscrollOffset` so the glass top app bar follows the motion. Keep it separate from `contentOffset` (nested scrolling) and `heightOffset` (title height). On reset, disposal, or callback replacement, the old callback receives `0f` only if its last reported value was nonzero. A replacement receives the last reported offset.
 
 | Scrollable area | How to connect it |
 | --- | --- |
@@ -129,7 +130,9 @@ LazyColumn(
 | Tab row with built-in scrolling | `GlassScrollableTabRow` already uses `horizontalScroll`. Add `overScrollHorizontal()` to its `modifier` and wrap only that component in `CompositionLocalProvider(LocalOverscrollFactory provides null)`. See [GlassHeaderTabs](../assets/examples/GlassNavigation.kt). |
 | Search results and bottom sheets | Give each its own list state. Pass offsets through the [search overlay](overlays.md#search) or [bottom sheet](overlays.md#dialogs) API. |
 
-**Nested gestures:** Connect the top app bar to either the list or the outer `PullToRefresh`. Vertical overscroll yields downward drags to pull-to-refresh or a sheet that supports downward dismissal. To test overscroll, press and hold while dragging. Use a mouse wheel, keyboard or trackpad that sends wheel events to verify normal scrolling.
+**Nested gestures:** With `overScrollVertical` on the list, connect the top app bar there as shown above. Leave `topAppBarScrollBehavior` unset on the outer `PullToRefresh` so rebound does not count as content scrolling. Overscroll yields to a refresh container that can handle the pull. A sheet can take over only if `enableNestedScroll` and `allowDismiss` are both on and the downward drag starts at the top of the content. Reaching the top midway through a drag does not dismiss the sheet.
+
+Test overscroll by dragging and holding. Use a mouse wheel, keyboard, or trackpad wheel events to verify normal scrolling.
 
 ## Choose width based on content
 
@@ -138,7 +141,7 @@ LazyColumn(
 
 ## When to use a list-detail layout
 
-For settings categories, conversations or file browsers that need to show the list and detail together, use the remaining width `available` to decide whether to split the layout. If measuring from the whole window, subtract both side insets and the navigation rail’s **target** width so the decision stays stable during rail animations. If the parent already reserves this space, use the remaining pane width directly. These values come from Mishka. Adjust them to fit your content:
+For settings categories, conversations, or files, split the view only when both panes fit. Compute `available` from the window width minus the side insets and the rail’s **target** width. Use the child width directly only if the parent already reserved those amounts. If the parent animates the rail inset, base the decision on the width before that animated padding, not the current frame’s child width. Adapt these example values from Mishka to your content:
 
 ```kotlin
 val split = wide && available >= 360.dp + 1.dp + 400.dp

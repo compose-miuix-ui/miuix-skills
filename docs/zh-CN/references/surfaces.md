@@ -12,7 +12,7 @@ OS3 和 OS4 是两种应用样式，共用 `MiuixTheme`。以下包名都以 `to
 | --- | --- | --- |
 | 页面 | `basic.Scaffold` | 同样用 `basic.Scaffold`，按层录制背景 |
 | 顶栏 / 返回、操作 | `TopAppBar` + 矩形 `textureBlur`，按钮用 `IconButton` | `GlassTopAppBar` / `GlassIconButton`，在栏内继承材质 |
-| 窄屏导航 | `NavigationBar` + `NavigationBarItem` 全宽模糊，或 `FloatingNavigationBar` + `FloatingNavigationBarItem` 只模糊胶囊 | `GlassNavigationBar`，用 `List<GlassNavigationItem>`、选中项与 `onSelect` |
+| 窄屏导航 | `NavigationBar` + `NavigationBarItem` 全宽模糊，或 `FloatingNavigationBar` + `FloatingNavigationBarItem` 只模糊胶囊 | `GlassNavigationBar`，用 `List<GlassNavigationItem>`、`selectedIndex` 和 `onSelect` |
 | 宽屏导航 | 占位的 `NavigationRail` + `NavigationRailItem`；移除底栏但保留顶栏模糊 | `GlassNavigationRail` 与底栏复用同一份导航数据 |
 | 页内分类 / 页面操作 | `TabRow`、`FloatingActionButton`、`FloatingToolbar` | `GlassTabRow`、`GlassFloatingActionButton`、`GlassFloatingToolbar`，采样下方内容 |
 | 选中内容后的批量操作 | `FloatingToolbar` | [GlassActionBar](../../../skills/miuix/assets/examples/GlassNavigation.kt)，操作完成后回到原导航状态 |
@@ -32,7 +32,10 @@ OS3 和 OS4 是两种应用样式，共用 `MiuixTheme`。以下包名都以 `to
 
 以[生成的单套设置页](setup.md)为起点。把 [DualStyle.kt](../../../skills/miuix/assets/examples/DualStyle.kt) 和另一套 `SettingsShell.kt` 放到原模块的同一源集、同一包，分别将两份样式文件命名为 `Os3Shell.kt`、`Os4Shell.kt`。保留一份 `Settings.kt` 和 `DialogFocus.kt`，合并两套依赖。
 
-用 `DualStyle(value, onChange, style)` 代替 `SettingsApp`。调用方持有 `SettingsStyle.OS3` 或 `SettingsStyle.OS4`、业务数据和导航栈。页面宿主保留当前标签、滚动状态和名称草稿；栏、弹层与采样源随样式重建。
+- 由模板提供主题时，用 `DualStyle(value, onChange, style)` 代替 `SettingsApp`。
+- 宿主已提供主题时（如 `SettingsWindow.kt`），在共享模块中把示例里的 `SettingsHost` 和 `when (style)` 提取为页面组件。用该组件代替 `SettingsScreen`，透传 `modifier` 和 `windowInsets`，避免再套一层 `SettingsTheme`。
+
+调用方持有 `SettingsStyle.OS3` 或 `SettingsStyle.OS4`、业务数据和导航栈。页面宿主保留当前标签、滚动状态和名称草稿；栏、弹层与采样源随样式重建。
 
 ### 导航与上下文操作
 
@@ -55,7 +58,7 @@ OS3 和 OS4 是两种应用样式，共用 `MiuixTheme`。以下包名都以 `to
 | 单独使用 `GlassSecondaryPopup` | 将页面源与一级菜单的独立录制叠加，保留到子菜单退场结束 | 二级菜单自身 |
 | `GlassSearchOverlay` | 组件内部录制搜索内容。按[搜索布局](overlays.md#search)传入模糊开关、边距和滚动偏移 | 搜索栏及其模糊带 |
 
-1. 把 `layerBackdrop(page)` 挂在根 `Scaffold` 的内容容器上，让 `popupHost` 留在录制范围外。这样 `GlassDropdownPreference` 的行在列表内，弹出的菜单由根宿主绘制，可以安全采样 `page`。
+1. 把 `layerBackdrop(page)` 挂在根 `Scaffold` 的内容容器上，让 `popupHost` 留在录制范围外。`GlassDropdownPreference` 默认 `renderInRootScaffold = true`，菜单可采样 `page`。若改用内层宿主，须将该宿主移出录制范围，或换用不包含它的采样源。
 2. [模糊生效](theme.md#blur)时创建采样源。每份源只挂一次 `layerBackdrop`，可供多个控件读取。正文先铺满窗格并填底，再避让侧栏和限宽。模板的 `bars` 用 `backgroundColor = surface`；`page` 和 `behindRail` 已包含完整正文，直接用 `rememberLayerBackdrop()`，宿主 `Scaffold` 设为透明。
 3. 底栏在 Pager 外时可单独录制 Pager，各页为自己的顶栏录制正文。遇到纯色或重影，先查录制顺序、采样范围和遮罩层数。横线若随列表接缝移动，查[拼接补色](groups.md)。
 
@@ -69,7 +72,7 @@ OS3 和 OS4 是两种应用样式，共用 `MiuixTheme`。以下包名都以 `to
 | `GlassNavigationBar`、`GlassActionBar` | 显式传 `backdrop = null`，两者均以主题的 `surfaceContainer` 填充。 |
 | `GlassNavigationRail`、玻璃 FAB 和工具栏 | 传 `backdrop = null`，使用组件的回退填充。自定义填充要保证图标和文字可读。 |
 | `GlassDialog`、`GlassBottomSheet`、`GlassDropdownPreference`、`GlassDropdownPopup`、`GlassPopup` | 传 `backdrop = null`，使用不透明填充。 |
-| `GlassTopAppBar` | 传 `backdrop = null`，推荐 `progressiveBlur = blurActive`。仅当 `progressiveBlur` 为 `true` 且采样源有效时绘制渐进模糊。 |
+| `GlassTopAppBar` | 传 `backdrop = null` 停止采样。默认渐变遮罩仍随滚动和折叠变化，不会变成整栏不透明填充。推荐 `progressiveBlur = blurActive`；渐进模糊需要 `progressiveBlur = true` 且采样源有效。 |
 | `GlassTabRow` | 可传 `backdrop = null`。放在玻璃头部时，还要检查从头部继承的采样源。 |
 | `GlassSegmentedTabRow` | 要求非空 `Backdrop`。可传 `source ?: rememberLayerBackdrop()`，备用源仅作参数，保持未挂载。关闭时设 `surfaceAlpha = 0f`，保留轨道和选中态，并检查头部继承的源。 |
 | `GlassTransformPopup`、`GlassSecondaryPopup` | `null` 可能沿用锚点的源。同步检查按钮和头部继承的源；用 `GlassIconDropdownMenu` 时还要检查显式传入的 `secondaryBackdrop`。 |

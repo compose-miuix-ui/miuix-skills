@@ -19,14 +19,14 @@ Use `OverlayDropdownPreference` on OS3 and `GlassDropdownPreference` on OS4. Bot
 
 | Need | Parameters | Row display and dismissal |
 | --- | --- | --- |
-| One text option | `items`, `selectedIndex`, `onSelectedIndexChange` | The menu closes on selection. Map the index to the stored value. An invalid index shows neither a value nor a check mark. |
-| Descriptions, icons, or disabled items | `entry = DropdownEntry(items = …)` with `DropdownItem(text = …, summary = …, icon = …, enabled = …, selected = …, onClick = …)` | Shows the first selected item. `collapseOnSelection` defaults to `true`. |
-| Groups or multiple selections | `entries = listOf(…)`. Derive each item's `selected` from a set of stable IDs and update the set in `onClick`. | Shows all selections on separate lines. The default is `collapseOnSelection = entries.size <= 1`, based on the groups supplied. Pass `false` to allow consecutive selections. |
+| Single choice from text-only options | `items`, `selectedIndex`, `onSelectedIndexChange` | The menu closes on selection. Map the index to the stored value. An invalid index shows neither a value nor a check mark. |
+| Descriptions, icons, or disabled items | `entry = DropdownEntry(items = …)` with `DropdownItem(text = …, summary = …, icon = …, enabled = …, selected = …, onClick = …)` | Uses the first selected item’s `text`. An empty label stays empty. `collapseOnSelection` defaults to `true`. |
+| Groups or multiple selections | `entries = listOf(…)`. Derive each item's `selected` from a set of stable IDs and update the set in `onClick`. | Shows each selected nonblank `text` on its own line. Icons and `summary` do not substitute for text. The default is `collapseOnSelection = entries.size <= 1`, based on the groups supplied. Pass `false` to allow consecutive selections. |
 
 - The [OS4 starter](../assets/os4/SettingsShell.kt) splits standard and dynamic colors into two groups sharing one `ColorSchemeMode`. It passes `collapseOnSelection = true` so a choice in either group closes the menu.
 - `DropdownEntry.enabled = false` disables a group. `DropdownItem.enabled = false` disables one item. Empty groups are skipped. Dividers separate nonempty groups. An open `GlassDropdownPreference` closes when the row is disabled or every group is empty.
 - **Custom anchor:** Call `GlassDropdownPopup` in the root `BoxScope`. Get `anchorBounds` from `boundsInWindow()`. Own `show` and dismiss in `onDismissRequest`. This popup and `GlassIconDropdownMenu` accept `entry` and `entries` with the same dismissal rules.
-- **Submenus:** Place `GlassIconDropdownMenu` and `GlassIconButton` in the same root `BoxScope`. Apply `Modifier.glassPopupAnchor(anchor, cornerRadius)` to the button and pass the same `anchor` to the menu. Draw the button content in `anchorContent`. Nonempty `children` open a submenu. A leaf invokes `DropdownItem.onClick` and closes both levels if `collapseOnSelection = true`. Plain dropdowns do not expand `children`.
+- **Submenus:** Place `GlassIconDropdownMenu` and `GlassIconButton` in the same root `BoxScope`. Apply `Modifier.glassPopupAnchor(anchor, cornerRadius)` to the button and pass the same `anchor` to the menu. Draw the button content in `anchorContent`. Only top-level items with nonempty `children` open submenus. Items without children and all second-level items invoke `DropdownItem.onClick` directly. With `collapseOnSelection = true`, selecting a submenu item requests dismissal of both levels. Non-cascading dropdowns ignore `children`.
 - **Custom menu content:** `GlassPopupItem(item = item, onClick = …)` invokes only the supplied row callback. Call `item.onClick?.invoke()` there to run the item action, handle dismissal yourself, and pass `enabled = entry.enabled && item.enabled`.
 
 <a id="choices"></a>
@@ -72,5 +72,5 @@ Update the preview in `onValueChange`. `onValueChangeFinished` can run on drag e
 
 ## Colors and numbers
 
-- `ColorPalette` offers swatches in 7 rows and 12 hue columns by default, with an optional grayscale column. On wide screens the height is capped at `180.dp`. Set `cornerRadius` for the grid's outer corners. Use `ColorPicker` for precise adjustments. Color sliders support track taps and dragging. Tapping the thumb should keep the value unchanged.
+- `ColorPalette` defaults to 7 rows, 12 hue columns, and one grayscale column. Set `includeGrayColumn = false` to omit it. The `180.dp` height limit applies to the grid alone. Allow extra space for the preview, opacity slider, and gaps. Set `cornerRadius` for the grid's outer corners. Use `ColorPicker` for precise adjustments. Color sliders support track taps and dragging. Tapping the thumb should keep the value unchanged.
 - `NumberPicker` steps through consecutive integers. `itemHeight` sets the center-to-center distance between adjacent items, defaulting to `42.dp`. After changing it, check the first and last items, selection alignment, and disabled text.

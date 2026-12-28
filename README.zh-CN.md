@@ -6,8 +6,8 @@
 
 ## 能力与范围
 
-- **工程接入与生成**：按平台生成 HyperOS 3 或 4 风格的设置页 Kotlin 源码、Gradle 依赖片段和可选的桌面窗口入口。
-- **组件与主题**：设置行优先用 `miuix-preference`，OS4 弹窗、面板和菜单优先用已有 Glass 组件。覆盖明暗模式、Monet 动态色、平滑圆角、背景模糊和低版本回退。
+- **工程接入与生成**：按平台生成 HyperOS 3（OS3）或 HyperOS 4（OS4）风格的设置页 Kotlin 源码、Gradle 依赖片段和可选的桌面窗口入口。
+- **组件与主题**：标准设置行优先用 `miuix-preference`。OS4 弹窗、底部面板、下拉和菜单优先用目标版本已有的 Glass 组件。覆盖明暗模式、Monet 动态色、平滑圆角、背景模糊和低版本回退。
 - **布局与滚动**：适配底栏、侧栏、主从双栏和系统安全区，处理顶栏折叠、分组标题对齐与横纵向越界回弹。
 - **导航与交互**：区分页面导航和上下文操作，处理分组下拉、搜索历史、弹窗焦点、系统返回与状态恢复。
 - **排查与审查**：按项目实际依赖版本检查组件选型，定位玻璃重影、卡片细线、重复边距和状态丢失等问题。
@@ -46,11 +46,11 @@ npx skills add compose-miuix-ui/miuix-skills --skill miuix --copy
 
 ## 使用示例
 
-> 用 $miuix 把现有设置页迁移到 OS4 风格，保留偏好存储和返回逻辑。手机用底栏，宽屏换侧栏。
+> 用 $miuix 把现有设置页迁移到 OS4 风格，保留偏好存储和返回逻辑。窄窗口用底栏，宽窗口用侧栏。
 
 ## 生成设置页
 
-使用 Python 3.9+，按安装位置调整脚本路径：
+使用 Python 3.9+，按安装位置调整脚本路径。下例适用于桌面 JVM 目标名为 `desktop` 的 KMP 模块。只生成共享界面、不需要桌面入口时，省略 `--window`。
 
 ```sh
 python3 .agents/skills/miuix/scripts/starter.py --platform kmp --theme os4 --layout adaptive --window --package demo.settings --out miuix-starter

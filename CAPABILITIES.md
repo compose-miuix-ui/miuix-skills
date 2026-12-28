@@ -20,7 +20,7 @@ The starter has Profile and Settings tabs, a display name editor, standard and d
 - **Compose Multiplatform:** Shared UI, module dependencies, and platform boundaries. For iOS, macOS Native, JS, and Wasm, check the targets published for each module and verify them in the app.
 - **Desktop JVM:** Standalone JVM and KMP desktop targets, [windows and title bars](skills/miuix/references/optional.md#window), keyboard input, and resizing.
 
-Choose `--platform` (`android`, `kmp`, or `jvm`), `--theme` (`os3` or `os4`), and `--layout` (`compact` or `adaptive`). Set `--package` to your package name and `--out` to a new directory. For a desktop entry point, add `--window`. In KMP, use `--jvm-target` to match the actual target name. See [setup](skills/miuix/references/setup.md).
+Choose `--platform` (`android`, `kmp`, or `jvm`), `--theme` (`os3` or `os4`), and `--layout` (`compact` or `adaptive`). Set `--package` to your package name and `--out` to a new directory. Add `--window` only for `jvm` or a `kmp` project with a desktop JVM target. Only `--platform kmp --window` accepts `--jvm-target` (default: `desktop`). See [setup](skills/miuix/references/setup.md).
 
 ## Find a guide
 
@@ -56,7 +56,7 @@ Copy the files listed in each guide into the same package. [Runtime switching](s
 <a id="checks"></a>
 ## Local verification
 
-From the repository root, run `python3 tests/check.py` offline. It checks document pairs, explicit anchors, links, code samples, versions, generator arguments, source directories, dependencies, and existing output protection. The skill package excludes `tests/`.
+From the repository root, run `python3 tests/check.py` offline. It checks document pairs, explicit anchors, local links, code samples, versions, generator arguments, source directories, dependencies, and existing output protection. Review the meaning of conditions, defaults, and exceptions in both languages separately. The skill package excludes `tests/`.
 
 To verify `0.9.5-rc07`, use JDK 21, Android SDK 37.2, and an existing Gradle 9.9.4 wrapper. Choose a new directory. Dependencies resolve from Google Maven and Maven Central by default. If the target version is only available locally, add the local Maven repository to `dependencyResolutionManagement.repositories` in the generated `settings.gradle.kts` before the second command.
 

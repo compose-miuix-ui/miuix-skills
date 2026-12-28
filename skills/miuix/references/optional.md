@@ -34,23 +34,23 @@ For both OS3 and OS4, first distinguish [destinations from actions](navigation.m
 
 - **OS3:** Pass `navigationIcon = { GoBack(onBack) }` to `TopAppBar`. [GoBack](../assets/examples/NavigationIcons.kt) uses `IconButton` and `MiuixIcons.Symbol.Back`.
 - **OS4:** Pass `navigationIcon = { GlassBackButton("Back", onBack) }` to `GlassTopAppBar`. [GlassBackButton](../assets/examples/GlassNavigation.kt) uses `GlassIconButton` to inherit the top app bar's material and button diameter. As in the upstream `GlassPage.kt` example, size the inner `ChevronBackward` to `28.dp` and keep the full button as the touch target.
-- **Direction and semantics:** Mirror horizontally once in RTL. If the resource already mirrors itself, leave that behavior in place. Use a localized action label such as “Back” or “Cancel import”. Share exit logic with [system back](navigation.md#nav). On a root page, use the navigation hierarchy to decide whether to show a back button.
+- **Direction and semantics:** Mirror horizontally once in RTL. If the resource already mirrors itself, leave that behavior in place. Use a localized action label such as “Back” or “Cancel import”. Share exit logic with [system back](navigation.md#back). On a root page, use the navigation hierarchy to decide whether to show a back button.
 
 <a id="window"></a>
 ## miuix-window: desktop hosts and title bars
 
-`miuix-window` is for Desktop JVM only (Windows 10/11, macOS, and Linux). Upstream uses JDK 21. Keep the Compose Desktop runtime for the current platform and add `implementation("top.yukonga.miuix.kmp:miuix-window:$miuixVersion")` to the desktop JVM source set.
+`miuix-window` is for Desktop JVM only (Windows 10/11, macOS, and Linux). Upstream uses JDK 21. Keep the Compose Desktop runtime for the current platform and add `implementation("top.yukonga.miuix.kmp:miuix-window:$miuixVersion")` to the KMP desktop source set. For a standalone JVM module, use `miuix-window-desktop` instead.
 
 1. Follow the [setup steps](setup.md) to prepare the shared sources, one style implementation, and [SettingsWindow.kt](../assets/desktop/SettingsWindow.kt), or generate them with `--window`. Apply `@OptIn(ExperimentalComposeUiApi::class)` locally to the entry point. If you already use `Window`, replace it with `MiuixWindow`.
 2. Let `application` own window state. Share [theme and smooth corners preferences](theme.md#corners) across windows. Each window manages its own focus, insets, and back stack. Wrap `MiuixWindow` in the theme and call `SettingsScreen` in the content. Draw a title bar only if the window uses custom decorations, isn't full screen, and has a positive title bar height.
-3. Register at most one active `WindowDraggableArea` per `MiuixWindow` or `MiuixDialogWindow`. Place it behind the title bar controls and outside page transitions. Plain Popup and Dialog components inherit the registration. A duplicate registration throws `IllegalStateException`.
+3. Register at most one active `WindowDraggableArea` per `MiuixWindow` or `MiuixDialogWindow`. In the title bar `Box`, place `WindowDraggableArea()` first, then layer `MiuixCaptionBar` and its controls over it. Keep the drag area outside page transitions. Plain Popup and Dialog components inherit the registration. A duplicate throws `IllegalStateException`.
 4. For native materials, use `isSupported()` on `MiuixWindowBackgroundType` to check `Vibrancy` first, then `Mica`. Fall back to `None`. `backgroundIsDarkTheme` controls the window background, while the theme controls the Compose `surface`. An opaque content background hides the native material.
 
 **Windows and overlays:** `MiuixCaptionBar` already leaves room for system buttons. Use a `Column` to reserve the title bar height above the content. Skiko's `WindowDialog` renders as a layer inside the host. `WindowComponentHost` already handles window insets and corner clipping. On Linux with client-side shadows, the smooth corners setting applies to both main and dialog window shadows and to clipping for in-window overlays. Read `LocalWindowComponentFrame.current?.insets` only when drawing your own full-window overlay.
 
 **Separate dialog windows:** Declare `MiuixDialogWindow` inside the parent window's content but outside its `Scaffold`. Give each window its own root `Scaffold` and [backdrop](surfaces.md#sampling). The child window inherits the composition context at its declaration site. If you declare it inside the parent's `Scaffold`, overlays may register with the parent window by default. In that case, keep the child window's `popupHost` and set `renderInRootScaffold = false` on overlays that support it.
 
-Linux supports X11/XWayland and JBR's WLToolkit. If neither is available, `LinuxWindowBackend.current` is `FallbackSystem`. The window then uses system decorations even if the title bar height is positive. If cursor or touch handling needs AWT access, add each of these arguments to `jvmArgs` in `compose.desktop.application`:
+Linux supports X11/XWayland and JBR's WLToolkit. If neither is available, `LinuxWindowBackend.current` is `FallbackSystem`. This fallback keeps the requested decoration. With `WindowDecoration.SystemDefault`, use the system title bar even if the reported title bar height is positive. An explicitly undecorated window stays undecorated. If cursor or touch handling needs AWT access, add each of these arguments to `jvmArgs` in `compose.desktop.application`:
 
 ```text
 --add-opens=java.desktop/sun.awt=ALL-UNNAMED

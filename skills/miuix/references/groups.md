@@ -6,12 +6,12 @@ Use a single `Card` for a short group or content that needs to transform as a un
 ## SmallTitle and spacing
 
 - **Title:** Place `SmallTitle` outside the card, before the group. Use a localized group name such as “Network” or “Appearance”. On a page with one group, you can use the page title instead. Remove empty groups along with their titles and spacing. Use `summary` for row descriptions.
-- **Alignment:** `SmallTitle` defaults to `subtitle` and `onBackgroundVariant`, with `insideMargin` of `28.dp` horizontally and `8.dp` vertically. The title text starts in line with the text in a default preference row. Adjust the alignment for custom row padding or leading icons.
+- **Alignment:** `SmallTitle` defaults to `subtitle`, `onBackgroundVariant`, and `insideMargin` of `28.dp` horizontally and `8.dp` vertically. Align it with the actual row text. `CheckboxPreference` and `RadioButtonPreference` put their controls at the start by default, shifting the text even without an icon. Adjust the heading inset or move the control to the end if appropriate.
 - **Spacing:** If the page starts with a title, use the title’s own spacing. If it starts with a card, leave `12.dp` above the first segment. When splitting a long group into rows, leave no gaps between segments. Apply the group’s bottom spacing only to the last segment, typically `12.dp` or `6.dp` for compact groups. Use `0.dp` for the last group if the page already has enough space at the bottom.
 
 ### When the parent already adds padding
 
-Measure from the start edge of the width-constrained content to the start of the text. Count the parent’s padding toward the total. For example, with default preference rows and no leading icons:
+Measure from the start edge of the width-constrained content to the start of the text. Count the parent’s padding toward the total. For example, with default row padding and no leading icon, control, or other content:
 
 | Layout | Title text start | Row text start |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ Determine the first and last rows from the entire sorted, filtered group. The vi
 | Each middle row | 0.dp | 0.dp | 2px down |
 | Last row | 0.dp | 16.dp | None |
 
-Put [GroupedSettings.kt](../assets/examples/GroupedSettings.kt) in the same package as the page. In `LazyColumn`, call `settingsGroup(group, title, rows, id, row)` with a localized title and sorted, filtered rows. `group` must be unique across the list and `id` within the group. Row keys include the length of the group name, so both IDs can contain colons.
+Put [GroupedSettings.kt](../assets/examples/GroupedSettings.kt) in the same package as the page. In `LazyColumn`, call `settingsGroup(group, title, rows, id, row)` with a localized title and sorted, filtered rows. Use a stable `group` ID unique across the list, not the localized `title`. Each `id` must be stable and unique within its group. The key encodes the length of `group`, so both IDs can contain colons.
 
 - **Row content:** The segment surface already supplies the card background. For both styles, prefer [built-in preference rows](preferences.md#rows) such as `SwitchPreference`, `SliderPreference` and `CheckboxPreference`. Use a stable domain ID as the `key` and set `contentType` by reusable layout. Add placement animations as needed for rows that change order.
 - **Why 2px:** When RenderNode downsamples at `0.5×`, it anti-aliases each segment’s edges independently. The background can show through at the seam. Where two opaque segments of the same color meet along a straight bottom edge, draw from `2px` inside the edge to `2px` outside it. Use physical pixels without changing the layout or hit area. Skip zero-height segments, rounded bottom edges, last segments and translucent `GlassCard` surfaces. Overlapping translucent layers darken the seam.
