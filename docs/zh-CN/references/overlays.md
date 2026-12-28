@@ -19,6 +19,7 @@
 - **操作**：按钮通常等宽、间隔 `12.dp`，空间不足时纵排。玻璃按钮的取消操作用默认角色，确认用 `Primary`，破坏性操作用 `Destructive`，文字跟随内容色。
 - **底部面板**：`OverlayBottomSheet` 的内容回调无参数，`GlassBottomSheet` 的内容回调接收 `PaddingValues`。后者默认将头部排在正文上方，传入的内距为零。开启 `progressiveBlur` 后头部覆盖正文，把这份内距交给内容根或列表应用一次。默认宿主已处理 IME，底部另用 `WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Bottom)` 避让。
 - **面板滚动**：正文接入[纵向回弹](layout.md#overscroll)。开启渐进模糊时，`GlassBottomSheet` 通过嵌套滚动跟踪正文与标题的重叠；有 Pager 时可用 `scrollOffset` 返回当前页的像素偏移。允许下拉关闭时，保留面板的嵌套滚动与关闭手势。
+- **面板头部操作**：`startAction` 和 `endAction` 按代际与[顶栏操作按钮](optional.md#top-bar-actions)保持一致。OS3（`OverlayBottomSheet`、`WindowBottomSheet`）使用 `IconButton` 和 `24.dp` 图标；OS4（`GlassBottomSheet`）使用 `GlassIconButton`，只将内部图标设为 `28.dp` 以保留完整点击范围。两个插槽都是 `Box` 而非 `RowScope`，同一侧放多个按钮时用 `Row` 排列（OS3 `IconButton` 不额外加间距，OS4 `GlassIconButton` 用 `Arrangement.spacedBy(8.dp)`）。`GlassBottomSheet` 开启 `progressiveBlur = true` 时，按钮继承头部的材质和直径，仅在正文滚入头部下方后显示玻璃表面、阴影和描边高光。`progressiveBlur = false` 时头部排在正文上方、不悬浮在滚动内容之上，`GlassIconButton` 保持静止态，不显示玻璃表面、阴影和描边高光。rc07 在 `progressiveBlur = false` 时不提供头部上下文；除非工程解析的版本已自动提供静止态头部上下文，否则保持 `backdrop = null` 并传 `surfaceAlpha = 0f`、`stroke = null` 和 `shadow = null`。
 - **返回**：先收起输入法或最上层弹层，再退出详情。
 
 <a id="search"></a>

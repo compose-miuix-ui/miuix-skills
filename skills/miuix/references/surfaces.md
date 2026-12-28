@@ -21,7 +21,7 @@ Use a navigation bar for peer destinations, a tab row for categories within a sc
 | Menus and nested actions | Choose a menu that fits the anchor, such as `OverlayDropdownMenu`. | Check the `BoxScope` options `GlassIconDropdownMenu`, `GlassPopup`, `GlassDropdownPopup`, `GlassTransformPopup` and `GlassSecondaryPopup`. Choose based on the anchor and content. |
 | Search | `SearchBar` and a results list | [GlassSearchOverlay](overlays.md#search) and a results list. Pass `queryState` to populate the query externally. |
 | Dialogs and bottom sheets | `OverlayDialog`, `OverlayBottomSheet` | `GlassDialog` and `GlassBottomSheet` use the outermost `Scaffold`'s overlay host by default. [Give each separate window its own host](optional.md#window). |
-| Cards, input and actions in overlays | `Card`, `TextField`, `Button` / `TextButton` | `GlassCard`, `GlassTextField`, `GlassDialogButton` with `Text`, and `GlassIconButton` for tool icons |
+| Cards, input and [actions](overlays.md#dialogs) in overlays | `Card`, `TextField`, `Button` / `TextButton`, and `IconButton` for sheet headers and tool icons | `GlassCard`, `GlassTextField`, `GlassDialogButton` with `Text`, and `GlassIconButton` for sheet headers and tool icons |
 
 **Generating a single style:** [OS3](../assets/os3/SettingsShell.kt) records the main content only for [plain bar blur](blur.md). [OS4](../assets/os4/SettingsShell.kt) records the layers listed below. Both use [Settings.kt](../assets/Settings.kt).
 

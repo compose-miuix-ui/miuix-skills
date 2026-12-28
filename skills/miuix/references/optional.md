@@ -37,7 +37,7 @@ Choose spacing by button type. Keep it constant as the page scrolls or blur chan
 - **OS3:** Place `IconButton` controls directly in `TopAppBar.actions`. The borderless buttons already leave space around the `24.dp` icons. See [NotesActions](../assets/examples/NavigationIcons.kt).
 - **OS4:** In `GlassTopAppBar.actions` and `alternateActions`, use `Row(horizontalArrangement = Arrangement.spacedBy(8.dp))` to separate adjacent `GlassIconButton` controls. Keep the gap when the glass fades out. Size the icons to `28.dp`. See [GlassNotesActions](../assets/examples/GlassNavigation.kt).
 
-When sharing actions across styles, add the gap only in the glass branch. Spacing between buttons preserves the bar’s end inset, even with just one action.
+When sharing actions across styles, add the gap only in the glass branch. Spacing between buttons preserves the bar’s end inset, even with just one action. [Bottom sheet header actions](overlays.md#dialogs) follow the same per-style button and icon sizing: `IconButton` with `24.dp` icons in OS3 and `GlassIconButton` with `28.dp` icons in OS4.
 
 <a id="back"></a>
 ### Back buttons on detail pages

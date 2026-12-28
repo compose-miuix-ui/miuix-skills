@@ -23,7 +23,7 @@ OS3 和 OS4 是两种应用样式，共用 `MiuixTheme`。以下包名都以 `to
 | 菜单与多级操作 | `OverlayDropdownMenu` 等适配锚点的菜单 | 核对 `BoxScope` 下的 `GlassIconDropdownMenu`、`GlassPopup`、`GlassDropdownPopup`、`GlassTransformPopup`、`GlassSecondaryPopup`，按锚点和内容选 |
 | 搜索 | `SearchBar` + 结果列表 | [GlassSearchOverlay](overlays.md#search) + 结果列表，需要外部填词时传 `queryState` |
 | 对话框、底部面板 | `OverlayDialog`、`OverlayBottomSheet` | `GlassDialog`、`GlassBottomSheet`，默认用最外层 `Scaffold` 的弹层宿主。[独立窗口各建宿主](optional.md#window) |
-| 弹层内的卡片、输入和操作 | `Card`、`TextField`、`Button` / `TextButton` | `GlassCard`、`GlassTextField`、`GlassDialogButton` + `Text`，工具图标用 `GlassIconButton` |
+| 弹层内的卡片、输入和[操作](overlays.md#dialogs) | `Card`、`TextField`、`Button` / `TextButton`，面板头部和工具图标用 `IconButton` | `GlassCard`、`GlassTextField`、`GlassDialogButton` + `Text`，面板头部和工具图标用 `GlassIconButton` |
 
 **生成单套样式**：[OS3](../../../skills/miuix/assets/os3/SettingsShell.kt) 只为[普通栏模糊](blur.md)录制正文；[OS4](../../../skills/miuix/assets/os4/SettingsShell.kt) 按下表分层录制。两者共用 [Settings.kt](../../../skills/miuix/assets/Settings.kt)。
 

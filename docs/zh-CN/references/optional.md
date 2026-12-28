@@ -39,7 +39,7 @@ OS3 和 OS4 都先区分[目的地与操作](navigation.md#tabs)。例如“设�
 - **OS3**：在 `TopAppBar.actions` 中直接并排放置 `IconButton`。默认按钮没有外轮廓，`24.dp` 图标周围已有留白。见 [NotesActions](../../../skills/miuix/assets/examples/NavigationIcons.kt)。
 - **OS4**：在 `GlassTopAppBar.actions` 和 `alternateActions` 中，用 `Row(horizontalArrangement = Arrangement.spacedBy(8.dp))` 排列相邻的 `GlassIconButton`。玻璃表面淡出时仍保留间距。图标尺寸用 `28.dp`。见 [GlassNotesActions](../../../skills/miuix/assets/examples/GlassNavigation.kt)。
 
-两代共用一组操作时，只在玻璃按钮分支加间距。间距只留在按钮之间，剩一个按钮时仍保留顶栏原有的末端边距。
+两代共用一组操作时，只在玻璃按钮分支加间距。间距只留在按钮之间，剩一个按钮时仍保留顶栏原有的末端边距。[底部面板头部操作](overlays.md#dialogs)沿用同样的分代按钮和图标尺寸：OS3 用 `IconButton` 和 `24.dp` 图标，OS4 用 `GlassIconButton` 和 `28.dp` 图标。
 
 <a id="back"></a>
 ### 详情页返回按钮
