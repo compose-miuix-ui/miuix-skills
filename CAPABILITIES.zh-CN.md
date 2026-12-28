@@ -44,11 +44,11 @@
 | --- | --- |
 | [DualStyle.kt](skills/miuix/assets/examples/DualStyle.kt) | 运行时切换 OS3 / OS4，共用页面状态和编辑草稿 |
 | [FloatingTabs.kt](skills/miuix/assets/examples/FloatingTabs.kt) | OS3 悬浮底栏、胶囊模糊与边距 |
-| [GlassNavigation.kt](skills/miuix/assets/examples/GlassNavigation.kt) | OS4 导航与操作栏切换、返回按钮和横向回弹标签栏 |
+| [GlassNavigation.kt](skills/miuix/assets/examples/GlassNavigation.kt) | OS4 导航与操作栏切换、顶栏按钮间距、返回按钮和横向回弹标签栏 |
 | [GlassSearch.kt](skills/miuix/assets/examples/GlassSearch.kt) | 页面级搜索、同名结果、历史词与焦点恢复 |
 | [GroupedSettings.kt](skills/miuix/assets/examples/GroupedSettings.kt) | 缩进表单分组和长列表拼接补色 |
 | [MergeEdges.kt](skills/miuix/assets/examples/MergeEdges.kt) | 同一原点的嵌套边距合并 |
-| [NavigationIcons.kt](skills/miuix/assets/examples/NavigationIcons.kt) | OS3 返回按钮与导航图标 |
+| [NavigationIcons.kt](skills/miuix/assets/examples/NavigationIcons.kt) | OS3 顶栏操作排列、返回按钮与导航图标 |
 | [NotesHost.kt](skills/miuix/assets/examples/NotesHost.kt) | 详情导航、返回与转场圆角 |
 | [ScalePreference.kt](skills/miuix/assets/examples/ScalePreference.kt) | 百分比滑杆、输入校验和确认 |
 | [SyncPolicy.kt](skills/miuix/assets/examples/SyncPolicy.kt) | 带说明的单选弹窗 |

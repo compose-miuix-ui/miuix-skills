@@ -1,8 +1,10 @@
 package demo.settings
 
 import androidx.compose.foundation.LocalOverscrollFactory
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -24,6 +26,8 @@ import top.yukonga.miuix.kmp.glass.GlassNavigationItem
 import top.yukonga.miuix.kmp.glass.GlassScrollableTabRow
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.ChevronBackward
+import top.yukonga.miuix.kmp.icon.symbol.More
+import top.yukonga.miuix.kmp.icon.symbol.Search
 import top.yukonga.miuix.kmp.symbol.Symbol
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.utils.overScrollHorizontal
@@ -72,6 +76,31 @@ internal fun GlassBackButton(label: String, onBack: () -> Unit, modifier: Modifi
             },
             tint = MiuixTheme.colorScheme.onSurface,
         )
+    }
+}
+
+// Separate neighboring glass surfaces without adding space at either end.
+@Composable
+internal fun GlassNotesActions(onSearch: () -> Unit, onMore: (() -> Unit)? = null, modifier: Modifier = Modifier) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        GlassIconButton(onClick = onSearch) {
+            Symbol(
+                symbol = MiuixIcons.Symbol.Search,
+                contentDescription = "Search",
+                modifier = Modifier.size(28.dp),
+                tint = MiuixTheme.colorScheme.onSurface,
+            )
+        }
+        if (onMore != null) {
+            GlassIconButton(onClick = onMore) {
+                Symbol(
+                    symbol = MiuixIcons.Symbol.More,
+                    contentDescription = "More options",
+                    modifier = Modifier.size(28.dp),
+                    tint = MiuixTheme.colorScheme.onSurface,
+                )
+            }
+        }
     }
 }
 

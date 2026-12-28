@@ -44,11 +44,11 @@ Copy the files listed in each guide into the same package. [Runtime switching](s
 | --- | --- |
 | [DualStyle.kt](skills/miuix/assets/examples/DualStyle.kt) | Switch OS3/OS4 at runtime while retaining page state and drafts. |
 | [FloatingTabs.kt](skills/miuix/assets/examples/FloatingTabs.kt) | Add an OS3 floating bottom bar with capsule blur and insets. |
-| [GlassNavigation.kt](skills/miuix/assets/examples/GlassNavigation.kt) | Switch OS4 navigation and action bars, add a back button, and handle horizontal tab overscroll. |
+| [GlassNavigation.kt](skills/miuix/assets/examples/GlassNavigation.kt) | Switch OS4 navigation and action bars, space top app bar buttons, add a back button, and handle horizontal tab overscroll. |
 | [GlassSearch.kt](skills/miuix/assets/examples/GlassSearch.kt) | Isolate page search, distinguish duplicate titles, and restore history and focus. |
 | [GroupedSettings.kt](skills/miuix/assets/examples/GroupedSettings.kt) | Inset form groups and fill seams in long lists. |
 | [MergeEdges.kt](skills/miuix/assets/examples/MergeEdges.kt) | Merge nested insets measured from the same origin. |
-| [NavigationIcons.kt](skills/miuix/assets/examples/NavigationIcons.kt) | Choose icons for OS3 back and navigation controls. |
+| [NavigationIcons.kt](skills/miuix/assets/examples/NavigationIcons.kt) | Arrange OS3 top app bar actions and choose back and navigation icons. |
 | [NotesHost.kt](skills/miuix/assets/examples/NotesHost.kt) | Navigate to details, handle back, and clip transitions. |
 | [ScalePreference.kt](skills/miuix/assets/examples/ScalePreference.kt) | Preview a percentage and validate exact input before confirmation. |
 | [SyncPolicy.kt](skills/miuix/assets/examples/SyncPolicy.kt) | Offer mutually exclusive choices with explanatory text in a dialog. |

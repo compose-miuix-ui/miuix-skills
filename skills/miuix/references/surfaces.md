@@ -9,7 +9,7 @@ Use a navigation bar for peer destinations, a tab row for categories within a sc
 | Task | OS3 | OS4 |
 | --- | --- | --- |
 | Screen | `basic.Scaffold` | Use `basic.Scaffold` too, recording the background in layers. |
-| Top app bar, back button and actions | `TopAppBar` with rectangular `textureBlur` and `IconButton` controls | `GlassTopAppBar` and `GlassIconButton`. Buttons inside the bar inherit its material. |
+| Top app bar, back button and [actions](optional.md#top-bar-actions) | `TopAppBar` with rectangular `textureBlur` and `IconButton` controls | `GlassTopAppBar` and `GlassIconButton`. Buttons inherit the bar’s material. |
 | Narrow-screen navigation | `NavigationBar` with `NavigationBarItem` for full-width blur, or `FloatingNavigationBar` with `FloatingNavigationBarItem` to blur only the capsule | `GlassNavigationBar` with a `List<GlassNavigationItem>`, `selectedIndex` and `onSelect` |
 | Wide-screen navigation | Reserve space for `NavigationRail` with `NavigationRailItem`. Remove the bottom bar but keep the top app bar blur. | `GlassNavigationRail` with the same navigation data as the bottom bar |
 | Categories and actions within a screen | `TabRow`, `FloatingActionButton`, `FloatingToolbar` | `GlassTabRow`, `GlassFloatingActionButton`, `GlassFloatingToolbar` sample the content underneath. |

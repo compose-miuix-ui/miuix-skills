@@ -1,11 +1,13 @@
 package demo.settings
 
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.basic.Icon
 import top.yukonga.miuix.kmp.basic.IconButton
 import top.yukonga.miuix.kmp.basic.NavigationBar
@@ -13,7 +15,9 @@ import top.yukonga.miuix.kmp.basic.NavigationBarItem
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Back
 import top.yukonga.miuix.kmp.icon.symbol.HomeScreen
+import top.yukonga.miuix.kmp.icon.symbol.More
 import top.yukonga.miuix.kmp.icon.symbol.NotesFill
+import top.yukonga.miuix.kmp.icon.symbol.Search
 import top.yukonga.miuix.kmp.symbol.rememberSymbolPainter
 import top.yukonga.miuix.kmp.symbol.toImageVector
 
@@ -28,6 +32,19 @@ fun GoBack(onBack: () -> Unit) {
                 scaleX = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f
             },
         )
+    }
+}
+
+// TopAppBar.actions already lays out the borderless buttons in a row.
+@Composable
+internal fun NotesActions(onSearch: () -> Unit, onMore: (() -> Unit)? = null) {
+    IconButton(onClick = onSearch) {
+        Icon(rememberSymbolPainter(MiuixIcons.Symbol.Search), "Search", Modifier.size(24.dp))
+    }
+    if (onMore != null) {
+        IconButton(onClick = onMore) {
+            Icon(rememberSymbolPainter(MiuixIcons.Symbol.More), "More options", Modifier.size(24.dp))
+        }
     }
 }
 

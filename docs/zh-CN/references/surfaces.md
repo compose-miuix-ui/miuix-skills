@@ -11,7 +11,7 @@ OS3 和 OS4 是两种应用样式，共用 `MiuixTheme`。以下包名都以 `to
 | 任务 | OS3 | OS4 |
 | --- | --- | --- |
 | 页面 | `basic.Scaffold` | 同样用 `basic.Scaffold`，按层录制背景 |
-| 顶栏 / 返回、操作 | `TopAppBar` + 矩形 `textureBlur`，按钮用 `IconButton` | `GlassTopAppBar` / `GlassIconButton`，在栏内继承材质 |
+| 顶栏 / 返回、[操作](optional.md#top-bar-actions) | `TopAppBar` + 矩形 `textureBlur`，按钮用 `IconButton` | `GlassTopAppBar` / `GlassIconButton`，按钮继承顶栏材质 |
 | 窄屏导航 | `NavigationBar` + `NavigationBarItem` 全宽模糊，或 `FloatingNavigationBar` + `FloatingNavigationBarItem` 只模糊胶囊 | `GlassNavigationBar`，用 `List<GlassNavigationItem>`、`selectedIndex` 和 `onSelect` |
 | 宽屏导航 | 占位的 `NavigationRail` + `NavigationRailItem`；移除底栏但保留顶栏模糊 | `GlassNavigationRail` 与底栏复用同一份导航数据 |
 | 页内分类 / 页面操作 | `TabRow`、`FloatingActionButton`、`FloatingToolbar` | `GlassTabRow`、`GlassFloatingActionButton`、`GlassFloatingToolbar`，采样下方内容 |

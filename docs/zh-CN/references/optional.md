@@ -2,7 +2,7 @@
 
 [English](../../../skills/miuix/references/optional.md) · [中文目录](../SKILL.zh-CN.md)
 
-按需选择[图标样式](#icon-style)、[返回按钮](#back)或[桌面宿主](#window)。[导航与返回栈](navigation.md#nav)可单独接入。
+按需选择[图标样式](#icon-style)、[顶栏操作按钮](#top-bar-actions)、[返回按钮](#back)或[桌面宿主](#window)。[导航与返回栈](navigation.md#nav)可单独接入。
 
 示例使用 `0.9.5-rc07`，`miuixVersion` 与主库同版。下文用 KMP 坐标，纯 Android 和纯 JVM 分别为 Miuix 模块名加 `-android` 和 `-desktop`，见[平台选择](setup.md)。
 
@@ -30,6 +30,16 @@ OS3 和 OS4 都先区分[目的地与操作](navigation.md#tabs)。例如“设�
 - **同组图标**：先按操作含义选符号，再按实际显示尺寸比较轮廓和字重。`AppSettings` 和 `Keyboard` 都是填充图标。与 `Scan`、`Image` 并列的“手动输入”可用描边的 `Edit`。某项缺少对应变体时，优先保留原意，再为整组选择风格相近的图标。
 - **选中状态**：优先用栏组件的指示器和颜色区分选中项。需要用图形表示状态时，为同一操作配对选中和未选中的图标。
 - **宽窄切换**：[共享模板](../../../skills/miuix/assets/Settings.kt)给底栏和侧栏提供同一组图标。OS3 将 `ImageVector` 传给各导航项，见 [NavigationIcons.kt](../../../skills/miuix/assets/examples/NavigationIcons.kt)。OS4 用 `GlassNavigationItem`，见 [OS4 模板](../../../skills/miuix/assets/os4/SettingsShell.kt)。
+
+<a id="top-bar-actions"></a>
+### 顶栏多个操作按钮的间距
+
+间距由按钮类型决定，不随页面滚动或模糊开关变化。只调整图标尺寸，保留完整的点击范围。
+
+- **OS3**：在 `TopAppBar.actions` 中直接并排放置 `IconButton`。默认按钮没有外轮廓，`24.dp` 图标周围已有留白。见 [NotesActions](../../../skills/miuix/assets/examples/NavigationIcons.kt)。
+- **OS4**：按 `GlassPage.kt` 的做法，用 `Row(horizontalArrangement = Arrangement.spacedBy(8.dp))` 隔开相邻 `GlassIconButton` 的玻璃表面。即使表面淡出也保留间距。`GlassTopAppBar.actions` 和 `alternateActions` 均使用 `28.dp` 图标。见 [GlassNotesActions](../../../skills/miuix/assets/examples/GlassNavigation.kt)。
+
+两代共用一组操作时，只在玻璃按钮分支加间距。间距只留在按钮之间，剩一个按钮时仍保留顶栏原有的末端边距。
 
 <a id="back"></a>
 ### 详情页返回按钮

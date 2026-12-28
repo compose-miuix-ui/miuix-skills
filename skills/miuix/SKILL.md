@@ -27,7 +27,7 @@ Reply in the user's language unless asked otherwise. Keep API names and identifi
 | Change theme, corners, or blur | [Theme and device support](references/theme.md), [OS3 bar blur](references/blur.md), [OS4 backdrop layers](references/surfaces.md#sampling) |
 | Edit settings or lists | [Preference rows and pickers](references/preferences.md), [headings and joined cards](references/groups.md) |
 | Handle overlays, input, or search | [Modal focus and back](references/overlays.md#dialogs), [search and restoration](references/overlays.md#search) |
-| Change navigation, icons, or windows | [Routes and page state](references/navigation.md), [symbols](references/optional.md#symbols), [desktop windows](references/optional.md#window) |
+| Change navigation, icons, or windows | [Routes and page state](references/navigation.md), [symbols](references/optional.md#symbols), [top app bar action spacing](references/optional.md#top-bar-actions), [desktop windows](references/optional.md#window) |
 | Debug or review | Trace the interaction through state, layout, drawing, and dismissal. Use the [checklist](references/verify.md) to report the trigger, location, impact, and fix. |
 
 ## Implementation principles

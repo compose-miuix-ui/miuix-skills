@@ -89,6 +89,7 @@
 - **滚动**：普通竖屏首次进入时展开大标题。上滑先收起标题，再滚动正文。回到顶部后继续下拉，标题重新展开。内容较短时也保留可滚动的容器。
 - **宽窄切换**：每页的列表状态和 `MiuixScrollBehavior()` 放在布局分支外。标题固定时仍跟踪嵌套滚动。切回可折叠标题时，若 `contentOffset < 0f`，标题保持收起。程序化跳转可能绕过嵌套滚动。例如 `scrollToItem(0)` 后，若要在列表顶部展开标题，还要把 `heightOffset` 和 `contentOffset` 重置为 `0f`。
 - **顶栏参数**：[OS3](../../../skills/miuix/assets/os3/SettingsShell.kt) 的 `TopAppBar` 和 [OS4](../../../skills/miuix/assets/os4/SettingsShell.kt) 的 `GlassTopAppBar` 都传 `expandable = !wide` 和 `scrollBehavior = scroll`。OS4 另传 `isContentScrolled = list.canScrollBackward`，让按钮材质跟随正文的滚动状态。详情页在 `navigationIcon` 放[返回按钮](optional.md#back)。
+- **[操作按钮间距](optional.md#top-bar-actions)**：`actions` 中的 OS3 按钮直接并排，不加额外内边距。OS4 只在相邻玻璃按钮之间留 `8.dp`。顶栏外侧边距保持不变。
 - **OS4 侧栏**：通过 `GlassTopAppBar.contentModifier` 移动顶栏内容，正文同步避让，模糊带保持全宽。在 `WindowInsets.getLeft/getRight` 中按布局方向将 `progress` 应用于 start 侧。
 - **对齐上下边缘**：顶栏和侧栏共用 `safe.union(WindowInsets(top = GlassNavigationRailDefaults.MinTopInset))`。默认最小顶距 `8.dp`，加上 `CollapsedTop` 后按钮与胶囊距窗顶至少 `12.dp`。展开侧栏的底距取安全底距与 `Margin` 的较大值。手动接管时，组件内部已留 `Margin`，外层用 `exclude(WindowInsets(bottom = GlassNavigationRailDefaults.Margin))` 补差额。
 - **折叠胶囊**：显示玻璃侧栏时用 `titleAlpha = { rail.progress }`。收起且 `collapsedWidth > 0.dp` 时给 `centerObstructionStart` 传 `collapsedStart`，否则传 `Dp.Unspecified`。检查返回键、操作按钮和搜索框。

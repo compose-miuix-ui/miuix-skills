@@ -1,6 +1,6 @@
 # Symbol icons and desktop windows
 
-See [Icon styles](#icon-style), [Back buttons](#back), or [Desktop hosts](#window) as needed. You can add [navigation and back stacks](navigation.md#nav) separately.
+See [Icon styles](#icon-style), [Top app bar actions](#top-bar-actions), [Back buttons](#back), or [Desktop hosts](#window). You can add [navigation and back stacks](navigation.md#nav) separately.
 
 The examples use `0.9.5-rc07`. Keep `miuixVersion` in sync with the main library. The coordinates below are for KMP. For Android-only and JVM-only projects, append `-android` and `-desktop`, respectively, to the Miuix module name. See [Platform selection](setup.md).
 
@@ -28,6 +28,16 @@ For both OS3 and OS4, first distinguish [destinations from actions](navigation.m
 - **Icon groups:** Choose symbols for what the actions mean, then compare their outlines and weights at the actual display size. Both `AppSettings` and `Keyboard` are filled. For Manual entry alongside `Scan` and `Image`, you can use the outlined `Edit`. If an icon lacks a matching variant, preserve its meaning first, then choose visually similar icons for the group.
 - **Selection:** Prefer the bar's indicator and colors to show selection. If the icon itself needs to convey state, pair selected and unselected icons for the same action.
 - **Switching between narrow and wide layouts:** The [shared starter](../assets/Settings.kt) uses the same icons for the bottom bar and navigation rail. OS3 passes an `ImageVector` to each navigation item, as in [NavigationIcons.kt](../assets/examples/NavigationIcons.kt). OS4 uses `GlassNavigationItem`, as in the [OS4 starter](../assets/os4/SettingsShell.kt).
+
+<a id="top-bar-actions"></a>
+### Space adjacent top app bar buttons
+
+Choose spacing by button type. Keep it constant as the page scrolls or blur changes. Size the icons, not the touch targets.
+
+- **OS3:** Place `IconButton` controls directly in `TopAppBar.actions`. The borderless buttons already leave space around the `24.dp` icons. See [NotesActions](../assets/examples/NavigationIcons.kt).
+- **OS4:** Separate adjacent `GlassIconButton` surfaces with `Row(horizontalArrangement = Arrangement.spacedBy(8.dp))`, as in `GlassPage.kt`. Keep the gap even when the surfaces fade out. Use `28.dp` icons in both `GlassTopAppBar.actions` and `alternateActions`. See [GlassNotesActions](../assets/examples/GlassNavigation.kt).
+
+When sharing actions across styles, add the gap only in the glass branch. Spacing between buttons preserves the bar’s end inset, even with just one action.
 
 <a id="back"></a>
 ### Back buttons on detail pages

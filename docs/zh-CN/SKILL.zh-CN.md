@@ -22,7 +22,7 @@
 | 改主题、圆角或模糊 | [主题与设备能力](references/theme.md)、[OS3 普通栏](references/blur.md)、[OS4 分层采样](references/surfaces.md#sampling) |
 | 改设置行或列表 | [设置行与选择器](references/preferences.md)、[标题与拼接卡片](references/groups.md) |
 | 改弹层、输入或搜索 | [模态焦点与返回](references/overlays.md#dialogs)、[搜索与恢复](references/overlays.md#search) |
-| 改导航、图标或桌面窗口 | [路由与页面状态](references/navigation.md)、[图标](references/optional.md#symbols)、[桌面窗口](references/optional.md#window) |
+| 改导航、图标或桌面窗口 | [路由与页面状态](references/navigation.md)、[图标](references/optional.md#symbols)、[顶栏操作按钮间距](references/optional.md#top-bar-actions)、[桌面窗口](references/optional.md#window) |
 | 排查或审查 | 沿用户操作核对状态、布局、绘制和退出后的结果，按[验收清单](references/verify.md)报告触发条件、位置、影响和建议 |
 
 ## 实现原则

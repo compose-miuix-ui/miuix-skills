@@ -8,10 +8,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import top.yukonga.miuix.kmp.basic.DropdownEntry
 import top.yukonga.miuix.kmp.basic.DropdownItem
+import top.yukonga.miuix.kmp.basic.IconButtonDefaults
 import top.yukonga.miuix.kmp.basic.Scaffold
+import top.yukonga.miuix.kmp.basic.TopAppBar
+import top.yukonga.miuix.kmp.basic.TopAppBarDefaults
 import top.yukonga.miuix.kmp.glass.*
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -120,6 +124,69 @@ class GlassNavigationTest {
         onNodeWithText("Sound").assertDoesNotExist()
         picker.performTouchInput { click() }
         onNodeWithText("Notification bar").assertDoesNotExist()
+    }
+
+    @Test
+    fun topBarActionsKeepTheirTargetsAndEndInsetAsSpacingChanges() = runComposeUiTest {
+        val barWidth = 320.dp
+        var glass by mutableStateOf(false)
+        var scrolled by mutableStateOf(false)
+        var showMore by mutableStateOf(true)
+        var searches = 0
+        setContent {
+            SettingsTheme(Settings(blurEnabled = false)) {
+                val onSearch: () -> Unit = { searches++ }
+                val onMore: (() -> Unit)? = if (showMore) ({ showMore = false }) else null
+                if (glass) {
+                    GlassTopAppBar(
+                        title = "Notes",
+                        modifier = Modifier.width(barWidth),
+                        isContentScrolled = scrolled,
+                        actions = { GlassNotesActions(onSearch, onMore) },
+                    )
+                } else {
+                    TopAppBar(
+                        title = "Notes",
+                        modifier = Modifier.width(barWidth),
+                        actions = { NotesActions(onSearch, onMore) },
+                    )
+                }
+            }
+        }
+        fun checkActions(gap: Dp, endInset: Dp, iconSize: Dp) {
+            val width = if (glass) GlassTopAppBarDefaults.ButtonSize else IconButtonDefaults.MinWidth
+            val height = if (glass) GlassTopAppBarDefaults.ButtonSize else IconButtonDefaults.MinHeight
+            fun button(label: String): SemanticsNodeInteraction {
+                onNodeWithContentDescription(label, useUnmergedTree = true)
+                    .assertWidthIsEqualTo(iconSize).assertHeightIsEqualTo(iconSize)
+                return onNodeWithContentDescription(label)
+                    .assertWidthIsEqualTo(width).assertHeightIsEqualTo(height)
+            }
+
+            val search = button("Search")
+            val more = button("More options")
+            val first = search.getUnclippedBoundsInRoot()
+            val last = more.getUnclippedBoundsInRoot()
+            assertEquals(gap, last.left - first.right)
+            assertEquals(endInset, barWidth - last.right)
+            if (glass) {
+                runOnIdle { scrolled = true }
+                assertEquals(first, search.getUnclippedBoundsInRoot())
+                assertEquals(last, more.getUnclippedBoundsInRoot())
+            }
+            more.performClick()
+            more.assertDoesNotExist()
+            assertEquals(last, button("Search").getUnclippedBoundsInRoot())
+            search.performClick()
+        }
+
+        checkActions(0.dp, TopAppBarDefaults.ActionIconPadding, 24.dp)
+        runOnIdle {
+            glass = true
+            showMore = true
+        }
+        checkActions(8.dp, GlassTopAppBarDefaults.HorizontalPadding, 28.dp)
+        assertEquals(2, searches)
     }
 
     @Test
