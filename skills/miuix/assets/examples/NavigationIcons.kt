@@ -23,7 +23,7 @@ fun GoBack(onBack: () -> Unit) {
     IconButton(onClick = onBack) {
         Icon(
             painter = rememberSymbolPainter(MiuixIcons.Symbol.Back),
-            contentDescription = "返回",
+            contentDescription = "Back",
             modifier = Modifier.graphicsLayer {
                 scaleX = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f
             },
@@ -36,7 +36,7 @@ fun NotesTabs(selected: Int, select: (Int) -> Unit) {
     val home = remember { MiuixIcons.Symbol.HomeScreen.toImageVector() }
     val notes = remember { MiuixIcons.Symbol.NotesFill.toImageVector() }
     NavigationBar {
-        NavigationBarItem(selected == 0, { select(0) }, home, "首页")
-        NavigationBarItem(selected == 1, { select(1) }, notes, "笔记")
+        NavigationBarItem(selected == 0, { select(0) }, home, "Home")
+        NavigationBarItem(selected == 1, { select(1) }, notes, "Notes")
     }
 }

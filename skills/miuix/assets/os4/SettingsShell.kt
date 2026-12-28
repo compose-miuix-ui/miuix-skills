@@ -114,7 +114,7 @@ internal fun SettingsPage.Os4Shell() {
                         }
                     }
                     GlassDropdownPreference(
-                        title = "颜色模式",
+                        title = "Color mode",
                         entries = entries,
                         collapseOnSelection = true,
                         backdrop = page,
@@ -133,14 +133,14 @@ internal fun SettingsPage.Os4Shell() {
                         aligned.exclude(WindowInsets(bottom = GlassNavigationRailDefaults.Margin)),
                     ),
                     defaultWindowInsetsPadding = false,
-                    expandContentDescription = "展开侧栏",
-                    collapseContentDescription = "收起侧栏",
+                    expandContentDescription = "Expand navigation rail",
+                    collapseContentDescription = "Collapse navigation rail",
                 )
             }
         }
         GlassDialog(
             show = editor.editing,
-            title = "修改显示名称",
+            title = "Edit display name",
             backdrop = page,
             onDismissRequest = editor::dismiss,
             onDismissFinished = focus::restore,
@@ -150,12 +150,12 @@ internal fun SettingsPage.Os4Shell() {
                     modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
                     insideMargin = PaddingValues(16.dp),
                 ) {
-                    Text("当前名称：${value.name}", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("Current name: ${value.name}", maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 GlassTextField(
                     state = editor.draft,
                     readOnly = !editor.editing,
-                    label = "新名称",
+                    label = "New name",
                     lineLimits = TextFieldLineLimits.SingleLine,
                     modifier = Modifier.focusRequester(focus.first).fillMaxWidth().padding(bottom = 12.dp),
                 )
@@ -165,7 +165,7 @@ internal fun SettingsPage.Os4Shell() {
                         enabled = editor.editing,
                         modifier = Modifier.weight(1f).focusRequester(focus.cancel),
                     ) {
-                        Text("取消", style = MiuixTheme.textStyles.button)
+                        Text("Cancel", style = MiuixTheme.textStyles.button)
                     }
                     GlassDialogButton(
                         onClick = { editor.save(onChange) },
@@ -173,7 +173,7 @@ internal fun SettingsPage.Os4Shell() {
                         role = GlassDialogButtonRole.Primary,
                         modifier = Modifier.weight(1f).focusRequester(focus.last),
                     ) {
-                        Text("保存", style = MiuixTheme.textStyles.button)
+                        Text("Save", style = MiuixTheme.textStyles.button)
                     }
                 }
             }

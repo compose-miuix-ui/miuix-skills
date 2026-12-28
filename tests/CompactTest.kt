@@ -17,9 +17,9 @@ class CompactTest {
         setContent {
             SettingsApp(Settings(blurEnabled = false), {}, Modifier.size(840.dp, 1000.dp), WindowInsets(left = 40.dp))
         }
-        val profile = onNode(hasText("资料") and hasClickAction())
+        val profile = onNode(hasText("Profile") and hasClickAction())
         assertTrue(profile.getUnclippedBoundsInRoot().top > 850.dp)
         profile.performClick()
-        onNodeWithText("显示名称").assertIsDisplayed()
+        onNodeWithText("Display name").assertIsDisplayed()
     }
 }

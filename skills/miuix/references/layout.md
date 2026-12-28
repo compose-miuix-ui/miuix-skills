@@ -1,102 +1,102 @@
-# 自适应布局与安全区
+# Adaptive layouts and system insets
 
-生成器的 `compact` 始终用底栏，`adaptive` 在宽屏换成侧栏和固定顶栏。两者都处理系统安全区、表单限宽和各标签页的状态。主从双栏由应用根据内容和剩余宽度单独实现。
+The generator’s `compact` starter always uses a bottom bar. The `adaptive` starter switches to a navigation rail and a fixed top app bar on wide screens. Both account for system insets, limit form width and maintain state for each tab. Implement a list-detail layout separately based on the app’s content and remaining width.
 
 <a id="breakpoints"></a>
-## 何时换侧栏
+## When to switch to a navigation rail
 
-[共享模板](../assets/Settings.kt) 用根 `BoxWithConstraints` 测量桌面标题栏等已占空间之外的可用区域。窗口形态决定是否倾向侧栏，安全区内的宽度决定是否放得下。下表的宽、高指父层给出的尺寸，剩余宽度再扣掉尚未消费的左右安全区。全屏应用若覆盖了 `LocalDensity`，先保存平台密度，用它将 `LocalWindowInfo.current.containerSize` 从 px 换为 dp，再按实际排版宽度判断内容能否放下。
+The [shared starter](../assets/Settings.kt) uses a root `BoxWithConstraints` to measure the space left after elements such as the desktop title bar take their share. The window shape determines whether to favor a navigation rail. The width within the safe area determines whether it fits. Width and height below refer to the dimensions the parent provides. Remaining width excludes any unconsumed left and right insets. If a full-screen app overrides `LocalDensity`, first save the platform density. Use it to convert `LocalWindowInfo.current.containerSize` from px to dp, then check whether the content fits at the actual layout width.
 
-| 条件 | 模板行为 |
+| Condition | Starter behavior |
 | --- | --- |
-| `compact` | 始终用底栏，可折叠大标题 |
-| `adaptive`：扣除两侧安全区后至少剩 `600.dp`，且满足以下任一条件：宽 `>= 840.dp`、高 `< 宽 × 1.2` | 侧栏，固定顶栏 |
-| `adaptive` 的其余窗口 | 底栏，可折叠大标题 |
+| `compact` | Always a bottom bar and a collapsible large title |
+| `adaptive`: at least `600.dp` remains after both side insets, and either width `>= 840.dp` or height `< width × 1.2` | Navigation rail and fixed top app bar |
+| All other `adaptive` windows | Bottom bar and collapsible large title |
 
-同样剩 `800.dp` 时，`840 × 1000 dp` 窗口左右共避让 `40.dp`，达到宽屏条件；`800 × 1000 dp` 无水平遮挡，但窗口较窄且偏高，使用底栏。
+Consider two windows with `800.dp` remaining. An `840 × 1000 dp` window with `40.dp` of combined horizontal insets meets the wide-screen criteria. An `800 × 1000 dp` window with no horizontal insets is narrower and relatively tall, so it uses a bottom bar.
 
-`adaptive` 模式下，两侧安全区为零时，`600 × 720 dp` 用底栏，`600 × 719 dp` 用侧栏。模板在宽度达到 `1200.dp` 时默认展开侧栏。已有项目可沿用自己的断点，或按用户选择保留悬浮底栏。只为实际显示的栏录制背景、预留空间。
+In `adaptive` mode with no side insets, `600 × 720 dp` uses a bottom bar and `600 × 719 dp` uses a navigation rail. The starter expands the rail by default when the width reaches `1200.dp`. Existing projects can keep their breakpoints or retain a floating bottom bar if the user prefers it. Record the background and reserve space only for the bar or rail actually shown.
 
-## 导航层级
+## Navigation hierarchy
 
-以下结构适用于多个同级页面和详情栈。单页可省去栈和同级导航。只用点击切换标签时，可像模板一样让顶底栏共用一个页面 `Scaffold`。
+Use this structure for multiple peer pages and a detail stack. A single page can omit the stack and peer navigation. If users switch tabs only by tapping, the top app bar and bottom bar can share a page `Scaffold` as in the starter.
 
 ```text
-根主题 → Miuix Scaffold（仅承载浮层时 contentWindowInsets = WindowInsets(0)）
-├─ 页面区域（OS4 整页采样）
-│  ├─ 常驻侧栏：OS3 与内容并排；OS4 叠在内容上方
-│  └─ 导航宿主（已有框架或 NavDisplay）
-│     ├─ 主页：窄屏底栏 + 当前标签页或 HorizontalPager
-│     │  └─ 各页 Scaffold → 顶栏 + 可滚动正文
-│     └─ 详情：独立 Scaffold → 返回顶栏 + 正文，默认无主页底栏
-└─ 根 popup host（含菜单、弹窗、底部面板和遮罩）
+Root theme → Miuix Scaffold (contentWindowInsets = WindowInsets(0) when hosting overlays only)
+├─ Page area (OS4 samples the entire page)
+│  ├─ Persistent navigation rail: beside content on OS3; over content on OS4
+│  └─ Navigation host (existing framework or NavDisplay)
+│     ├─ Home: bottom bar on narrow screens + current tab or HorizontalPager
+│     │  └─ Per-page Scaffold → top app bar + scrollable content
+│     └─ Detail: separate Scaffold → top app bar with back button + content, no home bottom bar by default
+└─ Root popup host (menus, dialogs, bottom sheets and scrims)
 ```
 
-- **标签**：在宽窄分支外持有导航栈和选中 ID。[固定标签模板](../assets/Settings.kt) 用 `rememberSaveable` 保存选中项，每页保留自己的列表和顶栏滚动状态。`SaveableStateProvider` 只包正文；共享 `Scaffold`、底栏和录制层保持挂载，让指示器从原位置过渡。支持横滑时，手势与点击共用一个 `PagerState`。[动态标签按 ID 定位](navigation.md#tabs)。
-- **正文**：同一栈始终由同一个 `NavDisplay` 承载。保持正文宿主的调用位置；需要换位时，用 `remember` 持有 `movableContentOf`，移动整个宿主。仅复用同一个 Composable 函数和 `PagerState`，页内列表和草稿仍可能重建。转场中各页独立持有列表、滚动行为和顶栏采样源。
-- **侧栏**：首次进入或跨过展开断点时采用默认值。同一区间内优先恢复用户的手动选择。[OS4 模板](../assets/os4/SettingsShell.kt) 保存上一次断点区间，`LaunchedEffect` 只在区间变化时更新展开状态。
-- **弹层**：保留根 `popupHost`。支持 `renderInRootScaffold` 的弹层默认由根宿主承载。只有内层弹层都有其他宿主时才可在内层设置 `popupHost = {}`。直接在 `BoxScope` 绘制的菜单放在[采样范围](surfaces.md#sampling)之外，给菜单留出完整显示区域。
+- **Tabs:** Keep the stack and selected ID outside the layout branches. The [fixed-tab starter](../assets/Settings.kt) saves the selection with `rememberSaveable`. Each page retains its own list and top app bar scroll state. Wrap only the page content in `SaveableStateProvider`. Keep the shared `Scaffold`, bottom bar and recording layer mounted so the indicator animates from its previous position. If tabs support swiping, share one `PagerState` between gestures and taps. [Locate dynamic tabs by ID](navigation.md#tabs).
+- **Content:** Always host the same stack in the same `NavDisplay`. Keep the content host at the same call site. If it needs to move, use `remember` to retain `movableContentOf` and move the entire host. Reusing just the same composable function and `PagerState` can still recreate lists and drafts within pages. During transitions, each page keeps its own list, scroll behavior and top app bar backdrop.
+- **Navigation rail:** Use the default expansion state on first entry or when crossing the expansion breakpoint. Within the same range, prefer restoring the user’s manual choice. The [OS4 starter](../assets/os4/SettingsShell.kt) saves the previous breakpoint range. Its `LaunchedEffect` updates the expansion state only when the range changes.
+- **Overlays:** Keep the root `popupHost`. Overlays that support `renderInRootScaffold` use the root host by default. Only set `popupHost = {}` on an inner scaffold if all its overlays have another host. Place menus drawn directly in `BoxScope` outside the [sampling area](surfaces.md#sampling) and leave enough room to display them in full.
 
 <a id="insets"></a>
-## 边距只算一次
+## Account for insets once
 
-同一原点的遮挡用 `union` 逐边取最大值，依次占位才相加。`SettingsApp`、`SettingsScreen` 的 `windowInsets` 表示**由页面处理的原始遮挡**。省略时读取整窗安全区。判断每条边时，先看父级是否已经标记消费。
+For obstructions measured from the same origin, use `union` to take the maximum on each edge. Add distances only when elements occupy successive stretches of space. The `windowInsets` parameter on `SettingsApp` and `SettingsScreen` represents the **raw insets for the page to handle**. It defaults to the whole window’s safe insets. For each edge, first check whether the parent has marked any insets as consumed.
 
-| 父级处理 | 传给页面的值 |
+| What the parent does | What to pass to the page |
 | --- | --- |
-| 未预留，或使用 `windowInsetsPadding`、`consumeWindowInsets` | 默认值或原始 Insets。断点测量用 `exclude(consumed)`；布局修饰符和 `Scaffold` 自动扣除已消费部分。 |
-| 只用普通 `padding`，尚未标记消费 | 推荐同步使用 `consumeWindowInsets`，走上一行。若无法标记，只对未标记的边手动扣除一次，传余量。 |
-| 普通 `padding` 已包办四边且未标记消费 | 传 `WindowInsets(0)`。这表示系统遮挡已处理，组件本身的最小留白仍然生效。 |
+| Reserves no space, or uses `windowInsetsPadding` or `consumeWindowInsets` | Use the default or pass raw insets. Breakpoint measurement uses `exclude(consumed)`. Layout modifiers and `Scaffold` automatically subtract consumed insets. |
+| Uses plain `padding` without marking consumption | Prefer adding `consumeWindowInsets` and following the previous row. If you can’t mark consumption, manually subtract the padding once on unmarked edges only and pass the remainder. |
+| Handles all four edges with plain `padding` without marking consumption | Pass `WindowInsets(0)`. This means the parent has handled system insets. The component’s own minimum spacing still applies. |
 
-例如系统底距 `48.dp`，父层用 `windowInsetsPadding` 处理了 `20.dp`，页面仍接收 `48.dp`，实际再留 `28.dp`。若父层只使用普通 `padding(20.dp)`，则传 `28.dp`。两种路径选其一。
+For example, if the system bottom inset is `48.dp` and the parent handles `20.dp` with `windowInsetsPadding`, the page still receives `48.dp` and reserves another `28.dp`. If the parent uses only plain `padding(20.dp)`, pass `28.dp`. Choose one approach.
 
-| 位置 | 做法 |
+| Area | How to handle insets |
 | --- | --- |
-| 窗口 | 主页和详情都用 `WindowInsets.systemBars.union(WindowInsets.captionBar).union(WindowInsets.displayCutout)`。`union` 对同侧遮挡取最大值。桌面 `Column` 已预留的标题栏高度计入已占空间。 |
-| [OS3 侧栏](../assets/os3/SettingsShell.kt) | `NavigationRail` 在 `Row` 中占宽，处理 start 和上下安全区。`weight(1f)` 的内容消费已占的 start，保留 end。顶栏可模糊，录制整个剩余窗格。 |
-| [OS4 侧栏](../assets/os4/SettingsShell.kt) | `GlassNavigationRail` 悬浮，背景和录制层保持全宽。先用 `windowInsetsPadding` 避开系统区，再用独立的布局内距在 start 侧留出 `(Margin + ExpandedWidth) * progress`。自定义侧栏时换成实际宽度。 |
-| 顶底栏 | 有栏用 `Scaffold` 实测栏高，空栏保留对应安全区。普通顶栏始终避让顶部系统栏，`defaultWindowInsetsPadding = false` 关闭默认水平避让。玻璃顶栏还会关闭额外的顶部最小间距，手动处理时与侧栏对齐。 |
-| 正文 | 模板给页面 `Scaffold` 传 `safe.only(WindowInsetsSides.Vertical)`，内容容器负责水平避让。列表通过 `contentPadding` 应用边距，用 `consumeWindowInsets` 标记已消费的空间。 |
+| Window | Use `WindowInsets.systemBars.union(WindowInsets.captionBar).union(WindowInsets.displayCutout)` for both home and detail pages. `union` takes the maximum on each edge. Count the title bar height already reserved by the desktop `Column` as occupied space. |
+| [OS3 navigation rail](../assets/os3/SettingsShell.kt) | `NavigationRail` takes up width in a `Row` and handles the start, top and bottom insets. The `weight(1f)` content consumes the start inset already accounted for and keeps the end inset. For a blurred top app bar, record the entire remaining pane. |
+| [OS4 navigation rail](../assets/os4/SettingsShell.kt) | `GlassNavigationRail` floats over the content. Keep the background and recording layer full width. First apply `windowInsetsPadding` for system insets, then use separate layout padding to reserve `(Margin + ExpandedWidth) * progress` on the start side. For a custom rail, substitute its actual width. |
+| Top app bar and bottom bar | Where a bar is present, use the height `Scaffold` measures. Where the slot is empty, keep the corresponding safe inset. A plain top app bar always accounts for the top system bar. `defaultWindowInsetsPadding = false` disables default horizontal inset handling. On a glass top app bar it also disables the extra minimum top spacing. Align the bar with the rail when handling insets manually. |
+| Content | The starter passes `safe.only(WindowInsetsSides.Vertical)` to the page `Scaffold`. The content container handles horizontal insets. Apply list padding through `contentPadding` and mark the space as consumed with `consumeWindowInsets`. |
 
-**嵌套 Scaffold**：Pager 铺满窗格，将外层底栏的 `PaddingValues` 传给各页滚动内容。两层都以同一原点返回完整边距时，用 `remember(inner, outer) { mergeEdges(inner, outer) }` 在布局阶段逐边取最大值。见 [MergeEdges.kt](../assets/examples/MergeEdges.kt)。
+**Nested scaffolds:** Let the pager fill the pane and pass the outer bottom bar’s `PaddingValues` to each page’s scrollable content. If both scaffolds return full padding measured from the same origin, use `remember(inner, outer) { mergeEdges(inner, outer) }` to take the maximum on each edge during layout. See [MergeEdges.kt](../assets/examples/MergeEdges.kt).
 
-下拉刷新指示器需要居中时，刷新容器负责水平避让，列表只接收垂直边距。选择底栏或列表中的一层处理 `imePadding()`。
+If the pull-to-refresh indicator needs to be centered, handle horizontal insets in the refresh container and pass only vertical padding to the list. Apply `imePadding()` to either the bottom bar or the list, not both.
 
 <a id="bottom-bar"></a>
-## 贴底导航、悬浮导航与上下文操作
+## Docked navigation, floating navigation and contextual actions
 
-独立页面优先沿用组件的 `defaultWindowInsetsPadding`。Android 和 Desktop 的默认底距取导航栏、显示缺口、标题栏底距及以下最小间距中的最大值。`R` 是 `getRoundedCorner()` 返回的屏幕圆角半径。
+On standalone pages, prefer the component’s `defaultWindowInsetsPadding`. On Android and Desktop, the default bottom spacing is the maximum of the bottom insets for the navigation bar, display cutout and caption bar, and the minimum spacing below. `R` is the screen corner radius returned by `getRoundedCorner()`.
 
-| 栏位 | 已知 `R > 0.dp` | 半径为零或未知 |
+| Bar | Known `R > 0.dp` | Zero or unknown radius |
 | --- | --- | --- |
 | `NavigationBar` | `(R * 0.25f).coerceAtMost(21.dp)` | `0.dp` |
-| `FloatingNavigationBar`、`GlassNavigationBar`、`GlassActionBar` | `(R * 0.38f).coerceIn(12.dp, 28.dp)` | `21.dp` |
+| `FloatingNavigationBar`, `GlassNavigationBar`, `GlassActionBar` | `(R * 0.38f).coerceIn(12.dp, 28.dp)` | `21.dp` |
 
-贴底栏还会调整标签留白和大底距下的导航项高度。父层已消费底距或调用方显式指定 `windowInsets` 时，模板改用 [bottomBarPadding](../assets/Settings.kt) 处理水平和底部剩余空间，并关闭栏的默认处理。iOS 玻璃底栏有独立的主屏幕指示条适配，整窗场景交给组件处理。
+A docked bar also adjusts label spacing and, for large bottom insets, the height of navigation items. If the parent has consumed bottom insets or the caller explicitly supplies `windowInsets`, the starter uses [bottomBarPadding](../assets/Settings.kt) for the remaining horizontal and bottom spacing and disables the bar’s default handling. Glass bottom bars on iOS handle the home indicator separately. Leave this to the component in a full-window layout.
 
-- **切换页面**：`GlassNavigationBar` 拖动时预览，松手后提交，取消后恢复原选择。`capsuleMaxWidth = GlassNavigationBarDefaults.maxWidth(items.size)` 按项数限制胶囊宽度，尾部 `trailingAction` 和间距另算。
-- **操作选中内容**：[GlassSelectionBars](../assets/examples/GlassNavigation.kt) 在同一底部槽位用 `visible` 切换导航栏和 `GlassActionBar`，保留两栏的项目与采样源到退场结束。操作索引交给 `onAction`，保持原导航选中项。宽屏已有侧栏时，可单独放操作栏。
-- **嵌入操作栏**：示例按整窗处理。若父层已消费部分底距或手动传入安全区，给两栏都设 `defaultWindowInsetsPadding = false`，在共同外层用 `Modifier.bottomBarPadding(safe, floating = true)` 统一避让。`safe` 按[父层消费方式](#insets)传入。
+- **Switching pages:** `GlassNavigationBar` previews the selection during a drag, commits it on release and restores the original selection on cancellation. `capsuleMaxWidth = GlassNavigationBarDefaults.maxWidth(items.size)` limits the capsule width by item count. Account for `trailingAction` and its spacing separately.
+- **Acting on a selection:** [GlassSelectionBars](../assets/examples/GlassNavigation.kt) uses `visible` to switch between the navigation bar and `GlassActionBar` in the same bottom slot. Keep both bars’ items and backdrops until the exit finishes. Pass the action index to `onAction` and preserve the original navigation selection. On wide screens with a navigation rail, you can show the action bar on its own.
+- **Embedding an action bar:** The example assumes a full window. If the parent has consumed part of the bottom inset or you supply safe insets manually, set `defaultWindowInsetsPadding = false` on both bars and apply `Modifier.bottomBarPadding(safe, floating = true)` to their common parent. Pass `safe` according to [how the parent consumes insets](#insets).
 
 <a id="top-bar"></a>
-## 顶栏与内容联动
+## Coordinate the top app bar with content
 
-`expandable` 决定顶栏能否展开，`scrollBehavior` 控制滚动时的折叠进度。`adaptive` 模板按[换栏条件](#breakpoints)判断 `wide`。例如，两侧安全区为零时，`700 × 900 dp` 用可折叠大标题，`700 × 780 dp` 和 `840 × 1000 dp` 用固定的紧凑标题。单页应用也可沿用这一判断。
+`expandable` determines whether the top app bar can expand. `scrollBehavior` controls how far it collapses during scrolling. The `adaptive` starter determines `wide` using the [navigation rail criteria](#breakpoints). For example, with no side insets, `700 × 900 dp` uses a collapsible large title, while `700 × 780 dp` and `840 × 1000 dp` use a fixed compact title. Single-page apps can use the same criteria.
 
-- **滚动**：普通竖屏首次进入时展开大标题。上滑先收起标题，再滚动正文。回到顶部后继续下拉，标题重新展开。内容较短时也保留可滚动的容器。
-- **宽窄切换**：每页的列表状态和 `MiuixScrollBehavior()` 都保留在宽窄布局分支外。宽屏固定标题，列表继续记录滚动位置。切回窄屏时，正文已滚动的页面保持收起，位于顶部的页面展开。
-- **顶栏参数**：[OS3](../assets/os3/SettingsShell.kt) 的 `TopAppBar` 和 [OS4](../assets/os4/SettingsShell.kt) 的 `GlassTopAppBar` 都传 `expandable = !wide` 和 `scrollBehavior = scroll`。OS4 另传 `isContentScrolled = list.canScrollBackward`，让按钮材质跟随正文的滚动状态。详情页在 `navigationIcon` 放[返回按钮](optional.md#back)。
-- **OS4 侧栏**：通过 `GlassTopAppBar.contentModifier` 移动顶栏内容，正文同步避让，模糊带保持全宽。在 `WindowInsets.getLeft/getRight` 中按布局方向将 `progress` 应用于 start 侧。
-- **对齐上下边缘**：顶栏和侧栏共用 `safe.union(WindowInsets(top = GlassNavigationRailDefaults.MinTopInset))`。默认最小顶距 `8.dp`，加上 `CollapsedTop` 后按钮与胶囊距窗顶至少 `12.dp`。展开侧栏的底距取安全底距与 `Margin` 的较大值。手动接管时，组件内部已留 `Margin`，外层用 `exclude(WindowInsets(bottom = GlassNavigationRailDefaults.Margin))` 补差额。
-- **折叠胶囊**：显示玻璃侧栏时用 `titleAlpha = { rail.progress }`。收起且 `collapsedWidth > 0.dp` 时给 `centerObstructionStart` 传 `collapsedStart`，否则传 `Dp.Unspecified`。检查返回键、操作按钮和搜索框。
-- **搜索避让**：没有玻璃侧栏时，`searchTopPadding` 返回 `0.dp`。有侧栏时返回 `(extra + CollapsedTop + CollapsedHeight + 4.dp) * (1f - rail.progress)`，结果列表同步避让。`topInsets` 传原始顶部安全区时，`extra = (MinTopInset - safeTop).coerceAtLeast(0.dp)`；已含最小顶距时，`extra` 为零。
+- **Scrolling:** In a typical portrait layout, start with the large title expanded. Swiping up collapses the title before scrolling the content. Once the content returns to the top, pulling down further expands the title again. Keep a scrollable container even for short content.
+- **Switching widths:** Keep each page’s list state and `MiuixScrollBehavior()` outside the wide and narrow layout branches. On wide screens, keep the title fixed while the list continues tracking its scroll position. When switching back to a narrow layout, keep the title collapsed on pages scrolled away from the top and expand it on pages at the top.
+- **Top app bar parameters:** Pass `expandable = !wide` and `scrollBehavior = scroll` to both [OS3](../assets/os3/SettingsShell.kt) `TopAppBar` and [OS4](../assets/os4/SettingsShell.kt) `GlassTopAppBar`. On OS4, also pass `isContentScrolled = list.canScrollBackward` so the button material reflects the content’s scroll state. On detail pages, put the [back button](optional.md#back) in `navigationIcon`.
+- **OS4 navigation rail:** Move the top app bar content with `GlassTopAppBar.contentModifier` and shift the page content by the same amount. Keep the blur band full width. In `WindowInsets.getLeft/getRight`, apply `progress` to the start side according to the layout direction.
+- **Top and bottom alignment:** Share `safe.union(WindowInsets(top = GlassNavigationRailDefaults.MinTopInset))` between the top app bar and navigation rail. The default minimum top inset is `8.dp`. Adding `CollapsedTop` places the buttons and capsule at least `12.dp` from the top of the window. The expanded rail’s bottom spacing is the greater of the safe bottom inset and `Margin`. When handling this manually, the component already reserves `Margin` internally. Apply only the difference outside it with `exclude(WindowInsets(bottom = GlassNavigationRailDefaults.Margin))`.
+- **Collapsed capsule:** When showing a glass navigation rail, use `titleAlpha = { rail.progress }`. When the rail is collapsed and `collapsedWidth > 0.dp`, pass `collapsedStart` to `centerObstructionStart`. Otherwise pass `Dp.Unspecified`. Check the back button, action buttons and search field.
+- **Search clearance:** Without a glass navigation rail, `searchTopPadding` returns `0.dp`. With a rail, it returns `(extra + CollapsedTop + CollapsedHeight + 4.dp) * (1f - rail.progress)`. Apply the same clearance to the results list. If `topInsets` contains the raw safe top inset, use `extra = (MinTopInset - safeTop).coerceAtLeast(0.dp)`. If it already includes the minimum top inset, `extra` is zero.
 
 <a id="overscroll"></a>
-## 纵向与横向越界回弹
+## Vertical and horizontal overscroll
 
-每个滚动区用一套回弹效果。使用 `.utils` 包的 `overScrollVertical` 或 `overScrollHorizontal` 时，给对应的滚动容器传 `overscrollEffect = null`，关闭 Compose 默认效果。
+Use one overscroll effect per scrollable area. When using `overScrollVertical` or `overScrollHorizontal` from the `.utils` package, pass `overscrollEffect = null` to the corresponding scroll container to disable Compose’s default effect.
 
-[共享模板](../assets/Settings.kt)中，顶栏与列表共用 `scroll`。把 `overScrollVertical` 写在 `nestedScroll` 前面，让顶栏和列表先处理正常滚动，剩余拖动量交给回弹。下面的 `padding` 来自页面 `Scaffold`，`rows` 是设置行内容。
+In the [shared starter](../assets/Settings.kt), the top app bar and list share `scroll`. Put `overScrollVertical` before `nestedScroll` so the top app bar and list handle normal scrolling first. Overscroll receives the remaining drag distance. Here, `padding` comes from the page `Scaffold` and `rows` supplies the preference rows.
 
 ```kotlin
 val list = rememberLazyListState()
@@ -113,38 +113,38 @@ LazyColumn(
     contentPadding = padding,
     overscrollEffect = null,
 ) {
-    item { SmallTitle("外观") }
+    item { SmallTitle("Appearance") }
     item { Card(Modifier.padding(horizontal = 12.dp)) { rows() } }
 }
 ```
 
-`onOffsetChanged` 在拖动和松手回弹期间报告当前位移（px）。每次用这个值更新 `overscrollOffset`，让玻璃顶栏跟随回弹。`contentOffset` 记录实际滚动量，`heightOffset` 控制标题高度，两者由滚动行为维护。回弹位移只在当前手势和动画期间有效。组件在复位、卸载或更换回调时向原回调发送 `0f`，新回调接收当前位移。
+`onOffsetChanged` reports the current offset in px during the drag and the return animation after release. Assign each value to `overscrollOffset` so the glass top app bar follows the overscroll. The scroll behavior maintains `contentOffset`, which tracks actual scrolling, and `heightOffset`, which controls title height. The overscroll offset applies only during the current gesture and animation. On reset, disposal or callback replacement, the component sends `0f` to the original callback. A new callback receives the current offset.
 
-| 滚动区 | 接法 |
+| Scrollable area | How to connect it |
 | --- | --- |
-| 带顶栏的表单 | `Column` 在 `nestedScroll` 后接 `.verticalScroll(rememberScrollState(), overscrollEffect = null)`，再给内容应用页面边距。 |
-| 独立表单和弹窗 | 用 `.overScrollVertical().verticalScroll(rememberScrollState(), overscrollEffect = null)`。见 [DialogFocus.kt](../assets/DialogFocus.kt)。 |
-| 独立惰性列表 | `LazyColumn` 用 `Modifier.overScrollVertical()`，`LazyRow` 用 `Modifier.overScrollHorizontal()`。两者都传 `overscrollEffect = null`。 |
-| 横向工具行 | `Row` 用 `.overScrollHorizontal().horizontalScroll(rememberScrollState(), overscrollEffect = null)`，与纵向顶栏各自处理滚动。 |
-| 内置滚动的标签栏 | `GlassScrollableTabRow` 已有 `horizontalScroll`。在组件的 `modifier` 上加 `overScrollHorizontal()`，用 `CompositionLocalProvider(LocalOverscrollFactory provides null)` 仅包住该组件。见 [GlassHeaderTabs](../assets/examples/GlassNavigation.kt)。 |
-| 搜索结果和底部面板 | 各自持有列表状态，按[搜索层](overlays.md#search)或[底部面板](overlays.md#dialogs)的接口传递偏移。 |
+| Form with a top app bar | On `Column`, follow `nestedScroll` with `.verticalScroll(rememberScrollState(), overscrollEffect = null)`, then apply page padding to the content. |
+| Standalone forms and dialogs | Use `.overScrollVertical().verticalScroll(rememberScrollState(), overscrollEffect = null)`. See [DialogFocus.kt](../assets/DialogFocus.kt). |
+| Standalone lazy lists | Use `Modifier.overScrollVertical()` on `LazyColumn` and `Modifier.overScrollHorizontal()` on `LazyRow`. Pass `overscrollEffect = null` to both. |
+| Horizontal tool row | On `Row`, use `.overScrollHorizontal().horizontalScroll(rememberScrollState(), overscrollEffect = null)`. Handle horizontal scrolling independently of the top app bar’s vertical scrolling. |
+| Tab row with built-in scrolling | `GlassScrollableTabRow` already uses `horizontalScroll`. Add `overScrollHorizontal()` to its `modifier` and wrap only that component in `CompositionLocalProvider(LocalOverscrollFactory provides null)`. See [GlassHeaderTabs](../assets/examples/GlassNavigation.kt). |
+| Search results and bottom sheets | Give each its own list state. Pass offsets through the [search overlay](overlays.md#search) or [bottom sheet](overlays.md#dialogs) API. |
 
-**嵌套手势**：列表和外层 `PullToRefresh` 选一处连接顶栏。纵向回弹会把下拉手势让给正在处理刷新的容器或可下拉关闭的面板。验收回弹时按住拖动；滚轮、键盘和发出滚轮事件的触控板用于验证普通滚动。
+**Nested gestures:** Connect the top app bar to either the list or the outer `PullToRefresh`. Vertical overscroll yields downward drags to pull-to-refresh or a sheet that supports downward dismissal. To test overscroll, press and hold while dragging. Use a mouse wheel, keyboard or trackpad that sends wheel events to verify normal scrolling.
 
-## 按内容决定宽度
+## Choose width based on content
 
-- 设置表单、长文在剩余窗格内居中限宽。模板用 `Box(contentAlignment = Alignment.TopCenter)`，子列表先用 `widthIn(max = 840.dp)` 设上限，再用 `fillMaxSize()` 填满限定区域。表单上限与换栏断点独立设置。
-- 应用和模块列表可铺满剩余宽度；图标墙、图片和表格按最小单元宽度决定列数。只限制内容，背景和采样源仍铺满窗格。
+- Center settings forms and long text within the remaining pane and limit their width. The starter uses `Box(contentAlignment = Alignment.TopCenter)`. On the child list, apply `widthIn(max = 840.dp)` first, then `fillMaxSize()` to fill the constrained area. Set the form width limit independently of the navigation rail breakpoint.
+- App and module lists can fill the remaining width. For icon grids, images and tables, choose the column count based on the minimum cell width. Constrain only the content. Keep the background and backdrop filling the pane.
 
-## 何时拆主从双栏
+## When to use a list-detail layout
 
-设置目录、会话或文件浏览需要同时展示列表和详情时，用剩余宽度 `available` 判断是否分栏。若从整窗测量，扣除两侧安全区和侧栏**目标**占宽，让分栏决策在侧栏动画期间保持稳定。若父层已预留这些空间，直接用剩余窗格宽度。以下参数来自 Mishka，可按内容调整：
+For settings categories, conversations or file browsers that need to show the list and detail together, use the remaining width `available` to decide whether to split the layout. If measuring from the whole window, subtract both side insets and the navigation rail’s **target** width so the decision stays stable during rail animations. If the parent already reserves this space, use the remaining pane width directly. These values come from Mishka. Adjust them to fit your content:
 
 ```kotlin
 val split = wide && available >= 360.dp + 1.dp + 400.dp
 val master = (available * 0.36f).coerceIn(360.dp, 400.dp)
 ```
 
-- `split` 为真时，目录宽度为 `master`，分隔线宽 `1.dp`，详情占剩余空间。仅在整窗坐标系下，给目录加回 start 安全区和侧栏占位，目录内部只处理 start，详情只处理 end。
-- 各窗格用 `clipToBounds()`，窗格内导航转场用 `cornerClipRadius = 0.dp`。切回全屏单窗格时恢复[屏幕圆角](navigation.md#nav-corners)。胶囊遮到详情时补顶部空间；铰链遮挡时按两侧实际矩形布局。
-- 同一选中 ID 在窄屏打开详情，在宽屏驱动详情窗格。无选择时显示空态，独立详情栈仍须有根页。详情覆盖主页时，点击常驻侧栏先退回对应根页。返回先关弹层，再退详情，最后退出。见[导航与恢复](navigation.md#nav)。
+- When `split` is true, give the list `master` width, the divider `1.dp` and the detail pane the remaining space. Only when using whole-window coordinates, add the start inset and reserved rail width back to the list pane. Handle only the start inset inside the list pane and only the end inset inside the detail pane.
+- Apply `clipToBounds()` to each pane and use `cornerClipRadius = 0.dp` for navigation transitions within a pane. Restore the [screen corner radius](navigation.md#nav-corners) when returning to a full-screen single pane. Add top spacing if the capsule overlaps the detail content. If a hinge obstructs the layout, use the actual rectangles on either side.
+- Use the same selected ID to open a detail page on narrow screens and drive the detail pane on wide screens. Show an empty state when nothing is selected. A separate detail stack still needs a root page. If a detail page covers home, tapping the persistent navigation rail first returns to the corresponding root page. Back closes overlays first, then pops detail pages, then exits. See [Navigation and state restoration](navigation.md#nav).

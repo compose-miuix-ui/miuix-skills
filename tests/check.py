@@ -20,14 +20,47 @@ class PackageChecks(unittest.TestCase):
     def setUpClass(cls):
         temp = TemporaryDirectory()
         cls.addClassCleanup(temp.cleanup)
-        cls.project = Path(temp.name).resolve() / "示例 project"
+        cls.project = Path(temp.name).resolve() / "Café project"
         cls.skill = shutil.copytree(SKILL, cls.project / ".agents/skills/miuix")
 
+    def document_pairs(self):
+        zh = ROOT / "docs/zh-CN"
+        pairs = {ROOT / f"{name}.md": ROOT / f"{name}.zh-CN.md" for name in ("README", "CAPABILITIES")}
+        pairs[self.skill / "SKILL.md"] = zh / "SKILL.zh-CN.md"
+        for doc in (self.skill / "references").glob("*.md"):
+            pairs[doc] = zh / "references" / doc.name
+        self.assertEqual(set(zh.rglob("*.md")), {p for p in pairs.values() if p.is_relative_to(zh)})
+        self.assertEqual(set(self.skill.rglob("*.md")), {p for p in pairs if p.is_relative_to(self.skill)})
+        return pairs
+
+    def test_bilingual_guides(self):
+        # Compare technical examples and identifiers, not translated prose or text diagrams.
+        versions = re.compile(r"\bv?\d+(?:\.\d+)+(?:-[a-z]+\d+)?\b", re.ASCII)
+        samples = re.compile(r"^```(?!text$)(\w+)\n(.*?)^```$", re.MULTILINE | re.DOTALL)
+        inline = re.compile(r"(?<!`)`([^`\n]+)`(?!`)")
+        for en, zh in self.document_pairs().items():
+            with self.subTest(guide=en.name):
+                source = en.read_text(encoding="utf-8")
+                translation = zh.read_text(encoding="utf-8")
+                if en.name == "SKILL.md":
+                    # The bilingual trigger metadata belongs only to the installable entry.
+                    header, separator, source = source.partition("\n---\n")
+                    self.assertTrue(separator and header.startswith("---\nname: miuix\n"))
+                    self.assertRegex(header, r"[\u4e00-\u9fff]")
+                # Repository pages also include language switchers. The installed guides do not.
+                if en.is_relative_to(self.skill):
+                    self.assertNotRegex(source, r"[\u4e00-\u9fff]")
+                self.assertRegex(translation, r"[\u4e00-\u9fff]")
+                self.assertEqual(set(versions.findall(source)), set(versions.findall(translation)))
+                self.assertEqual(samples.findall(source), samples.findall(translation))
+                if en.name != "SKILL.md":
+                    self.assertEqual(set(inline.findall(source)), set(inline.findall(translation)))
+
     def test_markdown(self):
+        pairs = self.document_pairs()
+        english = {zh: en for en, zh in pairs.items()}
         anchors, links = {}, []
-        self.assertTrue((self.skill / "SKILL.md").is_file())
-        root_docs = {ROOT / "README.md", ROOT / "CAPABILITIES.md"}
-        for doc in [*root_docs, *self.skill.rglob("*.md")]:
+        for doc in [*pairs, *english]:
             anchors[doc] = set()
             fence, columns, row = None, 0, 0
             for number, line in enumerate(doc.read_text(encoding="utf-8").splitlines(), 1):
@@ -61,17 +94,34 @@ class PackageChecks(unittest.TestCase):
                         links.append((doc, link, where))
             self.assertIsNone(fence, doc)
             self.assertNotEqual(row, 1, doc)
+        destinations = {doc: set() for doc in anchors}
         for doc, link, where in links:
             path, _, anchor = link.partition("#")
-            target = doc.parent / unquote(path) if path else doc
-            self.assertFalse(Path(unquote(path)).is_absolute(), where)
-            target = target.resolve()
-            if doc in root_docs and target.is_relative_to(SKILL):
+            path = unquote(path)
+            self.assertFalse(Path(path).is_absolute(), where)
+            target = (doc.parent / path).resolve() if path else doc
+            if doc.is_relative_to(self.skill):
+                self.assertTrue(target.is_relative_to(self.skill), f"{where}: link leaves the installed skill")
+            elif target.is_relative_to(SKILL):
                 target = self.skill / target.relative_to(SKILL)
-            self.assertTrue(target.is_relative_to(self.skill) or (doc in root_docs and target in root_docs), where)
+            self.assertTrue(target in anchors or target.is_relative_to(self.skill), where)
             self.assertTrue(target.is_file(), f"{where}: {link}")
             if anchor:
                 self.assertIn(unquote(anchor), anchors.get(target, ()), where)
+            destinations[doc].add((target, unquote(anchor)))
+
+        for en, zh in pairs.items():
+            with self.subTest(guide=en.name):
+                self.assertEqual(anchors[en], anchors[zh])
+                # Only the repository landing pages link out to their translations.
+                if not en.is_relative_to(self.skill):
+                    self.assertIn((zh, ""), destinations[en])
+                    destinations[en].remove((zh, ""))
+                expected = {(pairs.get(path, path), anchor) for path, anchor in destinations[en]}
+                expected.add((en, ""))
+                if en.parent == self.skill / "references":
+                    expected.add((pairs[self.skill / "SKILL.md"], ""))
+                self.assertEqual(expected, destinations[zh])
 
     def generate(self, platform, *flags, theme="os3", layout="compact", package=PACKAGE,
                  out="generated", skill=None, error=False):

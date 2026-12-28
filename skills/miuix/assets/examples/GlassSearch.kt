@@ -70,7 +70,7 @@ fun GlassSearch(
     Scaffold(modifier = modifier, contentWindowInsets = safe) { padding ->
         Column(Modifier.fillMaxSize().searchLayer(!expanded).padding(padding)) {
             ArrowPreference(
-                title = "搜索设置",
+                title = "Search settings",
                 modifier = Modifier.focusRequester(trigger),
                 enabled = !expanded,
                 onClick = { exit = null; expanded = true },
@@ -87,7 +87,7 @@ fun GlassSearch(
             onDismissRequest = { close() },
             modifier = Modifier.searchLayer(expanded),
             horizontalInsetsModifier = horizontal,
-            label = "设置名称或说明",
+            label = "Setting name or description",
             topInsets = safe.only(WindowInsetsSides.Top),
             blurEnabled = blurActive,
             queryState = queryState,
@@ -120,14 +120,14 @@ fun GlassSearch(
                 when {
                     query.isEmpty() && recent.isNotEmpty() -> item {
                         ArrowPreference(
-                            title = "恢复上次搜索",
+                            title = "Restore last search",
                             summary = recent,
                             enabled = expanded,
                             onClick = { queryState.setTextAndPlaceCursorAtEnd(recent) },
                         )
                     }
-                    query.isEmpty() -> item { Text("输入关键词开始搜索", Modifier.padding(16.dp)) }
-                    results.isEmpty() -> item { Text("没有匹配的设置", Modifier.padding(16.dp)) }
+                    query.isEmpty() -> item { Text("Enter a search term", Modifier.padding(16.dp)) }
+                    results.isEmpty() -> item { Text("No matching settings. Try a different term.", Modifier.padding(16.dp)) }
                     else -> searchRows(results, enabled = expanded, onResult = ::close)
                 }
             }

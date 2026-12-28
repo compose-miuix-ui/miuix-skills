@@ -14,7 +14,7 @@ import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 class GlassSearchTest {
-    private val appearance = listOf(SearchItem("corners", "平滑圆角"), SearchItem("blur", "背景模糊"))
+    private val appearance = listOf(SearchItem("corners", "Smooth corners"), SearchItem("blur", "Background blur"))
 
     @Test
     fun dismissedQueryCanBeRestoredWithoutFilteringTheNextSession() = runComposeUiTest {
@@ -24,19 +24,19 @@ class GlassSearchTest {
                 GlassSearch(appearance, blurActive = false, onResult = { result = it })
             }
         }
-        val entry = onNodeWithText("搜索设置")
+        val entry = onNodeWithText("Search settings")
         val input = onNode(hasSetTextAction())
         entry.performClick()
-        input.performTextReplacement("圆角")
-        onNodeWithText("平滑圆角").assertIsDisplayed()
+        input.performTextReplacement("corners")
+        onNodeWithText("Smooth corners").assertIsDisplayed()
         onRoot().performKeyInput { pressKey(Key.Escape) }
         input.assertDoesNotExist()
         entry.assertIsFocused().performClick()
-        onNodeWithText("平滑圆角").assertDoesNotExist()
-        onNodeWithText("恢复上次搜索").performClick()
-        input.assertTextContains("圆角")
-        onNodeWithText("背景模糊").assertDoesNotExist()
-        onNodeWithText("平滑圆角").performClick()
+        onNodeWithText("Smooth corners").assertDoesNotExist()
+        onNodeWithText("Restore last search").performClick()
+        input.assertTextContains("corners")
+        onNodeWithText("Background blur").assertDoesNotExist()
+        onNodeWithText("Smooth corners").performClick()
         input.assertDoesNotExist()
         assertEquals("corners", result)
     }
@@ -49,9 +49,9 @@ class GlassSearchTest {
                 GlassSearch(appearance, blurActive = false, onResult = { opened.add(it) })
             }
         }
-        val row = onNodeWithText("背景模糊")
+        val row = onNodeWithText("Background blur")
         val position = row.fetchSemanticsNode().boundsInRoot.center
-        val entry = onNodeWithText("搜索设置")
+        val entry = onNodeWithText("Search settings")
         entry.performClick()
         onNode(hasSetTextAction()).assertIsFocused()
         entry.assertDoesNotExist()
@@ -75,10 +75,10 @@ class GlassSearchTest {
                 GlassSearch(appearance, blurActive = false, onResult = { error("Unexpected result: $it") })
             }
         }
-        val entry = onNodeWithText("搜索设置")
+        val entry = onNodeWithText("Search settings")
         val input = onNode(hasSetTextAction())
         entry.performClick()
-        input.performTextReplacement("圆角")
+        input.performTextReplacement("corners")
         mainClock.autoAdvance = false
         onRoot().performKeyInput { pressKey(Key.Escape) }
         mainClock.advanceTimeBy(80)
@@ -86,17 +86,17 @@ class GlassSearchTest {
         onRoot().performKeyInput { pressKey(Key.Enter) }
         mainClock.advanceTimeBy(80)
         input.assertIsFocused()
-        onNodeWithText("恢复上次搜索").assertTextContains("圆角")
-        input.performTextReplacement("模糊")
+        onNodeWithText("Restore last search").assertTextContains("corners")
+        input.performTextReplacement("blur")
         mainClock.autoAdvance = true
-        input.assertIsFocused().assertTextContains("模糊")
-        onNodeWithText("背景模糊").assertIsDisplayed()
-        onNodeWithText("平滑圆角").assertDoesNotExist()
+        input.assertIsFocused().assertTextContains("blur")
+        onNodeWithText("Background blur").assertIsDisplayed()
+        onNodeWithText("Smooth corners").assertDoesNotExist()
     }
 
     @Test
     fun sameTitleOpensTheChosenIdAndOnlyHistoryReturnsFromDetails() = runComposeUiTest {
-        val entries = listOf(SearchItem("home", "通知", "个人资料"), SearchItem("work", "通知", "工作资料"))
+        val entries = listOf(SearchItem("home", "Notifications", "Personal profile"), SearchItem("work", "Notifications", "Work profile"))
         var detail by mutableStateOf<String?>(null)
         setContent {
             SettingsTheme(Settings()) {
@@ -107,26 +107,26 @@ class GlassSearchTest {
                     }
                 } else {
                     val back = remember { FocusRequester() }
-                    ArrowPreference("返回设置", modifier = Modifier.focusRequester(back), onClick = { detail = null })
+                    ArrowPreference("Back to settings", modifier = Modifier.focusRequester(back), onClick = { detail = null })
                     LaunchedEffect(Unit) { back.requestFocus() }
                 }
             }
         }
-        val entry = onNodeWithText("搜索设置")
+        val entry = onNodeWithText("Search settings")
         val input = onNode(hasSetTextAction())
         entry.performClick()
-        input.performTextReplacement("通")
-        onAllNodesWithText("通知").assertCountEquals(2)
-        onNodeWithText("工作资料").performClick()
-        onNodeWithText("返回设置").assertIsFocused()
+        input.performTextReplacement("Noti")
+        onAllNodesWithText("Notifications").assertCountEquals(2)
+        onNodeWithText("Work profile").performClick()
+        onNodeWithText("Back to settings").assertIsFocused()
         runOnIdle { assertEquals("work", detail) }
         onRoot().performKeyInput { pressKey(Key.Enter) }
         input.assertDoesNotExist()
         entry.performClick()
-        onAllNodesWithText("通知").assertCountEquals(0)
-        onNodeWithText("恢复上次搜索").assertTextContains("通").performClick()
-        input.assertTextContains("通").performTextReplacement("个人")
-        onNodeWithText("个人资料").assertIsDisplayed()
-        onNodeWithText("工作资料").assertDoesNotExist()
+        onAllNodesWithText("Notifications").assertCountEquals(0)
+        onNodeWithText("Restore last search").assertTextContains("Noti").performClick()
+        input.assertTextContains("Noti").performTextReplacement("Personal")
+        onNodeWithText("Personal profile").assertIsDisplayed()
+        onNodeWithText("Work profile").assertDoesNotExist()
     }
 }

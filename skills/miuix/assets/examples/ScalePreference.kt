@@ -23,10 +23,10 @@ import top.yukonga.miuix.kmp.theme.MiuixTheme
 private val scaleRange = 80..110
 
 internal enum class Choice(val title: String) {
-    Scale("页面缩放"), Sync("自动同步"),
+    Scale("Page zoom"), Sync("Auto-sync"),
 }
 
-// 在 Scaffold 内包住整页。列表按需放置两个入口，弹窗和草稿随页面保留。
+// Wrap the page inside Scaffold. The dialog and draft outlive both lazy rows.
 @Composable
 fun ChoiceRows(
     percent: Int,
@@ -44,7 +44,7 @@ fun ChoiceRows(
     val syncFocus = remember(fallback) { DialogFocus(fallback) }
     var choice by rememberSaveable { mutableStateOf(Choice.Scale) }
     var show by rememberSaveable { mutableStateOf(false) }
-    // 退场期间保留原内容和焦点，动画结束后再接受下一次打开。
+    // Keep content and focus through exit before allowing another dialog to open.
     var closing by remember { mutableStateOf(false) }
     val focus = if (choice == Choice.Scale) scaleFocus else syncFocus
     val dismiss = {
@@ -70,7 +70,7 @@ fun ChoiceRows(
                     valueRange = scaleRange.first.toFloat()..scaleRange.last.toFloat(),
                     steps = scaleRange.last - scaleRange.first - 1,
                     onValueChange = { preview = it.roundToInt() },
-                    // 拖动中断也提交最后一次预览。
+                    // Commit the last preview even if dragging was interrupted.
                     onValueChangeFinished = { if (preview != percent) onScaleChange(preview) },
                     onClick = { open(Choice.Scale) },
                     holdDownState = show && choice == Choice.Scale,
@@ -127,7 +127,7 @@ private fun ScaleInput(
             state = draft,
             readOnly = !show,
             modifier = Modifier.focusRequester(focus.first),
-            label = "输入整数百分比（${scaleRange.first}–${scaleRange.last}）",
+            label = "Whole percent (${scaleRange.first}–${scaleRange.last})",
             lineLimits = TextFieldLineLimits.SingleLine,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         )
@@ -138,7 +138,7 @@ private fun ScaleInput(
                 enabled = show,
                 modifier = Modifier.weight(1f).focusRequester(focus.cancel),
             ) {
-                Text("取消", style = MiuixTheme.textStyles.button)
+                Text("Cancel", style = MiuixTheme.textStyles.button)
             }
             GlassDialogButton(
                 onClick = { if (next != null) onConfirm(next) },
@@ -146,7 +146,7 @@ private fun ScaleInput(
                 modifier = Modifier.weight(1f).focusRequester(focus.last),
                 role = GlassDialogButtonRole.Primary,
             ) {
-                Text("确定", style = MiuixTheme.textStyles.button)
+                Text("Apply", style = MiuixTheme.textStyles.button)
             }
         }
     }

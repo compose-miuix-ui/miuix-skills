@@ -30,10 +30,10 @@ class WindowHostTest {
         application(exitProcessOnExit = false) {
             SettingsTheme(Settings(blurEnabled = false)) {
                 MiuixWindow(onCloseRequest = ::exitApplication, init = { parent = it }) {
-                    WindowContent("父窗口") { parentOverlay = it }
+                    WindowContent("Parent window") { parentOverlay = it }
                     if (parentOverlay != null) {
                         MiuixDialogWindow(onCloseRequest = ::exitApplication, init = { child = it }) {
-                            WindowContent("子窗口") { childOverlay = it }
+                            WindowContent("Child window") { childOverlay = it }
                         }
                     }
                 }

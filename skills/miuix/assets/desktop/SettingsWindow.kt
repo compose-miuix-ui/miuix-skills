@@ -29,7 +29,7 @@ fun main() = application {
         MiuixWindow(
             onCloseRequest = ::exitApplication,
             state = state,
-            title = "设置",
+            title = "Settings",
             properties = MiuixWindowProperties.default(
                 minSize = DpSize(320.dp, 400.dp),
                 captionButtonIsDarkTheme = dark,
@@ -42,7 +42,7 @@ fun main() = application {
                     Box(Modifier.fillMaxWidth().height(height).background(surface)) {
                         WindowDraggableArea()
                         MiuixCaptionBar {
-                            Text("设置", Modifier.align(Alignment.CenterStart).padding(start = 12.dp))
+                            Text("Settings", Modifier.align(Alignment.CenterStart).padding(start = 12.dp))
                         }
                     }
                 }

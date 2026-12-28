@@ -59,7 +59,7 @@ fun NotesHost(fullScreen: Boolean, modifier: Modifier = Modifier, tab: NotesTab 
         NavSwipeDirection.LeftToRight
     }
     pages.SaveableStateProvider(tab.id) {
-        // 每个标签只打开一篇笔记。新开时重置，退场尚未结束也不会带回旧状态。
+        // Each tab holds one note. Reset on open even if the previous note is still exiting.
         var expanded by rememberSaveable { mutableStateOf(false) }
         NavDisplay(
             navController = nav,
@@ -68,7 +68,7 @@ fun NotesHost(fullScreen: Boolean, modifier: Modifier = Modifier, tab: NotesTab 
         ) {
             entry<NotesRoute.ListPage> {
                 NotePage {
-                    TextButton(text = "打开笔记 42", onClick = {
+                    TextButton(text = "Open note 42", onClick = {
                         if (nav.backStack.last() == NotesRoute.ListPage) {
                             expanded = false
                             nav.push(Note.Detail(42L))
@@ -76,26 +76,26 @@ fun NotesHost(fullScreen: Boolean, modifier: Modifier = Modifier, tab: NotesTab 
                     })
                 }
             }
-            // 两个 Detail(42) 的默认字符串相同，按业务类型区分保存的状态。
+            // Both Detail(42) routes stringify alike. Include the type in the saved state key.
             entry<Note.Detail>(contentKey = { "note:${it.id}" }, swipeDismiss = swipe) { note ->
                 NotePage {
-                    // 退场页仍可收到点击，执行回调时以当前栈顶为准。
-                    TextButton(text = if (expanded) "收起附件" else "展开附件", onClick = {
+                    // An outgoing page can still receive clicks. Check the top entry at click time.
+                    TextButton(text = if (expanded) "Hide attachments" else "Show attachments", onClick = {
                         if (nav.backStack.last() == note) expanded = !expanded
                     })
                     if (expanded) {
-                        TextButton(text = "打开附件 42", onClick = {
+                        TextButton(text = "Open attachment 42", onClick = {
                             if (nav.backStack.last() == note) nav.push(Attachment.Detail(42L))
                         })
                     }
-                    TextButton(text = "笔记 ${note.id} · 返回列表", onClick = {
+                    TextButton(text = "Note ${note.id} · Back to list", onClick = {
                         if (nav.backStack.last() == note) nav.pop()
                     })
                 }
             }
             entry<Attachment.Detail>(contentKey = { "attachment:${it.id}" }, swipeDismiss = swipe) { attachment ->
                 NotePage {
-                    TextButton(text = "附件 ${attachment.id} · 返回笔记", onClick = {
+                    TextButton(text = "Attachment ${attachment.id} · Back to note", onClick = {
                         if (nav.backStack.last() == attachment) nav.pop()
                     })
                 }

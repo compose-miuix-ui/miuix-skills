@@ -45,7 +45,7 @@ private const val AdaptiveLayout = true
 
 // Persist these values at the app boundary, not in a page or a dialog.
 data class Settings(
-    val name: String = "访客",
+    val name: String = "Guest",
     val mode: ColorSchemeMode = ColorSchemeMode.System,
     val smoothCorners: Boolean = true,
     val blurEnabled: Boolean = true,
@@ -54,17 +54,17 @@ data class Settings(
 // The owner applies each edit to its latest snapshot, including after an asynchronous write.
 typealias SettingsUpdate = (Settings) -> Settings
 
-internal val tabs = listOf("资料", "设置")
+internal val tabs = listOf("Profile", "Settings")
 internal val modeGroups = listOf(
     mapOf(
-        ColorSchemeMode.System to "跟随系统",
-        ColorSchemeMode.Light to "浅色",
-        ColorSchemeMode.Dark to "深色",
+        ColorSchemeMode.System to "System",
+        ColorSchemeMode.Light to "Light",
+        ColorSchemeMode.Dark to "Dark",
     ),
     mapOf(
-        ColorSchemeMode.MonetSystem to "动态色 · 跟随系统",
-        ColorSchemeMode.MonetLight to "动态色 · 浅色",
-        ColorSchemeMode.MonetDark to "动态色 · 深色",
+        ColorSchemeMode.MonetSystem to "Dynamic · System",
+        ColorSchemeMode.MonetLight to "Dynamic · Light",
+        ColorSchemeMode.MonetDark to "Dynamic · Dark",
     ),
 )
 
@@ -252,7 +252,7 @@ internal fun SettingsPage.SettingsScaffold(
                     overscrollEffect = null,
                     contentPadding = padding,
                 ) {
-                    if (tab == 1) item { SmallTitle("外观") }
+                    if (tab == 1) item { SmallTitle("Appearance") }
                     item {
                         val top = if (tab == 0) 12.dp else 0.dp
                         Card(modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = top, bottom = 12.dp)) {
@@ -269,7 +269,7 @@ internal fun SettingsPage.SettingsScaffold(
 private fun SettingsPage.SettingsRows(modePicker: @Composable () -> Unit) {
     if (tab == 0) {
         ArrowPreference(
-            title = "显示名称",
+            title = "Display name",
             summary = value.name,
             modifier = editor.focus.triggerModifier(),
             onClick = { editor.open(value.name) },
@@ -278,16 +278,16 @@ private fun SettingsPage.SettingsRows(modePicker: @Composable () -> Unit) {
         return
     }
     modePicker()
-    val reason = if (runtimeShaderSupported) null else "当前设备不支持"
+    val reason = if (runtimeShaderSupported) null else "Not supported on this device"
     SwitchPreference(
-        title = "平滑圆角",
+        title = "Smooth corners",
         summary = reason,
         enabled = runtimeShaderSupported,
         checked = value.smoothCorners && runtimeShaderSupported,
         onCheckedChange = { checked -> onChange { it.copy(smoothCorners = checked) } },
     )
     SwitchPreference(
-        title = "背景模糊",
+        title = "Background blur",
         summary = reason,
         enabled = runtimeShaderSupported,
         checked = value.blurEnabled && runtimeShaderSupported,

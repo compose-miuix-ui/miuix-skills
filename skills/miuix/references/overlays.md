@@ -1,40 +1,40 @@
-# 弹层、焦点与搜索
+# Overlays, focus, and search
 
-先按任务决定交互范围：短选项用[下拉](preferences.md#dropdown)，需要集中确认用 Dialog，较长的补充内容用 BottomSheet。菜单跟随锚点；模态弹窗与搜索覆盖当前任务。OS4 优先使用[已有 Glass 实现](surfaces.md)，采样范围由表面背后的内容决定。
+Choose the scope of the interaction first. Use a [dropdown](preferences.md#dropdown) for short choices, a dialog for focused confirmation, and a bottom sheet for longer supporting content. Menus follow an anchor. Modal dialogs and search cover the current task. On OS4, prefer [existing Glass components](surfaces.md). Sample the content behind the surface.
 
 <a id="dialogs"></a>
-## 确认、取消和返回
+## Confirm, cancel, and go back
 
-把对话框、底部面板及其草稿放在能覆盖完整交互周期的最近宿主。惰性行只负责发起操作。菜单依赖锚点，锚点消失时关闭。参考[设置页](../assets/Settings.kt)和[可筛选入口](preferences.md#choices)。Android 需有[返回事件宿主](setup.md#android)。
+Keep dialogs, sheets, and drafts in the nearest host that outlives the interaction. Lazy rows only launch them. Close anchored menus when the anchor disappears. See the [settings page](../assets/Settings.kt) and [filterable triggers](preferences.md#choices). Android needs a [back event host](setup.md#android).
 
-- **隔离**：将 [DialogFocus](../assets/DialogFocus.kt) 的 `background` 用于整个底页，根 `popupHost` 留在外面。打开时聚焦输入框或已选项，Tab 和 Shift+Tab 在可用控件间循环，Enter 激活按钮，Escape 关闭。触摸遮罩、键盘焦点和读屏语义分别处理。
-- **恢复**：页面为每个入口保留一个 `DialogFocus`，在对应行调用 `triggerModifier()`。退场结束后调用 `restore()`，优先回到仍挂载的入口；入口消失或无法获焦时，改用已绑定的 `fallback`。跳转到新页面时由新页面接管焦点。
-- **对话框和面板退场**：用 `show` 控制 Dialog 和 Sheet，关闭时把 `show` 设为 `false`，保留组合直到动画结束。退场期禁用操作，回调也检查最新状态。中途重新打开会取消退场，`onDismissFinished` 仅用于动画确实结束后的清理。
-- **菜单退场**：`OverlayListPopup` 和玻璃 Popup 打开时，点外部只关闭菜单。退场开始后旧菜单停止接收点击，后续触摸可到达底页或再次点开锚点。保留菜单内容、滚动位置和采样源到退场结束；`GlassDropdownPopup` 可在 `onDismissFinished` 清理。
-- **材质**：玻璃弹窗负责采样。内部按需使用 `GlassCard`、`GlassTextField` 和 `GlassDialogButton`，设置行继续用 Preference。`WindowDialog` 由平台宿主承载；Android 使用独立窗口，Skiko 按宿主内分层处理，见[桌面窗口](optional.md#window)。
-- **草稿**：参考 [NameEditor](../assets/Settings.kt)，在稳定的页面作用域持有 `rememberTextFieldState` 和可恢复的编辑状态。只在主动打开时从已保存值初始化，重建时保留当前输入。取消、遮罩和返回共用放弃逻辑。同步提交先结束编辑再通知调用者；异步提交先锁定操作，成功再关闭，失败保留草稿供重试。
-- **短窗口**：弹窗限高，滚动由内容实现。[DialogFocus.Panel](../assets/DialogFocus.kt) 已处理纵向滚动和回弹。窗口较矮、键盘弹出或文本较长时，把正文和操作放在同一滚动区。预览可以截断，草稿保留全文。
-- **操作**：按钮通常等宽、间隔 `12.dp`，空间不足时纵排。玻璃按钮的取消操作用默认角色，确认用 `Primary`，破坏性操作用 `Destructive`，文字跟随内容色。
-- **底部面板**：`OverlayBottomSheet` 的内容回调无参数，`GlassBottomSheet` 的内容回调接收 `PaddingValues`。后者默认将头部排在正文上方，传入的内距为零。开启 `progressiveBlur` 后头部覆盖正文，把这份内距交给内容根或列表应用一次。默认宿主已处理 IME，底部另用 `WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Bottom)` 避让。
-- **面板滚动**：正文接入[纵向回弹](layout.md#overscroll)。开启渐进模糊时，`GlassBottomSheet` 通过嵌套滚动跟踪正文与标题的重叠；有 Pager 时可用 `scrollOffset` 返回当前页的像素偏移。允许下拉关闭时，保留面板的嵌套滚动与关闭手势。
-- **返回**：先收起输入法或最上层弹层，再退出详情。
+- **Isolation:** Apply [DialogFocus](../assets/DialogFocus.kt)'s `background` to the entire underlying page. Keep the root `popupHost` outside it. Focus the field or selected item on open. Tab and Shift+Tab cycle through available controls, Enter activates a button, and Escape dismisses. Handle touch interception, keyboard focus, and screen reader semantics separately.
+- **Restoration:** Keep one `DialogFocus` per trigger on the page. Call `triggerModifier()` on the corresponding row. After exit, call `restore()` to focus the trigger if it is still mounted. Use the bound `fallback` if the trigger is gone or cannot take focus. When navigating away, let the new page take focus.
+- **Dialog and sheet exit:** Control visibility with `show`. Set it to `false` on dismissal and keep the overlay composed through the exit animation. Disable actions during exit and check current state again in callbacks. Reopening interrupts exit. Use `onDismissFinished` only for cleanup that requires a completed exit.
+- **Menu exit:** An outside tap on an open `OverlayListPopup` or Glass popup closes only the menu. Once exit starts, the old menu stops accepting clicks. Later touches can reach the page or reopen the anchor. Keep menu content, scroll position, and the backdrop until exit completes. `GlassDropdownPopup` can clean up in `onDismissFinished`.
+- **Material:** The Glass dialog handles sampling. Use `GlassCard`, `GlassTextField`, and `GlassDialogButton` inside it as needed. Keep Preference components for rows. `WindowDialog` uses a separate Android window or a layer within the Skiko host. See [desktop windows](optional.md#window).
+- **Drafts:** As in [NameEditor](../assets/Settings.kt), keep `rememberTextFieldState` and saveable editing state at page scope. Initialize from the saved value only on an explicit open. Preserve current input on recreation. Cancel, scrim taps, and back share one discard path. For synchronous saves, end editing before notifying the caller. For asynchronous saves, lock actions, close on success, and keep the draft for retry on failure.
+- **Short windows:** Limit dialog height and let the content scroll. [DialogFocus.Panel](../assets/DialogFocus.kt) handles vertical scrolling and overscroll. Keep the body and actions in one scrollable area when the window is short, the keyboard is open, or text is long. You can truncate a preview, but retain the full draft.
+- **Actions:** Usually give buttons equal width and a `12.dp` gap. Stack them if space is tight. On Glass buttons, use the default role for cancel, `Primary` for confirmation, and `Destructive` for destructive actions. Inherit the content color for text.
+- **Bottom sheets:** The `OverlayBottomSheet` content callback has no arguments. `GlassBottomSheet` supplies `PaddingValues`. By default the header sits above the body and the padding is zero. With `progressiveBlur` the header overlaps the body. Apply the supplied padding once to the content root or list. The default host handles the IME. Account separately for `WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Bottom)`.
+- **Sheet scrolling:** Add [vertical overscroll](layout.md#overscroll) to the body. With progressive blur, `GlassBottomSheet` uses nested scrolling to track overlap with the title. For a pager, `scrollOffset` can return the current page's pixel offset. Preserve nested scrolling and the dismissal gesture when swipe-to-dismiss is enabled.
+- **Back:** Dismiss the IME or topmost overlay before leaving a detail page.
 
 <a id="search"></a>
-## 搜索与历史恢复
+## Search and history
 
-只按输入筛选时，直接使用 `GlassSearchOverlay` 内容回调的 `query`。需要读取输入或点选历史词时，两个重载都可传 `queryState = rememberTextFieldState()`。**外部持有不等于自动恢复**：首次进入组合（包括重建）和每次 `expanded` 改变时，组件都会清空这份 `TextFieldState`。在展开前预填或仅依赖输入框自身保存，都可能丢掉查询。
+For filtering alone, use `query` from the `GlassSearchOverlay` content callback. To inspect input or restore a historical query, both overloads accept `queryState = rememberTextFieldState()`. **Owning the state does not restore the query.** The component clears this `TextFieldState` on initial composition (including recreation) and whenever `expanded` changes. Prefilling before expansion or relying on the field's own saved state can lose the query.
 
-[GlassSearch.kt](../assets/examples/GlassSearch.kt) 是带 `Scaffold` 的单窗格页面。调用 `GlassSearch(entries, blurActive, onResult)`，传入 `SearchItem(id, title, summary)` 列表。标题与说明用于匹配，稳定且唯一的 `id` 用于列表键和 `onResult`。同名结果用说明区分。数据变化时传入新列表。
+[GlassSearch.kt](../assets/examples/GlassSearch.kt) is a single-pane page with its own `Scaffold`. Call `GlassSearch(entries, blurActive, onResult)` with a list of `SearchItem(id, title, summary)`. Match against titles and summaries. Use each stable, unique `id` as the list key and pass it to `onResult`. Distinguish duplicate titles with summaries. Supply a new list when the data changes.
 
-关闭时保留最近一次非空查询。普通关闭后恢复入口焦点；选择结果后把 ID 交给调用方，由详情页接管焦点。再次展开时输入框为空。有历史词时，用户点“恢复上次搜索”才填入。搜索页离开组合时，由仍在组合中的[导航宿主](navigation.md#tabs)按页面保存历史。
+On close, keep the last nonempty query. Ordinary dismissal restores focus to the trigger. Selecting a result passes its ID to the caller and lets the detail page take focus. Reopening starts with an empty field. If history exists, fill it only when the user chooses **Restore last search**. When the search page leaves composition, keep history per page in a [navigation host](navigation.md#tabs) that remains composed.
 
-- **编辑中断**：若要恢复尚未提交的输入，清空前在页面或路由状态中另存快照。rc07 没有清空完成回调。要求无缝保留输入、选区或键盘时，沿用受控搜索框并复用玻璃材质。
-- **焦点与返回**：只让当前可见页面响应搜索操作和返回。展开时聚焦输入框，底页的点击、焦点和读屏语义都应隔离。页面有底栏或侧栏时，把它们也放进隔离范围；从详情返回时核对焦点和键盘。
-- **退场**：搜索层与菜单不同，退场期间仍挡住底页触摸。需要保留旧结果到动画结束时，收起前另存结果，快速重开时取消上次清理。
+- **Interrupted editing:** To restore unsubmitted input, save a separate snapshot in page or route state before clearing. rc07 has no callback for completion of the clear. For uninterrupted input, selection, or keyboard state, keep a controlled search field and reuse the Glass material.
+- **Focus and back:** Only the visible page handles search and back. On expansion, focus the field and isolate the underlying page from clicks, keyboard focus, and screen readers. Include the bottom bar or navigation rail. Check focus and the keyboard after returning from details.
+- **Exit:** Unlike a menu, search still blocks touches to the page during exit. To keep old results visible through the animation, snapshot them before collapsing and cancel pending cleanup if search reopens quickly.
 
-### 结果布局
+### Lay out results
 
-- 组件自带返回处理和 IME 避让。`horizontalInsetsModifier` 只作用于头部，结果列表单独应用相同的水平安全区和侧栏占位。
-- 将顶部安全区传给 `topInsets`，折叠胶囊的额外避让传给 `searchTopPadding`。内容回调只收到查询字符串。结果列表的顶部 `contentPadding` 为安全顶距 + 胶囊避让 + `GlassSearchOverlayDefaults.BarHeight` + 两倍 `GlassSearchOverlayDefaults.VerticalPadding`，底部按可见栏与安全区预留。
-- `scrollOffset` 返回结果列表的像素偏移，空列表返回 `0f`。让玻璃效果跟随[越界回弹](layout.md#overscroll)时，用结果列表的 `onOffsetChanged` 更新 `bouncePx`。`firstVisibleItemIndex == 0` 时返回 `firstVisibleItemScrollOffset - bouncePx`；首项滚出后保持已滚动状态。这样每行经过视口顶边时，搜索栏材质都保持稳定。
-- 查询变化时结果回顶。分别呈现初始内容、加载、无匹配、错误和结果列表。搜索框和顶栏转场共用[模糊开关](surfaces.md#fallback)。
+- The component handles back and IME insets. `horizontalInsetsModifier` affects only the header. Apply the same horizontal safe insets and rail clearance separately to the results list.
+- Pass the safe top inset to `topInsets` and extra collapsed capsule clearance to `searchTopPadding`. The content callback receives only the query string. Set the list's top `contentPadding` to the safe top inset plus capsule clearance, `GlassSearchOverlayDefaults.BarHeight`, and twice `GlassSearchOverlayDefaults.VerticalPadding`. Reserve bottom space for visible bars and safe insets.
+- `scrollOffset` returns the list offset in pixels, or `0f` for an empty list. To follow [overscroll](layout.md#overscroll), update `bouncePx` from the list's `onOffsetChanged`. While `firstVisibleItemIndex == 0`, return `firstVisibleItemScrollOffset - bouncePx`. After the first item scrolls out, keep the scrolled state so the material stays stable as each row crosses the top edge.
+- Scroll to the top on query changes. Distinguish initial, loading, no-match, error, and results states. Share the [blur setting](surfaces.md#fallback) between search and the top app bar transition.

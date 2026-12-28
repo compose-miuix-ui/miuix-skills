@@ -1,38 +1,41 @@
 ---
 name: miuix
 description: >-
-  用 Miuix（top.yukonga.miuix.kmp）开发、迁移、排查或审查 Android Jetpack Compose、Compose Multiplatform 和 Desktop JVM 界面。覆盖 HyperOS 3/4、OS3/OS4、miuix-blur、miuix-glass、Preference、SmallTitle、导航、搜索、弹层、平滑圆角、越界回弹、自适应布局和桌面窗口。Use for Miuix UI, blur and glass. 适用于已经使用 Miuix 或明确选用 Miuix 的项目。
+  Build, migrate, debug, or review Miuix (top.yukonga.miuix.kmp) UI for Android Jetpack Compose, Compose Multiplatform, and Desktop JVM. Covers HyperOS 3/4 (OS3/OS4), miuix-preference, miuix-blur, miuix-glass, SmallTitle, navigation, search, overlays, adaptive layouts, and desktop windows. Use when the project uses Miuix or the user explicitly requests it.
+  使用 Miuix 开发、迁移、排查和审查 Compose 界面，涵盖设置页、折叠顶栏、分组标题、玻璃效果、平滑圆角、越界回弹、导航、搜索、弹层和自适应布局。适用于已使用或明确选用 Miuix 的项目。
 ---
 
-# Miuix 应用开发
+# Build with Miuix
 
-先确定用户要完成的操作、当前页面的状态归属和实际可用空间，再选组件与材质。示例基于 `0.9.5-rc07`。
+Start with the user action, who owns the state, and how much space the page has. Then choose components and materials. Examples target `0.9.5-rc07`.
 
-## 决策依据
+Reply in the user's language unless asked otherwise. Keep API names and identifiers intact. The starter uses English labels. In an app, follow its resource and localization conventions.
 
-- **产品意图**决定交互结果。改已有应用时，先保留业务数据、资源、导航、回调和无障碍语义，只改变本次要求的行为。
-- **API 约束**决定可行方案。检查目标模块、实际解析版本、平台和宿主。遇到版本差异，说明影响，优先给出当前依赖能实现的方案。升级见[版本核对](references/verify.md#upgrade)。
-- **设计建议**服务于操作。沿用目标工程的主题、布局和同类页面。区分切换组件库、切换整套 OS3 / OS4 样式和只改变一处栏位。
-- **模板建议**只在产品没有约定时使用。平台按 UI 所在模块选择，含 Android 目标的 KMP 共享模块仍选 `kmp`。样式和布局可从 `os3` 和 `adaptive` 起步；始终需要底栏时选 `compact`。生成器要求显式传入这三项。只询问会改变实现的待定项。
+## Decide what applies
 
-## 按任务选择资料
+- **Product requirements** define the outcome. Keep the app's data, resources, navigation, callbacks, and accessibility semantics unless the requested change affects them.
+- **API constraints** define what's possible. Check the target module, resolved version, platform, and host. Explain any version differences and prefer a solution that works with the current dependencies. See [upgrades](references/verify.md#upgrade).
+- **Design guidance** supports the interaction. Follow the app's theme, layout, and similar screens. Distinguish changing UI libraries from switching the whole OS3/OS4 style or restyling one bar.
+- **Starter recommendations** apply only when the product leaves a choice open. Choose the platform by UI module: a shared KMP module with an Android target still uses `kmp`. Start with `os3` and `adaptive`; choose `compact` to keep the bottom bar at every width. The generator requires all three choices. Ask only about decisions that affect the implementation.
 
-| 要做什么 | 从哪里开始 |
+## Choose a reference
+
+| Task | Start here |
 | --- | --- |
-| 新建设置页 | [工程接入](references/setup.md) → [生成器](scripts/starter.py)。Android 先核对[编译 SDK 与返回宿主](references/setup.md#android) |
-| 新建其他页面或迁移界面 | 复用已有宿主，按[布局与滚动](references/layout.md)、[组件与材质](references/surfaces.md)组合；运行时换样式见[双样式示例](assets/examples/DualStyle.kt) |
-| 改主题、圆角或模糊 | [主题与设备能力](references/theme.md)、[OS3 普通栏](references/blur.md)、[OS4 分层采样](references/surfaces.md#sampling) |
-| 改设置行或列表 | [设置行与选择器](references/preferences.md)、[标题与拼接卡片](references/groups.md) |
-| 改弹层、输入或搜索 | [模态焦点与返回](references/overlays.md#dialogs)、[搜索与恢复](references/overlays.md#search) |
-| 改导航、图标或桌面窗口 | [路由与页面状态](references/navigation.md)、[图标](references/optional.md#symbols)、[桌面窗口](references/optional.md#window) |
-| 排查或审查 | 沿用户操作核对状态、布局、绘制和退出后的结果，按[验收清单](references/verify.md)报告触发条件、位置、影响和建议 |
+| Create a settings page | [Setup](references/setup.md) and [generator](scripts/starter.py). On Android, check the [compile SDK and back event host](references/setup.md#android) first. |
+| Build or migrate another page | Reuse the host. Combine [layout and scrolling](references/layout.md) with [components and materials](references/surfaces.md). For runtime switching, see [DualStyle.kt](assets/examples/DualStyle.kt). |
+| Change theme, corners, or blur | [Theme and device support](references/theme.md), [OS3 bar blur](references/blur.md), [OS4 backdrop layers](references/surfaces.md#sampling) |
+| Edit settings or lists | [Preference rows and pickers](references/preferences.md), [headings and joined cards](references/groups.md) |
+| Handle overlays, input, or search | [Modal focus and back](references/overlays.md#dialogs), [search and restoration](references/overlays.md#search) |
+| Change navigation, icons, or windows | [Routes and page state](references/navigation.md), [symbols](references/optional.md#symbols), [desktop windows](references/optional.md#window) |
+| Debug or review | Trace the interaction through state, layout, drawing, and dismissal. Use the [checklist](references/verify.md) to report the trigger, location, impact, and fix. |
 
-## 实现原则
+## Implementation principles
 
-1. **交互决定组件，材质决定表面。** 两代的开关、滑杆、复选、单选和跳转行优先用 `miuix-preference`。OS3 用普通组件。OS4 的 Dialog、BottomSheet、Dropdown 和菜单先查目标版本的 Glass 实现，复用满足需求的封装，只组合缺失部分。
-2. **每项状态有一个所有者。** 应用保存偏好，导航宿主持有历史，页面持有跨重建草稿，组件处理临时反馈。切换样式或窗口尺寸时保留业务状态。[按保存周期选择](references/setup.md#state)。
-3. **同一遮挡只避让一次。** 同一原点、同一侧的遮挡取最大值，依次占位才相加。分别判断导航形式、正文限宽和主从分栏。正文与顶栏共用滚动行为，每个滚动区只接一套[回弹](references/layout.md#overscroll)。
-4. **只采样控件背后的内容。** 录制层覆盖实际采样范围，控件自身和遮罩留在源外。平滑圆角与模糊分别保存，按[设备能力](references/theme.md#blur)显示实际效果。
-5. **一次操作产生一次业务结果。** 由当前交互层接收输入、焦点和返回。确认、取消、关闭动画各有职责。弹层结束时把焦点交给仍有效的入口或当前页面的替代目标。
+1. **Choose controls by action and surfaces by material.** In both styles, prefer `miuix-preference` for switches, sliders, checkboxes, radio buttons, and navigation rows. Use plain components for OS3. For OS4 dialogs, bottom sheets, dropdowns, and menus, check the target version's Glass components first. Reuse what fits and compose only the missing behavior.
+2. **Give each state one owner.** The app stores preferences, the navigation host owns history, the page retains drafts across recreation, and components handle transient feedback. Keep business state across style and window changes. See [state lifetimes](references/setup.md#state).
+3. **Account for each obstruction once.** On the same edge, take the maximum for obstructions measured from the same origin. Add only consecutive spaces. Decide separately whether to change navigation, cap content width, or split into list and detail. Share scroll behavior between the body and top app bar. Use one [overscroll effect](references/layout.md#overscroll) per scrollable region.
+4. **Sample only what's behind the control.** Record the entire sampled region, excluding the control and scrim. Store smooth corners and blur separately. Render what the [device supports](references/theme.md#blur).
+5. **One action, one outcome.** The active layer handles input, focus, and back. Keep confirmation, cancellation, and exit cleanup separate. After dismissal, restore focus to the trigger if available or to another target on the current page.
 
-按改动编译受影响的目标，实际操作变更路径。交付时区分静态判断、编译通过、交互验证和未覆盖的平台。
+Compile the affected targets and exercise the changed paths. Distinguish static review, compilation, tested interactions, and untested platforms in the report.

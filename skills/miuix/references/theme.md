@@ -1,38 +1,38 @@
-# 全局主题与设备能力
+# App-wide theme and device capabilities
 
-用户选择保存在应用层，平台能力只影响当前绘制。模板提供两个独立开关，首次使用默认开启；已有产品沿用自己的默认值与存储策略。
+Store user preferences at the app level. Platform capabilities affect only what the app renders, not the saved preferences. The starter provides two independent switches, both on by default at first launch. In an existing app, keep its defaults and storage policy.
 
 <a id="blur"></a>
-## 模糊偏好与实际效果
+## Blur preference and effective state
 
-- **生效条件**：`blurActive = value.blurEnabled && isRuntimeShaderSupported()`。圆角单独计算。模板在 API 24–32 将两项显示为关闭并禁用，保留各自偏好。
-- **自定义栏**：先按当前组件库和布局确认栏是否显示，再用同一条件控制[专用录制、绘制与回退](blur.md#custom)。例如 `sampleBar = showFloatingBar && blurActive`。顶底栏共用源时，按仍在采样的栏决定是否保留录制。
-- **关闭模糊**：恢复实色背景，保留控件、选中项和交互。OS4 按[各组件的采样规则](surfaces.md#fallback)回退。自定义 `glassPanel` 在回退时已按形状裁切，默认不填底色。需要实色时显式提供 `fallback` 填充，阴影和描边分别由 `shadow` 和 `stroke` 控制。
+- **When blur is active:** `blurActive = value.blurEnabled && isRuntimeShaderSupported()`. Calculate the effective state of smooth corners separately. On API 24–32, the starter shows both switches as off and disables them, preserving both preferences.
+- **Custom bars:** First determine whether the current component library and layout show the bar. Then use one condition for [dedicated recording, drawing and fallback](blur.md#custom), for example `sampleBar = showFloatingBar && blurActive`. If the top and bottom bars share a backdrop, keep recording while either bar still samples it.
+- **When blur is off:** Restore a solid background. Keep the controls, selection and interactions. For OS4, follow the [fallback rules for each component](surfaces.md#fallback). A custom `glassPanel` already clips its fallback to the shape but provides no background fill by default. For a solid background, supply a fill via `fallback`. `shadow` and `stroke` control the shadow and outline separately.
 
 <a id="corners"></a>
-## 主题和圆角
+## Theme and corners
 
-根主题以配色参数为键，用 `remember` 持有 `ThemeController`。普通模式为 `System`、`Light`、`Dark`，动态色为 `MonetSystem`、`MonetLight`、`MonetDark`。切换动态色时保留明暗选择。页面从 `MiuixTheme` 读取 `colorScheme` 和 `textStyles`。
+In the root theme, use `remember` to retain the `ThemeController`, keyed by the color parameters. The standard modes are `System`, `Light` and `Dark`. Their dynamic color counterparts are `MonetSystem`, `MonetLight` and `MonetDark`. Preserve the light or dark mode choice when toggling dynamic color. Read `colorScheme` and `textStyles` from `MiuixTheme` on each screen.
 
-### Monet：显示生效的色彩规范（rc07）
+### Monet: show the effective color specification (rc07)
 
-`keyColor` 为空时走平台配色：Android 12+ 取系统调色板，较早的 Android 和 Skiko 使用内置种子色 `0xFF6750A4`。此时可收起种子色专用的风格和规范选项。显式传入 `keyColor` 时，按调色板风格提供选项：
+When `keyColor` is null, the platform determines the palette. Android 12+ uses the system palette. Earlier Android versions and Skiko use the built-in seed color `0xFF6750A4`. You can hide the style and specification options that apply only to a custom seed color. When you supply `keyColor` explicitly, offer the following options by palette style:
 
-| `ThemePaletteStyle` | 规范选择器 |
+| `ThemePaletteStyle` | Specification selector |
 | --- | --- |
-| `TonalSpot`、`Neutral`、`Vibrant`、`Expressive` | 可选 `Spec2021` 或 `Spec2025` |
-| `Cmf` | 固定显示 2026，由库自动采用 |
-| 其余风格，如 `Rainbow` | 固定显示 2021 |
+| `TonalSpot`, `Neutral`, `Vibrant`, `Expressive` | Offer `Spec2021` or `Spec2025` |
+| `Cmf` | Show 2026. The library applies it automatically. |
+| All other styles, including `Rainbow` | Show 2021. |
 
-固定规范时禁用选择器，保留原偏好。例如先选 `Spec2025`，切到 `Rainbow` 显示 2021，切回 `TonalSpot` 恢复 2025。
+When the specification is fixed, disable the selector but keep the saved preference. For example, if the user selects `Spec2025` and switches to `Rainbow`, show 2021. Switching back to `TonalSpot` restores 2025.
 
-### 平滑圆角
+### Smooth corners
 
-`smoothCorners` 和 `blurEnabled` 分别持久化。在每个 Compose 根用 `CompositionLocalProvider(LocalSquircleEnabled provides value.smoothCorners)` 覆盖主题、导航和弹层。`isSquircleEnabled()` 返回结合平台能力的生效值。
+Persist `smoothCorners` and `blurEnabled` separately. At each Compose root, wrap the theme, navigation and overlays in `CompositionLocalProvider(LocalSquircleEnabled provides value.smoothCorners)`. `isSquircleEnabled()` returns the effective value after accounting for platform support.
 
-关闭平滑圆角或平台缺少运行时着色器时，Miuix 组件、玻璃表面和平滑圆角修饰符统一改用普通圆弧，正圆不变。单独关闭模糊时，仍按圆角偏好绘制。
+When smooth corners are off or the platform lacks runtime shader support, Miuix components, glass surfaces and smooth corner modifiers all use circular arcs instead. Circles stay circular. Turning off blur alone leaves the corner preference in effect.
 
-- **普通表面**：用 `.squircle` 包的 `squircleBackground`、`squircleClip`、`squircleSurface`（背景与涟漪一起裁）和同半径的 `squircleBorder`。用 start/end 支持 RTL。
-- **玻璃轮廓**：玻璃组件自动解析形状。rc07 将 `.material` 包的 `GlassShape` 参数 `smoothing` 换成 `extension`，控制曲线沿直边的最大延伸倍数，范围 `1f`–`2f`。原来的平滑效果用默认值 `1.1f`，需要固定普通圆弧时用 `1f`。迁移时也检查位置参数，旧值 `1f` 现在表示普通圆弧。
-- **Compose 裁切、背景和投影**：在组合中用 `.squircle` 包的 `rememberSquircleShape(shape)` 解析 `RoundedCornerShape`、`AbsoluteRoundedCornerShape` 或 `GlassShape`，将结果交给 `clip`、`background` 或 `shadow`。例如 `rememberSquircleShape(GlassCapsule)` 适用于横竖胶囊，正方形下为正圆。平滑开启时每角半径最多为短边的一半，需要更大的单角时直接用原始 `RoundedCornerShape`。
-- **自绘路径**：`Path.addSquircleRect` 在 API 24–32 也能绘制平滑圆角，且不读取全局开关。要与组件一致，在组合中读取 `isSquircleEnabled()`，显式传给 `squircleEnabled`。尺寸和半径用像素，缓存路径或 Painter 时包含生效值和尺寸。
+- **Plain surfaces:** Use `squircleBackground`, `squircleClip`, `squircleSurface` (clips the background and ripple together) and `squircleBorder` with a matching radius from `.squircle`. Use start/end for RTL support.
+- **Glass outlines:** Glass components resolve their shapes automatically. In rc07, `GlassShape` in `.material` replaces `smoothing` with `extension`. This multiplier limits how far the curve extends along a straight edge and ranges from `1f` to `2f`. Use the default `1.1f` for the previous smoothing effect or `1f` to always use circular arcs. Check positional arguments during migration too: `1f` now means circular arcs.
+- **Compose clipping, backgrounds and shadows:** In composition, use `rememberSquircleShape(shape)` from `.squircle` to resolve a `RoundedCornerShape`, `AbsoluteRoundedCornerShape` or `GlassShape`. Pass the result to `clip`, `background` or `shadow`. For example, `rememberSquircleShape(GlassCapsule)` works for horizontal and vertical capsules and produces a circle in square bounds. With smoothing on, each corner radius is limited to half the shorter side. Use the original `RoundedCornerShape` directly if one corner needs a larger radius.
+- **Custom paths:** `Path.addSquircleRect` can draw smooth corners even on API 24–32 and ignores the global switch. To match the components, read `isSquircleEnabled()` in composition and pass it explicitly to `squircleEnabled`. Specify dimensions and radii in pixels. Include the effective state and dimensions in the cache key for a path or Painter.

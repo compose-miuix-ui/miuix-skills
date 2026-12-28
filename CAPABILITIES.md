@@ -1,69 +1,71 @@
-# miuix-skills 能力与使用边界
+# miuix-skills capabilities and limits
 
-[`miuix`](skills/miuix/SKILL.md) 帮助编程助手在已有 Compose 工程中开发、迁移和审查 Miuix 界面。安装与生成命令见 [README](README.md)。
+English · [简体中文](CAPABILITIES.zh-CN.md)
 
-## 能直接得到什么
+Use [`miuix`](skills/miuix/SKILL.md) to build, migrate, or review a Miuix UI in an existing Compose project. See the [README](README.md) for installation and generation commands.
 
-| 形式 | 提供内容 | 应用负责 |
+## What you get
+
+| Resource | Provides | Your app supplies |
 | --- | --- | --- |
-| [设置页生成器](skills/miuix/scripts/starter.py) | 一套 OS3 或 OS4 的 Kotlin 源码、Gradle 依赖片段、可选的桌面入口 | 合入现有模块，接入资源、偏好存储和导航 |
-| [专题示例](#examples) | 按场景组合的 Kotlin 文件及宿主约定 | 传入业务数据、稳定 ID、操作回调和实际可用区域 |
-| 开发与审查指南 | 按目标版本选择组件，排查布局、材质、交互和恢复问题 | 确认产品规则，在目标平台验收 |
+| [Settings generator](skills/miuix/scripts/starter.py) | Kotlin sources for one OS3 or OS4 style, a Gradle snippet, and an optional desktop entry point | Module integration, resources, preference storage, and navigation |
+| [Examples](#examples) | Kotlin files and host requirements for individual features | Data, stable IDs, action handlers, and available space |
+| Development and review guides | Component choices for the target version and checks for layout, materials, interactions, and restoration | Product decisions and verification on each target platform |
 
-生成的页面含资料、设置两个标签，支持名称编辑、普通与动态配色、平滑圆角和模糊独立开关。`compact` 固定使用底栏，`adaptive` 根据窗口形态和可用宽度换栏。主从分栏、搜索、多栈导航和运行时切换样式按业务需要接入。
+The starter has Profile and Settings tabs, a display name editor, standard and dynamic colors, and separate switches for smooth corners and blur. `compact` keeps the bottom bar. `adaptive` switches between a bar and a rail based on window shape and available width. Add list-detail panes, search, multiple back stacks, or runtime style switching as needed.
 
-## 平台与用法
+## Platforms and options
 
-- **Android Jetpack Compose**：单平台源码、Activity 和混合 View 宿主、系统栏、输入法、返回与[低版本兼容](skills/miuix/references/setup.md#android)。
-- **Compose Multiplatform**：共享界面、跨模块依赖和平台边界。iOS、macOS Native、JS、Wasm 需核对所选模块的发布目标，并在应用工程验证。
-- **Desktop JVM**：纯 JVM 或 KMP 的桌面目标、[窗口与标题栏](skills/miuix/references/optional.md#window)、键盘操作及窗口缩放。
+- **Android Jetpack Compose:** Android-only sources, Activity and mixed View hosts, system bars, the IME, back handling, and [older devices](skills/miuix/references/setup.md#android).
+- **Compose Multiplatform:** Shared UI, module dependencies, and platform boundaries. For iOS, macOS Native, JS, and Wasm, check the targets published for each module and verify them in the app.
+- **Desktop JVM:** Standalone JVM and KMP desktop targets, [windows and title bars](skills/miuix/references/optional.md#window), keyboard input, and resizing.
 
-`--platform` 选 `android`、`kmp` 或 `jvm`；`--theme` 选 `os3` 或 `os4`；`--layout` 选 `compact` 或 `adaptive`。`--package` 指定包名，`--out` 指向新目录。桌面入口加 `--window`，KMP 可用 `--jvm-target` 对齐实际目标名。详见[工程接入](skills/miuix/references/setup.md)。
+Choose `--platform` (`android`, `kmp`, or `jvm`), `--theme` (`os3` or `os4`), and `--layout` (`compact` or `adaptive`). Set `--package` to your package name and `--out` to a new directory. For a desktop entry point, add `--window`. In KMP, use `--jvm-target` to match the actual target name. See [setup](skills/miuix/references/setup.md).
 
-## 按需求查找
+## Find a guide
 
-| 需求 | 决策与专题 |
+| Task | Decision |
 | --- | --- |
-| OS3 / OS4 迁移 | 保留交互和业务状态，按[组件对照](skills/miuix/references/surfaces.md)替换视觉实现 |
-| 主题和能力回退 | [明暗、Monet、圆角和模糊](skills/miuix/references/theme.md)分别处理用户选择与生效值 |
-| 栏位、表单与双栏 | [可用空间](skills/miuix/references/layout.md)决定布局，处理安全区、折叠标题、横纵回弹、RTL 与大字体 |
-| 纯色、重影或接缝 | 核对[普通栏模糊](skills/miuix/references/blur.md)、[玻璃采样范围](skills/miuix/references/surfaces.md#sampling)和[分组补色](skills/miuix/references/groups.md) |
-| 设置与输入 | [Preference 与选择器](skills/miuix/references/preferences.md)处理开关、复选、单选、分组下拉、滑杆与精确输入 |
-| 表面层级与键盘 | [弹窗、底部面板、菜单和搜索](skills/miuix/references/overlays.md)分别处理焦点、读屏、提交和退出 |
-| 详情、多标签与手势 | [导航宿主](skills/miuix/references/navigation.md)隔离各栈和草稿，协调预测返回、转场圆角与外部入口 |
-| 符号与窗口 | [可选模块](skills/miuix/references/optional.md)说明图标风格、方向、操作名称和多窗口弹层归属 |
+| Migrate between OS3 and OS4 | Preserve interactions and business state while changing [visual components](skills/miuix/references/surfaces.md). |
+| Apply a theme or fallback | Separate preferences from effective [light, dark, Monet, corner, and blur settings](skills/miuix/references/theme.md). |
+| Lay out navigation, forms, or two panes | Use [available space](skills/miuix/references/layout.md) to handle insets, collapsing titles, overscroll on both axes, RTL, and large text. |
+| Diagnose solid fills, ghosting, or seams | Check [bar blur](skills/miuix/references/blur.md), [glass sampling bounds](skills/miuix/references/surfaces.md#sampling), and [joined card fills](skills/miuix/references/groups.md). |
+| Edit preferences | Choose [rows and pickers](skills/miuix/references/preferences.md) for switches, checkboxes, radio buttons, grouped dropdowns, sliders, and exact input. |
+| Handle overlays and keyboards | Coordinate focus, screen readers, submission, and dismissal for [dialogs, sheets, menus, and search](skills/miuix/references/overlays.md). |
+| Manage detail screens, tabs, and gestures | Give each stack and draft its own identity in the [navigation host](skills/miuix/references/navigation.md). Coordinate predictive back, transition corners, and external entry points. |
+| Select icons or manage windows | Check [optional modules](skills/miuix/references/optional.md) for icon style, direction, accessible names, and overlay ownership across windows. |
 
 <a id="examples"></a>
-## Kotlin 示例
+## Kotlin examples
 
-按专题说明复制所需文件并统一包名。[双样式](skills/miuix/references/surfaces.md#dual-style)需要共享模板和两套样式实现；[滑杆与单选弹窗](skills/miuix/references/preferences.md#choices)共用一个页面宿主。示例中的中文只用于显示，持久化和路由使用业务 ID。
+Copy the files listed in each guide into the same package. [Runtime switching](skills/miuix/references/surfaces.md#dual-style) needs the shared starter and both styles. The [slider and radio dialogs](skills/miuix/references/preferences.md#choices) share a page host. Localize English labels through the app's resources. Use stable IDs for storage and routing.
 
-| 示例 | 可复用场景 |
+| Example | Use it for |
 | --- | --- |
-| [DualStyle.kt](skills/miuix/assets/examples/DualStyle.kt) | 运行时切换 OS3 / OS4，共用页面状态和编辑草稿 |
-| [FloatingTabs.kt](skills/miuix/assets/examples/FloatingTabs.kt) | OS3 悬浮底栏、胶囊模糊与边距 |
-| [GlassNavigation.kt](skills/miuix/assets/examples/GlassNavigation.kt) | OS4 导航与操作栏切换、返回按钮和横向回弹标签栏 |
-| [GlassSearch.kt](skills/miuix/assets/examples/GlassSearch.kt) | 页面级搜索、同名结果、历史词与焦点恢复 |
-| [GroupedSettings.kt](skills/miuix/assets/examples/GroupedSettings.kt) | 缩进表单分组和长列表拼接补色 |
-| [MergeEdges.kt](skills/miuix/assets/examples/MergeEdges.kt) | 同一原点的嵌套边距合并 |
-| [NavigationIcons.kt](skills/miuix/assets/examples/NavigationIcons.kt) | OS3 返回按钮与导航图标 |
-| [NotesHost.kt](skills/miuix/assets/examples/NotesHost.kt) | 详情导航、返回与转场圆角 |
-| [ScalePreference.kt](skills/miuix/assets/examples/ScalePreference.kt) | 百分比滑杆、输入校验和确认 |
-| [SyncPolicy.kt](skills/miuix/assets/examples/SyncPolicy.kt) | 带说明的单选弹窗 |
+| [DualStyle.kt](skills/miuix/assets/examples/DualStyle.kt) | Switch OS3/OS4 at runtime while retaining page state and drafts. |
+| [FloatingTabs.kt](skills/miuix/assets/examples/FloatingTabs.kt) | Add an OS3 floating bottom bar with capsule blur and insets. |
+| [GlassNavigation.kt](skills/miuix/assets/examples/GlassNavigation.kt) | Switch OS4 navigation and action bars, add a back button, and handle horizontal tab overscroll. |
+| [GlassSearch.kt](skills/miuix/assets/examples/GlassSearch.kt) | Isolate page search, distinguish duplicate titles, and restore history and focus. |
+| [GroupedSettings.kt](skills/miuix/assets/examples/GroupedSettings.kt) | Inset form groups and fill seams in long lists. |
+| [MergeEdges.kt](skills/miuix/assets/examples/MergeEdges.kt) | Merge nested insets measured from the same origin. |
+| [NavigationIcons.kt](skills/miuix/assets/examples/NavigationIcons.kt) | Choose icons for OS3 back and navigation controls. |
+| [NotesHost.kt](skills/miuix/assets/examples/NotesHost.kt) | Navigate to details, handle back, and clip transitions. |
+| [ScalePreference.kt](skills/miuix/assets/examples/ScalePreference.kt) | Preview a percentage and validate exact input before confirmation. |
+| [SyncPolicy.kt](skills/miuix/assets/examples/SyncPolicy.kt) | Offer mutually exclusive choices with explanatory text in a dialog. |
 
 <a id="checks"></a>
-## 验证与复现
+## Local verification
 
-在仓库根目录运行 `python3 tests/check.py`，离线检查 Markdown 引用、生成参数、源码目录、依赖和已有输出保护。`tests/` 位于技能安装包外。
+From the repository root, run `python3 tests/check.py` offline. It checks document pairs, explicit anchors, links, code samples, versions, generator arguments, source directories, dependencies, and existing output protection. The skill package excludes `tests/`.
 
-验证 `0.9.5-rc07` 模板时，准备 JDK 21、Android SDK 37.2 和 Gradle 9.9.4。选择一个新目录，使用已有的 Gradle Wrapper。默认从 Google Maven 和 Maven Central 解析依赖；若目标版本仅在本地发布，在生成工程的 `settings.gradle.kts` 中把本地 Maven 仓库加到 `dependencyResolutionManagement.repositories`，再执行第二条命令。
+To verify `0.9.5-rc07`, use JDK 21, Android SDK 37.2, and an existing Gradle 9.9.4 wrapper. Choose a new directory. Dependencies resolve from Google Maven and Maven Central by default. If the target version is only available locally, add the local Maven repository to `dependencyResolutionManagement.repositories` in the generated `settings.gradle.kts` before the second command.
 
 ```sh
 python3 tests/prepare.py /tmp/miuix-checks
 /path/to/gradlew -p /tmp/miuix-checks :os3:desktopTest :os4:desktopTest :jvm:test :androidOs3:assembleDebug :android:assembleDebug
 ```
 
-- **自动验证**：两套 KMP 桌面交互、独立 JVM 消费、Android 两套 APK 编译和清单合并。桌面测试使用受控输入和模拟的能力条件；实际着色器回退以设备表现为准。
-- **原生窗口**：在可打开桌面窗口的环境中，给 `tests/prepare.py` 加 `--native-windows`。`:jvm:test` 会打开主窗口与独立对话窗口，检查各自的弹层归属。
-- **设备验收**：安装 APK 后按[验收清单](skills/miuix/references/verify.md)检查系统返回、IME、触摸、横竖屏和低版本回退。真机性能和其他 KMP 目标在对应环境验收。
-- **产品集成**：示例宿主使用内存状态。偏好跨重启恢复、异步写入和多窗口同步由应用的[设置仓库](skills/miuix/references/setup.md#state)验证。
+- **Automated checks:** Exercise both styles on KMP desktop, test standalone JVM integration, and build both Android APKs with manifest merging. Desktop tests simulate capability changes. Verify actual shader fallback on devices.
+- **Native windows:** On a desktop display, pass `--native-windows` to `tests/prepare.py`. `:jvm:test` opens a main window and a separate dialog window to check which window owns each overlay.
+- **Device checks:** Install the APKs and follow the [checklist](skills/miuix/references/verify.md) for system back, IME, touch, orientation changes, and fallback on older devices. Verify performance on physical devices and test other KMP targets in their own environments.
+- **App integration:** The sample hosts keep settings in memory. Test persistence across restarts, asynchronous writes, and multi-window synchronization with the app's [settings repository](skills/miuix/references/setup.md#state).

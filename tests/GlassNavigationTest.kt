@@ -28,25 +28,25 @@ class GlassNavigationTest {
             SettingsTheme(Settings()) {
                 val icons = rememberTabIcons()
                 GlassSelectionBars(
-                    destinations = listOf(GlassNavigationItem(icons[0], "资料"), GlassNavigationItem(icons[1], "设置")),
+                    destinations = listOf(GlassNavigationItem(icons[0], "Profile"), GlassNavigationItem(icons[1], "Settings")),
                     selectedIndex = tab,
                     onSelect = { tab = it },
-                    actions = listOf(GlassNavigationItem(icons[0], "分享"), GlassNavigationItem(icons[1], "归档")),
+                    actions = listOf(GlassNavigationItem(icons[0], "Share"), GlassNavigationItem(icons[1], "Archive")),
                     selecting = selecting,
                     onAction = { actions.add(it); selecting = false },
                     backdrop = null,
                 )
             }
         }
-        val settings = onNodeWithContentDescription("设置")
+        val settings = onNodeWithContentDescription("Settings")
         settings.performClick().assertIsSelected()
         runOnIdle { selecting = true }
         mainClock.advanceTimeBy(200)
         settings.assertDoesNotExist()
-        onNodeWithText("分享").performClick()
+        onNodeWithText("Share").performClick()
         mainClock.advanceTimeBy(200)
         settings.assertIsSelected()
-        onNodeWithText("归档").assertDoesNotExist()
+        onNodeWithText("Archive").assertDoesNotExist()
         assertEquals(listOf(0), actions)
     }
 
@@ -58,10 +58,10 @@ class GlassNavigationTest {
             SettingsTheme(Settings()) {
                 val icons = rememberTabIcons()
                 GlassSelectionBars(
-                    destinations = listOf(GlassNavigationItem(icons[0], "资料"), GlassNavigationItem(icons[1], "设置")),
+                    destinations = listOf(GlassNavigationItem(icons[0], "Profile"), GlassNavigationItem(icons[1], "Settings")),
                     selectedIndex = 0,
                     onSelect = { error("Press crossed the visibility boundary") },
-                    actions = listOf(GlassNavigationItem(icons[1], "归档")),
+                    actions = listOf(GlassNavigationItem(icons[1], "Archive")),
                     selecting = selecting,
                     onAction = { actions.add(it) },
                     backdrop = null,
@@ -69,7 +69,7 @@ class GlassNavigationTest {
             }
         }
         mainClock.advanceTimeBy(500)
-        val action = onNodeWithText("归档")
+        val action = onNodeWithText("Archive")
         action.performTouchInput { down(center) }
         mainClock.autoAdvance = false
         runOnIdle { selecting = false }
@@ -77,7 +77,7 @@ class GlassNavigationTest {
         onRoot().performTouchInput { up() }
         mainClock.autoAdvance = true
         mainClock.advanceTimeBy(500)
-        onNodeWithContentDescription("资料").assertIsSelected()
+        onNodeWithContentDescription("Profile").assertIsSelected()
         assertEquals(emptyList(), actions)
     }
 
@@ -89,58 +89,58 @@ class GlassNavigationTest {
             SettingsTheme(Settings(blurEnabled = false)) {
                 Scaffold { _ ->
                     GlassDropdownPreference(
-                        title = "提醒方式",
+                        title = "Notification methods",
                         backdrop = null,
                         enabled = enabled,
                         entries = listOf(
                             DropdownEntry(items = listOf(
-                                DropdownItem(text = "声音", selected = false, onClick = { choices.add("sound") }),
-                                DropdownItem(text = "振动", enabled = false, selected = false, onClick = { choices.add("vibration") }),
+                                DropdownItem(text = "Sound", selected = false, onClick = { choices.add("sound") }),
+                                DropdownItem(text = "Vibration", enabled = false, selected = false, onClick = { choices.add("vibration") }),
                             )),
                             DropdownEntry(enabled = false, items = listOf(
-                                DropdownItem(text = "闪光", selected = false, onClick = { choices.add("light") }),
+                                DropdownItem(text = "Flash", selected = false, onClick = { choices.add("light") }),
                             )),
                             DropdownEntry(items = listOf(
-                                DropdownItem(text = "通知栏", selected = false, onClick = { choices.add("bar") }),
+                                DropdownItem(text = "Notification bar", selected = false, onClick = { choices.add("bar") }),
                             )),
                         ),
                     )
                 }
             }
         }
-        val picker = onNodeWithText("提醒方式")
+        val picker = onNodeWithText("Notification methods")
         picker.performClick()
-        onNodeWithText("振动").performClick()
-        onNodeWithText("闪光").performClick()
-        onNodeWithText("声音").performClick()
-        onNodeWithText("通知栏").performClick()
-        onNodeWithText("声音").assertIsDisplayed()
+        onNodeWithText("Vibration").performClick()
+        onNodeWithText("Flash").performClick()
+        onNodeWithText("Sound").performClick()
+        onNodeWithText("Notification bar").performClick()
+        onNodeWithText("Sound").assertIsDisplayed()
         assertEquals(listOf("sound", "bar"), choices)
         runOnIdle { enabled = false }
-        onNodeWithText("声音").assertDoesNotExist()
+        onNodeWithText("Sound").assertDoesNotExist()
         picker.performTouchInput { click() }
-        onNodeWithText("通知栏").assertDoesNotExist()
+        onNodeWithText("Notification bar").assertDoesNotExist()
     }
 
     @Test
     fun draggingPastFirstTabReboundsWithoutSelectingOrMovingBackButton() = runComposeUiTest {
-        val tabs = listOf("全部", "工作", "个人", "收藏", "归档", "最近使用")
+        val tabs = listOf("All", "Work", "Personal", "Favorites", "Archive", "Recent")
         var selected by mutableStateOf(0)
         var backs = 0
         setContent {
             SettingsTheme(Settings()) {
                 GlassTopAppBar(
-                    title = "详情",
+                    title = "Details",
                     modifier = Modifier.width(320.dp),
                     isContentScrolled = false,
-                    navigationIcon = { GlassBackButton("返回列表", { backs++ }) },
+                    navigationIcon = { GlassBackButton("Back to list", { backs++ }) },
                     bottomContent = { GlassHeaderTabs(tabs, selected, { selected = it }, backdrop = null) },
                 )
             }
         }
-        val back = onNodeWithContentDescription("返回列表")
+        val back = onNodeWithContentDescription("Back to list")
         val button = back.getUnclippedBoundsInRoot()
-        val first = onNodeWithText("全部")
+        val first = onNodeWithText("All")
         val start = first.getUnclippedBoundsInRoot()
         first.performTouchInput {
             down(center)
@@ -152,7 +152,7 @@ class GlassNavigationTest {
         first.performTouchInput { up() }
         assertEquals(start, first.getUnclippedBoundsInRoot())
         assertEquals(0, selected)
-        onNodeWithText("工作").performClick()
+        onNodeWithText("Work").performClick()
         assertEquals(1, selected)
         back.performClick()
         assertEquals(1, backs)

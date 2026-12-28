@@ -30,15 +30,15 @@ class ChoiceRowsTest {
     fun syncSelectionIsExclusiveAndReselectingOnlyClosesTheDialog() = runComposeUiTest {
         val page = Choices()
         setContent { page.Screen() }
-        val sync = onNode(hasText("自动同步") and hasClickAction())
+        val sync = onNode(hasText("Auto-sync") and hasClickAction())
         val radio = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)
-        val wifi = onNode(radio and hasText("仅 Wi-Fi"))
-        val all = onNode(radio and hasText("所有网络"))
+        val wifi = onNode(radio and hasText("Wi-Fi only"))
+        val all = onNode(radio and hasText("All networks"))
 
         sync.activate()
         wifi.assertIsSelected().assertIsFocused()
-        all.assertIsNotSelected().assertTextContains("可能消耗移动数据").activate()
-        sync.assertIsFocused().assertTextContains("所有网络").activate()
+        all.assertIsNotSelected().assertTextContains("May use mobile data").activate()
+        sync.assertIsFocused().assertTextContains("All networks").activate()
         wifi.assertIsNotSelected()
         all.assertIsSelected().assertIsFocused().activate()
         sync.assertIsFocused()
@@ -49,9 +49,9 @@ class ChoiceRowsTest {
     fun scaleValidatesIntegersAndCommitsEachChangeOnlyOnce() = runComposeUiTest {
         val page = Choices()
         setContent { page.Screen() }
-        val scale = onNode(hasText("页面缩放") and hasClickAction())
+        val scale = onNode(hasText("Page zoom") and hasClickAction())
         val field = onNode(hasSetTextAction())
-        val confirm = onNodeWithText("确定")
+        val confirm = onNodeWithText("Apply")
 
         scale.activate()
         field.assertIsFocused().performTextClearance()
@@ -61,7 +61,7 @@ class ChoiceRowsTest {
             confirm.assertIsNotEnabled()
         }
         field.performTextReplacement("80")
-        onNodeWithText("取消").activate()
+        onNodeWithText("Cancel").activate()
         scale.assertIsFocused().assertTextContains("95%").activate()
         field.assertTextContains("95")
         confirm.activate()
@@ -84,24 +84,24 @@ class ChoiceRowsTest {
     fun filteringOutTheTriggersPreservesTheDialogAndRestoresFocusToThePage() = runComposeUiTest {
         val page = Choices()
         setContent { page.Screen() }
-        val scale = onNode(hasText("页面缩放") and hasClickAction())
-        val reset = onNodeWithText("显示全部")
+        val scale = onNode(hasText("Page zoom") and hasClickAction())
+        val reset = onNodeWithText("Show all")
         val field = onNode(hasSetTextAction())
 
         scale.activate()
         field.performTextReplacement("102")
         runOnIdle { page.visible = false }
         field.assertIsFocused().assertTextContains("102")
-        onNodeWithText("确定").activate()
+        onNodeWithText("Apply").activate()
         scale.assertDoesNotExist()
         reset.assertIsFocused().activate()
         scale.assertTextContains("102%")
 
-        onNodeWithText("自动同步").activate()
+        onNodeWithText("Auto-sync").activate()
         runOnIdle { page.visible = false }
-        onNodeWithText("所有网络").assertIsNotSelected().activate()
+        onNodeWithText("All networks").assertIsNotSelected().activate()
         reset.assertIsFocused().activate()
-        onNodeWithText("自动同步").assertTextContains("所有网络")
+        onNodeWithText("Auto-sync").assertTextContains("All networks")
         assertEquals(listOf(102), page.scaleWrites)
         assertEquals(listOf(false), page.syncWrites)
     }
@@ -123,8 +123,8 @@ class ChoiceRowsTest {
         slider.assertDoesNotExist()
         assertEquals(listOf(110), page.scaleWrites)
         onRoot().performTouchInput { up() }
-        onNodeWithText("显示全部").activate()
-        onNodeWithText("页面缩放").assertTextContains("110%")
+        onNodeWithText("Show all").activate()
+        onNodeWithText("Page zoom").assertTextContains("110%")
     }
 
     private fun SemanticsNodeInteraction.activate() = performSemanticsAction(SemanticsActions.OnClick)
@@ -152,7 +152,7 @@ class ChoiceRowsTest {
                     ) { scale, sync ->
                         Column {
                             ArrowPreference(
-                                title = "显示全部",
+                                title = "Show all",
                                 modifier = Modifier.focusRequester(fallback),
                                 onClick = { visible = true },
                             )

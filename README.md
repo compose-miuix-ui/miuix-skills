@@ -1,57 +1,67 @@
 # miuix-skills
 
-[`miuix`](skills/miuix/SKILL.md) 帮助 AI 编程助手用 [Miuix](https://github.com/compose-miuix-ui/miuix) 开发、迁移和审查 Compose 界面，覆盖 Android Jetpack Compose、Compose Multiplatform 和 Desktop JVM。
+English · [简体中文](README.zh-CN.md)
 
-## 能力与范围
+The [`miuix`](skills/miuix/SKILL.md) skill helps coding agents build, migrate, and review [Miuix](https://github.com/compose-miuix-ui/miuix) interfaces for Android Jetpack Compose, Compose Multiplatform, and Desktop JVM.
 
-- **工程接入与生成**：按平台生成 HyperOS 3 或 4 风格的设置页 Kotlin 源码、Gradle 依赖片段和可选的桌面窗口入口。
-- **组件与主题**：设置行优先用 `miuix-preference`，OS4 弹窗、面板和菜单优先用已有 Glass 组件。覆盖明暗模式、Monet 动态色、平滑圆角、背景模糊和低版本回退。
-- **布局与滚动**：适配底栏、侧栏、主从双栏和系统安全区，处理顶栏折叠、分组标题对齐与横纵向越界回弹。
-- **导航与交互**：区分页面导航和上下文操作，处理分组下拉、搜索历史、弹窗焦点、系统返回与状态恢复。
-- **排查与审查**：按项目实际依赖版本检查组件选型，定位玻璃重影、卡片细线、重复边距和状态丢失等问题。
+## What it covers
 
-查看[能力清单与 Kotlin 示例](CAPABILITIES.md)，或直接查阅[接入指南](skills/miuix/references/setup.md)、[组件对照](skills/miuix/references/surfaces.md)和[验收清单](skills/miuix/references/verify.md)。
+- **Project setup:** Generate Kotlin sources for an OS3 or OS4 settings page, Gradle dependencies, and an optional desktop entry point.
+- **Components and theme:** Prefer `miuix-preference` for settings and existing Glass components for OS4 dialogs, sheets, and menus. Handle light and dark modes, Monet colors, smooth corners, background blur, and device fallbacks.
+- **Layout and scrolling:** Adapt bottom bars, navigation rails, list-detail panes, and system insets. Coordinate collapsing top app bars, section headings, and vertical and horizontal overscroll.
+- **Navigation and interaction:** Separate destinations from contextual actions. Handle grouped dropdowns, search history, dialog focus, system back, and state restoration.
+- **Debugging and review:** Check components against the resolved library version. Diagnose ghosting, hairline seams, double padding, and lost state.
 
-## 安装
+Browse [capabilities and Kotlin examples](CAPABILITIES.md), [setup](skills/miuix/references/setup.md), the [component guide](skills/miuix/references/surfaces.md), or the [verification checklist](skills/miuix/references/verify.md).
 
-### 通过 Skills CLI 安装
+## Install
 
-在目标应用项目根目录执行：
+Install the same `miuix` skill for every language. The English instructions in `skills/miuix` are authoritative. The agent replies in your language unless you specify another.
+
+### Skills CLI
+
+From the root of your app project:
 
 ```sh
 npx skills add compose-miuix-ui/miuix-skills --skill miuix --copy
 ```
 
-已有本地仓库时，将 `compose-miuix-ui/miuix-skills` 换成本地路径，例如 `/path/to/miuix-skills`。
+For a local checkout, replace `compose-miuix-ui/miuix-skills` with its path, such as `/path/to/miuix-skills`.
 
-### 通过第三方 Skills 管理器安装
+### Third-party skill managers
 
-选择「从 GitHub 导入」或「添加 Git 仓库」，按管理器支持的方式填写：
+Choose the GitHub or Git repository import option your manager supports:
 
-| 导入方式                 | 填写内容                                                                  |
-| ------------------------ | ------------------------------------------------------------------------- |
-| 扫描整个仓库             | `https://github.com/compose-miuix-ui/miuix-skills`，扫描后选择 `miuix`    |
-| 指定仓库子目录           | 在上述仓库中选择分支 `main`，路径填 `skills/miuix`                        |
-| 直接粘贴 GitHub 目录链接 | `https://github.com/compose-miuix-ui/miuix-skills/tree/main/skills/miuix` |
+| Import mode | Source |
+| --- | --- |
+| Scan a repository | `https://github.com/compose-miuix-ui/miuix-skills`, then select `miuix` |
+| Select a subdirectory | Branch `main`, path `skills/miuix` in the repository above |
+| Paste a GitHub directory URL | `https://github.com/compose-miuix-ui/miuix-skills/tree/main/skills/miuix` |
 
-### 手动或离线安装
+### Manual or offline install
 
-从 GitHub 选择 **Code → Download ZIP** 并解压，或使用已有的本地仓库。将整个 `skills/miuix` 文件夹导入管理器，或复制到目标项目的 `.agents/skills/` 或 `.claude/skills/` 下。
+Use a local checkout or extract **Code → Download ZIP** from GitHub. Import the entire `skills/miuix` directory or copy it into `.agents/skills/` or `.claude/skills/` in your app project.
 
-安装后，`miuix/` 目录中应同时包含 `SKILL.md`、`references/`、`assets/` 和 `scripts/`。如果管理器只导入了 `SKILL.md`，请改用完整目录安装，以便访问专题指南、模板和生成器。
+The installed `miuix/` directory needs `SKILL.md`, `references/`, `assets/`, and `scripts/`. If your manager imported only `SKILL.md`, copy the full directory to include the guides, templates, and generator.
 
-## 使用示例
+## Example request
 
-> 用 $miuix 把现有设置页迁移到 OS4 风格，保留偏好存储和返回逻辑。手机用底栏，宽屏换侧栏。
+> Use $miuix to migrate the existing settings page to OS4. Preserve preference storage and back behavior. Use a bottom bar on phones and a navigation rail on wide screens.
 
-## 生成设置页
+## Generate a settings page
 
-使用 Python 3.9+，按安装位置调整脚本路径：
+Use Python 3.9+ and adjust the script path to your installation:
 
 ```sh
 python3 .agents/skills/miuix/scripts/starter.py --platform kmp --theme os4 --layout adaptive --window --package demo.settings --out miuix-starter
 ```
 
-将新目录中的源码和终端打印的依赖片段合入已有 Compose 工程。模板基于 [Miuix 0.9.5-rc07](https://github.com/compose-miuix-ui/miuix/tree/v0.9.5-rc07)，Android 需要[编译 SDK 37.2 或更高版本及返回事件宿主](skills/miuix/references/setup.md#android)。已有项目可先看[升级要点](skills/miuix/references/verify.md#upgrade)。
+Merge the generated sources and the Gradle snippet printed to the terminal into an existing Compose module. Replace the starter's English labels with your project's localized resources.
 
-在本仓库运行 `python3 tests/check.py` 检查文档与生成器。桌面交互测试和 Android 构建步骤见[本地验证](CAPABILITIES.md#checks)。
+The starter targets [Miuix 0.9.5-rc07](https://github.com/compose-miuix-ui/miuix/tree/v0.9.5-rc07). Android requires [compile SDK 37.2 or later and a back event host](skills/miuix/references/setup.md#android). For existing projects, see [upgrade notes](skills/miuix/references/verify.md#upgrade).
+
+## Maintain the guides
+
+Update the English instructions and the Simplified Chinese reading edition in the same change. Keep API constraints, recommendations, and starter defaults distinct in both. If a translation reveals an ambiguity, clarify both versions. Only `skills/miuix` ships with the skill.
+
+Run `python3 tests/check.py` here to check both editions and the generator. See [local verification](CAPABILITIES.md#checks) for desktop interactions and Android builds.

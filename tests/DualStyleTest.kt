@@ -24,27 +24,27 @@ class DualStyleTest {
         setContent {
             DualStyle(value, { edit -> value = edit(value); names.add(value.name) }, style, Modifier.size(390.dp, 720.dp))
         }
-        onNode(hasText("资料") and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
-        val row = onNode(hasText("显示名称") and hasClickAction())
+        onNode(hasText("Profile") and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
+        val row = onNode(hasText("Display name") and hasClickAction())
         row.performClick()
         val field = onNode(hasSetTextAction())
-        field.performTextReplacement("  春雨  ")
+        field.performTextReplacement("  Rain  ")
         runOnIdle { style = SettingsStyle.OS4 }
-        field.assertIsFocused().assertTextContains("  春雨  ")
-        onNodeWithText("保存").performSemanticsAction(SemanticsActions.OnClick)
-        row.assertIsFocused().assertTextContains("春雨")
+        field.assertIsFocused().assertTextContains("  Rain  ")
+        onNodeWithText("Save").performSemanticsAction(SemanticsActions.OnClick)
+        row.assertIsFocused().assertTextContains("Rain")
         runOnIdle { style = SettingsStyle.OS3 }
-        row.assertTextContains("春雨").performClick()
-        field.performTextReplacement("放弃")
+        row.assertTextContains("Rain").performClick()
+        field.performTextReplacement("Discarded")
         mainClock.autoAdvance = false
-        onNodeWithText("取消").performSemanticsAction(SemanticsActions.OnClick)
+        onNodeWithText("Cancel").performSemanticsAction(SemanticsActions.OnClick)
         mainClock.advanceTimeBy(48)
         runOnIdle { style = SettingsStyle.OS4 }
         mainClock.autoAdvance = true
         field.assertDoesNotExist()
-        row.assertTextContains("春雨").performClick()
-        field.assertIsFocused().assertTextContains("春雨")
-        assertEquals(listOf("春雨"), names)
+        row.assertTextContains("Rain").performClick()
+        field.assertIsFocused().assertTextContains("Rain")
+        assertEquals(listOf("Rain"), names)
     }
 
     @Test
@@ -54,14 +54,14 @@ class DualStyleTest {
         setContent {
             DualStyle(value, { edit -> value = edit(value) }, style, Modifier.size(390.dp, 720.dp), WindowInsets(0))
         }
-        onNodeWithText("平滑圆角").performSemanticsAction(SemanticsActions.OnClick)
-        val heading = onNodeWithText("外观")
+        onNodeWithText("Smooth corners").performSemanticsAction(SemanticsActions.OnClick)
+        val heading = onNodeWithText("Appearance")
         val expanded = heading.getUnclippedBoundsInRoot().top
         onNode(hasScrollToIndexAction()).performTouchInput { swipeUp(startY = centerY, endY = centerY - 160f) }
         val collapsed = heading.getUnclippedBoundsInRoot().top
         assertTrue(collapsed < expanded)
         runOnIdle { style = SettingsStyle.OS3 }
-        onNode(isToggleable() and hasAnyAncestor(hasText("平滑圆角"))).assertIsOff()
+        onNode(isToggleable() and hasAnyAncestor(hasText("Smooth corners"))).assertIsOff()
         runOnIdle { style = SettingsStyle.OS4 }
         assertEquals(collapsed, heading.getUnclippedBoundsInRoot().top)
     }

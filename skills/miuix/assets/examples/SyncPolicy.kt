@@ -11,7 +11,7 @@ import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.RadioButtonPreference
 
 private val syncOptions = listOf(true, false)
-private fun syncLabel(wifiOnly: Boolean) = if (wifiOnly) "仅 Wi-Fi" else "所有网络"
+private fun syncLabel(wifiOnly: Boolean) = if (wifiOnly) "Wi-Fi only" else "All networks"
 
 @Composable
 internal fun SyncPolicy(
@@ -45,7 +45,7 @@ internal fun SyncOptions(
                     modifier = Modifier.focusRequester(if (wifi) focus.first else focus.last)
                         .semantics { selected = checked },
                     title = syncLabel(wifi),
-                    summary = if (wifi) null else "可能消耗移动数据",
+                    summary = if (wifi) null else "May use mobile data",
                     selected = checked,
                     enabled = show,
                     onClick = { onSelect(wifi) },

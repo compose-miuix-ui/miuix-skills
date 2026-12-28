@@ -90,7 +90,7 @@ internal fun SettingsPage.Os3Shell() {
                     },
                 ) {
                     OverlayDropdownPreference(
-                        title = "颜色模式",
+                        title = "Color mode",
                         items = modeLabels,
                         selectedIndex = modes.indexOf(value.mode),
                         onSelectedIndexChange = { index -> onChange { it.copy(mode = modes[index]) } },
@@ -100,7 +100,7 @@ internal fun SettingsPage.Os3Shell() {
         }
         OverlayDialog(
             show = editor.editing,
-            title = "修改显示名称",
+            title = "Edit display name",
             onDismissRequest = editor::dismiss,
             onDismissFinished = focus::restore,
         ) {
@@ -108,14 +108,14 @@ internal fun SettingsPage.Os3Shell() {
                 TextField(
                     state = editor.draft,
                     readOnly = !editor.editing,
-                    label = "显示名称",
+                    label = "Display name",
                     lineLimits = TextFieldLineLimits.SingleLine,
                     modifier = Modifier.focusRequester(focus.first).fillMaxWidth().padding(bottom = 12.dp),
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    TextButton("取消", editor::dismiss, Modifier.weight(1f).focusRequester(focus.cancel), enabled = editor.editing)
+                    TextButton("Cancel", editor::dismiss, Modifier.weight(1f).focusRequester(focus.cancel), enabled = editor.editing)
                     TextButton(
-                        text = "保存",
+                        text = "Save",
                         onClick = { editor.save(onChange) },
                         enabled = editor.canSave,
                         modifier = Modifier.weight(1f).focusRequester(focus.last),
