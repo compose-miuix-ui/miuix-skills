@@ -14,7 +14,7 @@ OS3 和 OS4 是两种应用样式，共用 `MiuixTheme`。以下包名都以 `to
 | 顶栏 / 返回、[操作](optional.md#top-bar-actions) | `TopAppBar` + 矩形 `textureBlur`，按钮用 `IconButton` | `GlassTopAppBar` / `GlassIconButton`，按钮继承顶栏材质 |
 | 窄屏导航 | `NavigationBar` + `NavigationBarItem` 全宽模糊，或 `FloatingNavigationBar` + `FloatingNavigationBarItem` 只模糊胶囊 | `GlassNavigationBar`，用 `List<GlassNavigationItem>`、`selectedIndex` 和 `onSelect` |
 | 宽屏导航 | 占位的 `NavigationRail` + `NavigationRailItem`；移除底栏但保留顶栏模糊 | `GlassNavigationRail` 与底栏复用同一份导航数据 |
-| 页内分类 / 页面操作 | `TabRow`、`FloatingActionButton`、`FloatingToolbar` | `GlassTabRow`、`GlassFloatingActionButton`、`GlassFloatingToolbar`，采样下方内容 |
+| 页内分类 / 页面操作 | [TabRowWithContour 或 TabRow](#tabs)、`FloatingActionButton`、`FloatingToolbar` | [GlassSegmentedTabRow、GlassScrollableTabRow 或 GlassTabRow](#tabs)；`GlassFloatingActionButton` 和 `GlassFloatingToolbar` 采样下方内容 |
 | 选中内容后的批量操作 | `FloatingToolbar` | [GlassActionBar](../../../skills/miuix/assets/examples/GlassNavigation.kt)，操作完成后回到原导航状态 |
 | 页面分组 | `SmallTitle` → `Card` 或拼接卡片 | 正文沿用不透明卡片，玻璃表面内的分组用 `GlassCard` |
 | 跳转、开关、复选、单选、滑杆 | `ArrowPreference`、`SwitchPreference`、`CheckboxPreference`、`RadioButtonPreference`、`SliderPreference` | 同样[优先用这些 Preference](preferences.md#rows)，包括玻璃弹层内的设置行 |
@@ -47,6 +47,17 @@ OS3 和 OS4 是两种应用样式，共用 `MiuixTheme`。以下包名都以 `to
 
 `GlassIconButton` 默认采用顶栏尺寸、材质、`GlassTopAppBarDefaults.buttonFill()` 和 `GlassShadows.Regular`，而 `GlassNavigationBar.trailingAction` 在胶囊外自行控制尺寸与表面；为底栏旁放置独立圆形 `trailingAction` 按钮时，应显式传入 `size = GlassNavigationBarDefaults.Height`、底栏的 `backdrop`、`material = GlassNavigationBarDefaults.material()`、`stroke = GlassNavigationBarDefaults.stroke()`、`shadow = GlassShadows.Float`、匹配的回退 `fill` 以及 `28.dp` 内部图标。
 
+<a id="tabs"></a>
+### 按层级与样式选择标签栏
+
+两代样式都同时提供“连体轨道次级切换”和用于更宽分类导航的标签栏。
+
+- **OS3 `TabRowWithContour`（次级切换与顶栏头部）**：带外轮廓轨道与滑动指示器。优先用于页内分组切换（如时间粒度或模式切换）以及常驻顶栏 `bottomContent`。
+- **OS3 `TabRow`（主级分类）**：基于 `LazyRow` 的开放式横向标签栏，用于页面主级分类或较长的可滚动分类条。
+- **OS4 `GlassSegmentedTabRow`（2–4 个固定等宽切换的默认首选）**：对应 OS3 的 `TabRowWithContour`。用于视图、模式或时间粒度等互斥切换，以及 `GlassTopAppBar.bottomContent` 或 `GlassBottomSheet.headerBottomContent` 中的少量固定分类。连体轨道与滑动指示器将选项收束为一体化的连续切换控件。放在玻璃头部时，按滚动状态驱动 `surfaceAlpha`（静止 `0f`，滚动后 `1f`）以继承头部采样源；放在静态正文流中时，传未挂载的 `rememberLayerBackdrop()`、`surfaceAlpha = 0f` 和 `shadow = null`，以平贴正文的 OS4 静止轨道与滑动指示器呈现。
+- **OS4 `GlassScrollableTabRow`**：标签较多、动态增减或文案长短不一、需要横向滚动时使用。每个胶囊在最小宽度之上按文案自适应宽度，按[越界回弹](layout.md#overscroll)接入 `overScrollHorizontal()` 和 `LocalOverscrollFactory provides null`。
+- **OS4 `GlassTabRow`（适用场景较窄）**：彼此独立的等宽玻璃胶囊。用于需要呈现为独立筛选/排序芯片的 2–4 项固定条件，或明确需要 `GlassTabRowDefaults.primaryColors()`（主题色强调选中）以及更矮的 `GlassTabRowDefaults.NeutralHeight`（`35.dp`）配 `GlassTabRowDefaults.neutralColors()` 的场景。
+
 <a id="sampling"></a>
 ## OS4：谁读取哪一层
 
@@ -77,7 +88,7 @@ OS3 和 OS4 是两种应用样式，共用 `MiuixTheme`。以下包名都以 `to
 | `GlassNavigationRail`、玻璃 FAB 和工具栏 | 传 `backdrop = null`，使用组件的回退填充。自定义填充要保证图标和文字可读。 |
 | `GlassDialog`、`GlassBottomSheet`、`GlassDropdownPreference`、`GlassDropdownPopup`、`GlassPopup` | 传 `backdrop = null`，使用不透明填充。 |
 | `GlassTopAppBar` | 传 `backdrop = null` 停止采样。默认渐变遮罩仍随滚动和折叠变化，不会变成整栏不透明填充。推荐 `progressiveBlur = blurActive`；渐进模糊需要 `progressiveBlur = true` 且采样源有效。 |
-| `GlassTabRow` | 可传 `backdrop = null`。放在玻璃头部时，还要检查从头部继承的采样源。 |
+| `GlassTabRow`、`GlassScrollableTabRow` | 可传 `backdrop = null`。放在玻璃头部时，还要检查从头部继承的采样源。 |
 | `GlassSegmentedTabRow` | 要求非空 `Backdrop`。可传 `source ?: rememberLayerBackdrop()`，备用源仅作参数，保持未挂载。关闭时设 `surfaceAlpha = 0f`，保留轨道和选中态，并检查头部继承的源。 |
 | `GlassTransformPopup`、`GlassSecondaryPopup` | `null` 可能沿用锚点的源。同步检查按钮和头部继承的源；用 `GlassIconDropdownMenu` 时还要检查显式传入的 `secondaryBackdrop`。 |
 | `GlassSearchOverlay` | 显式传 `blurEnabled = blurActive`，使用 `glassSearchBarTransition` 时也传同一个值。两处默认均为 `true`，独立于页面的 `backdrop`。 |

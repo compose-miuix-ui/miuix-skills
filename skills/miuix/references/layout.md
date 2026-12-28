@@ -129,7 +129,7 @@ LazyColumn(
 | Standalone lazy lists | Use `Modifier.overScrollVertical()` on `LazyColumn` and `Modifier.overScrollHorizontal()` on `LazyRow`. Pass `overscrollEffect = null` to both. |
 | Horizontal tool row | On `Row`, use `.overScrollHorizontal().horizontalScroll(rememberScrollState(), overscrollEffect = null)`. Handle horizontal scrolling independently of the top app bar’s vertical scrolling. |
 | Tab row with built-in scrolling | `GlassScrollableTabRow` already uses `horizontalScroll`. Add `overScrollHorizontal()` to its `modifier` and wrap only that component in `CompositionLocalProvider(LocalOverscrollFactory provides null)`. See [GlassHeaderTabs](../assets/examples/GlassNavigation.kt). |
-| Drag-to-reorder list | Connect overscroll, nested scroll, and `contentPadding` like a regular list, and pass `MiuixScrollBehavior(canScroll = { !isDragging })` so item drags do not collapse the top app bar. |
+| Drag-to-reorder list | Connect overscroll, nested scroll, and `contentPadding` like a regular list, and pass `MiuixScrollBehavior(canScroll = { !isDragging })` to keep the top app bar state locked during item drags. |
 | Search results and bottom sheets | Give each its own list state. Pass offsets through the [search overlay](overlays.md#search) or [bottom sheet](overlays.md#dialogs) API. |
 
 **Nested gestures:** With `overScrollVertical` on the list, connect the top app bar there as shown above. Leave `topAppBarScrollBehavior` unset on the outer `PullToRefresh` so rebound does not count as content scrolling. Overscroll yields to a refresh container that can handle the pull. A sheet can take over only if `enableNestedScroll` and `allowDismiss` are both on and the downward drag starts at the top of the content. Reaching the top midway through a drag does not dismiss the sheet.
@@ -155,7 +155,7 @@ Pass the same `PagerState` and `flingBehavior` instance to the modifier and the 
 
 ### Connect tabs and lists
 
-Copy [TabPager.kt](../assets/examples/TabPager.kt) into a module with Compose Foundation and `miuix-ui`. In a pane with bounded height under `MiuixTheme`, call `TabPagerHost(inbox, archive)` with two lists of message titles. The host uses a `TabRow` and a separate `LazyColumn` per page. If the app already has a [tab host](navigation.md#tabs), reuse its state and call `TabPager` directly. Neither component needs `miuix-nav` or Glass.
+Copy [TabPager.kt](../assets/examples/TabPager.kt) into a module with Compose Foundation and `miuix-ui`. In a pane with bounded height under `MiuixTheme`, call `TabPagerHost(inbox, archive)` with two lists of message titles. The host uses `TabRow` as a primary category bar and a separate `LazyColumn` per page; select the matching [tab row](surfaces.md#tabs) for secondary switches or OS4 screens. If the app already has a [tab host](navigation.md#tabs), reuse its state and call `TabPager` directly. Neither component needs `miuix-nav` or Glass.
 
 The example uses `PagerDefaults.flingBehavior` with `snapAnimationSpec = PagerNavigationSpringSpec` to match the spring used for tab taps. It sets `beyondViewportPageCount = 1` to lay out one extra page on each side. Preloading costs extra layout work. It isn't required for cross-axis interception and can't replace the nested scroll connection.
 

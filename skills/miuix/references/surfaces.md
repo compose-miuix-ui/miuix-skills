@@ -12,7 +12,7 @@ Use a navigation bar for peer destinations, a tab row for categories within a sc
 | Top app bar, back button and [actions](optional.md#top-bar-actions) | `TopAppBar` with rectangular `textureBlur` and `IconButton` controls | `GlassTopAppBar` and `GlassIconButton`. Buttons inherit the bar’s material. |
 | Narrow-screen navigation | `NavigationBar` with `NavigationBarItem` for full-width blur, or `FloatingNavigationBar` with `FloatingNavigationBarItem` to blur only the capsule | `GlassNavigationBar` with a `List<GlassNavigationItem>`, `selectedIndex` and `onSelect` |
 | Wide-screen navigation | Reserve space for `NavigationRail` with `NavigationRailItem`. Remove the bottom bar but keep the top app bar blur. | `GlassNavigationRail` with the same navigation data as the bottom bar |
-| Categories and actions within a screen | `TabRow`, `FloatingActionButton`, `FloatingToolbar` | `GlassTabRow`, `GlassFloatingActionButton`, `GlassFloatingToolbar` sample the content underneath. |
+| Categories and actions within a screen | [TabRowWithContour or TabRow](#tabs), `FloatingActionButton`, `FloatingToolbar` | [GlassSegmentedTabRow, GlassScrollableTabRow, or GlassTabRow](#tabs); `GlassFloatingActionButton` and `GlassFloatingToolbar` sample the content underneath. |
 | Batch actions on selected items | `FloatingToolbar` | [GlassActionBar](../assets/examples/GlassNavigation.kt). Return to the previous navigation state after the action. |
 | Groups on a screen | `SmallTitle` followed by a `Card` or joined cards | Keep opaque cards in the main content. Use `GlassCard` for groups inside glass surfaces. |
 | Links to other screens, switches, checkboxes, radio buttons and sliders | `ArrowPreference`, `SwitchPreference`, `CheckboxPreference`, `RadioButtonPreference`, `SliderPreference` | [Prefer the same Preference components](preferences.md#rows), including for rows inside glass overlays. |
@@ -45,6 +45,17 @@ Keep both bars in composition in the same bottom slot and switch between them wi
 
 Because `GlassIconButton` defaults to top-bar dimensions, material, `GlassTopAppBarDefaults.buttonFill()`, and `GlassShadows.Regular` while `GlassNavigationBar.trailingAction` owns its own size and surface outside the capsule, style a circular `trailingAction` button explicitly with `size = GlassNavigationBarDefaults.Height`, the bar's `backdrop`, `material = GlassNavigationBarDefaults.material()`, `stroke = GlassNavigationBarDefaults.stroke()`, `shadow = GlassShadows.Float`, a matching fallback `fill`, and a `28.dp` inner icon.
 
+<a id="tabs"></a>
+### Choose tab rows by hierarchy and style
+
+Both styles pair a joined-track secondary switcher with open or pill-based tabs for broader category navigation.
+
+- **OS3 `TabRowWithContour` (secondary and header switches):** Joined contour track with a sliding indicator. Prefer it for in-page section switches (such as time range or mode toggles) and persistent header `bottomContent`.
+- **OS3 `TabRow` (primary categories):** Open horizontal tabs backed by a `LazyRow` for primary page-level categories or longer scrollable category lists.
+- **OS4 `GlassSegmentedTabRow` (default for 2–4 fixed equal-width switches):** The OS4 counterpart to `TabRowWithContour`. Use for mutually exclusive view, mode, or range switches and for compact fixed categories in `GlassTopAppBar.bottomContent` or `GlassBottomSheet.headerBottomContent`. The joined track and sliding indicator unify the options into one continuous control. Inside a glass header, drive `surfaceAlpha` from scroll state (`0f` at rest, `1f` when scrolled) to inherit the header backdrop; inside static in-flow page content, pass an unattached `rememberLayerBackdrop()`, `surfaceAlpha = 0f`, and `shadow = null` to render the flat OS4 resting track and sliding indicator cleanly.
+- **OS4 `GlassScrollableTabRow`:** Use when there are many, dynamic, or variable-length labels that need horizontal scrolling. Each pill sizes to its label above a minimum width. Connect `overScrollHorizontal()` and `LocalOverscrollFactory provides null` as in [overscroll](layout.md#overscroll).
+- **OS4 `GlassTabRow` (narrower use):** Separate equal-width glass pills. Reserve it for 2–4 fixed filter or sort pills that should read as independent chips, or when you specifically need `GlassTabRowDefaults.primaryColors()` (accented selection) or the shorter `GlassTabRowDefaults.NeutralHeight` (`35.dp`) with `GlassTabRowDefaults.neutralColors()`.
+
 <a id="sampling"></a>
 ## OS4: which layer each component samples
 
@@ -75,7 +86,7 @@ If the user disables blur or the device lacks support, keep the glass controls a
 | `GlassNavigationRail`, glass FAB and toolbars | Pass `backdrop = null` for the component's fallback fill. If you customize the fill, keep icons and text legible. |
 | `GlassDialog`, `GlassBottomSheet`, `GlassDropdownPreference`, `GlassDropdownPopup`, `GlassPopup` | Pass `backdrop = null` for an opaque fill. |
 | `GlassTopAppBar` | Pass `backdrop = null` to stop sampling. The default gradient scrim still responds to scrolling and collapse. The whole bar does not become opaque. Prefer `progressiveBlur = blurActive`; progressive blur requires both `progressiveBlur = true` and a valid backdrop. |
-| `GlassTabRow` | You can pass `backdrop = null`. Inside a glass header, also check for an inherited backdrop. |
+| `GlassTabRow`, `GlassScrollableTabRow` | You can pass `backdrop = null`. Inside a glass header, also check for an inherited backdrop. |
 | `GlassSegmentedTabRow` | Requires a non-null `Backdrop`. You can pass `source ?: rememberLayerBackdrop()`. Leave the spare backdrop unattached; it only satisfies the parameter requirement. When blur is off, set `surfaceAlpha = 0f` to keep the track and selection visible, and check for a backdrop inherited from the header. |
 | `GlassTransformPopup`, `GlassSecondaryPopup` | `null` may reuse the anchor's backdrop. Also check backdrops inherited from the button and header. With `GlassIconDropdownMenu`, check any explicit `secondaryBackdrop` too. |
 | `GlassSearchOverlay` | Explicitly pass `blurEnabled = blurActive`. Pass the same value to `glassSearchBarTransition` if you use it. Both default to `true`, independently of the page's `backdrop`. |
