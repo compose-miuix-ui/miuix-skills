@@ -45,6 +45,8 @@ OS3 和 OS4 是两种应用样式，共用 `MiuixTheme`。以下包名都以 `to
 
 在同一底部槽位用 `visible` 切换导航栏和操作栏，保留两者的组合。操作栏接替底栏时传 `enterDelayMillis = 100L`，独立搭配侧栏或顶部导航时沿用 `0L`。延迟只用于完全隐藏后的入场，退场中重新显示会直接折返。顶栏同步切换时用 `showAlternateButtons`、`alternateNavigationIcon` 和 `alternateActions`，备用插槽传 `null` 沿用原按钮，传 `{}` 隐藏该侧按钮。
 
+`GlassIconButton` 默认采用顶栏尺寸、材质、`GlassTopAppBarDefaults.buttonFill()` 和 `GlassShadows.Regular`，而 `GlassNavigationBar.trailingAction` 在胶囊外自行控制尺寸与表面；为底栏旁放置独立圆形 `trailingAction` 按钮时，应显式传入 `size = GlassNavigationBarDefaults.Height`、底栏的 `backdrop`、`material = GlassNavigationBarDefaults.material()`、`stroke = GlassNavigationBarDefaults.stroke()`、`shadow = GlassShadows.Float`、匹配的回退 `fill` 以及 `28.dp` 内部图标。
+
 <a id="sampling"></a>
 ## OS4：谁读取哪一层
 

@@ -131,6 +131,7 @@ LazyColumn(
 | 独立惰性列表 | `LazyColumn` 用 `Modifier.overScrollVertical()`，`LazyRow` 用 `Modifier.overScrollHorizontal()`。两者都传 `overscrollEffect = null`。 |
 | 横向工具行 | `Row` 用 `.overScrollHorizontal().horizontalScroll(rememberScrollState(), overscrollEffect = null)`，与纵向顶栏各自处理滚动。 |
 | 内置滚动的标签栏 | `GlassScrollableTabRow` 已有 `horizontalScroll`。在组件的 `modifier` 上加 `overScrollHorizontal()`，用 `CompositionLocalProvider(LocalOverscrollFactory provides null)` 仅包住该组件。见 [GlassHeaderTabs](../../../skills/miuix/assets/examples/GlassNavigation.kt)。 |
+| 拖拽排序列表 | 按常规列表接入越界回弹、嵌套滚动与 `contentPadding`，并传 `MiuixScrollBehavior(canScroll = { !isDragging })`，避免拖拽条目时误折叠顶栏。 |
 | 搜索结果和底部面板 | 各自持有列表状态，按[搜索层](overlays.md#search)或[底部面板](overlays.md#dialogs)的接口传递偏移。 |
 
 **嵌套手势**：列表使用 `overScrollVertical` 时，按上例在列表上连接顶栏。外层 `PullToRefresh` 不再传 `topAppBarScrollBehavior`，避免回弹被计入正文滚动量。若刷新容器能处理本次下拉，纵向回弹会让路。底部面板仅在 `enableNestedScroll` 和 `allowDismiss` 均开启，且从内容顶部开始下拉时才可接管。一次拖动中途到达顶部，不会转为关闭面板。

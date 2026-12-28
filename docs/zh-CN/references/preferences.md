@@ -5,7 +5,7 @@
 <a id="rows"></a>
 ## 按用户操作选择组件
 
-两代样式的标准设置行都优先用 `miuix-preference`。视觉表面交给 `Card` 或 `GlassCard`，额外内容优先用行内插槽。打开新表面时再按[样式与采样](surfaces.md)选择对应组件。
+两代样式的标准设置行都优先用 `miuix-preference`。视觉表面交给 `Card` 或 `GlassCard`，额外内容优先用行内插槽（`BasicComponent` 和 Preference 行在 `startAction` 后已内置 `8.dp` 间距，自定义前置内容只需补少量尾部留白）。打开新表面时再按[样式与采样](surfaces.md)选择对应组件。
 
 - **只读**：用 `BasicComponent(title = …, summary = …)`，由组件测量长文字和尾部控件。跳转箭头留给可操作的行。
 - **开关**：`SwitchPreference` 保留整行点击、滑块拖动和触觉反馈。基础 `Switch` 在 `onCheckedChange = null` 时只展示状态。名称要说清改变的行为。例如，关闭[跨轴拦截](layout.md#pager)后恢复 Compose 原生分页手势，并不禁止横滑切页。

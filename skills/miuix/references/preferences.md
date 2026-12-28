@@ -3,7 +3,7 @@
 <a id="rows"></a>
 ## Choose a control by the action
 
-For standard rows in either style, prefer `miuix-preference`. Let `Card` or `GlassCard` supply the surface and use row slots for extra content. If a row opens a new surface, choose that component separately by [style and sampling](surfaces.md).
+For standard rows in either style, prefer `miuix-preference`. Let `Card` or `GlassCard` supply the surface and use row slots for extra content (`BasicComponent` and Preference rows already insert `8.dp` after `startAction`, so custom leading content needs little extra trailing space). If a row opens a new surface, choose that component separately by [style and sampling](surfaces.md).
 
 - **Read-only information:** Use `BasicComponent(title = …, summary = …)` to measure long text and trailing controls together. Reserve arrows for actionable rows.
 - **Switch:** `SwitchPreference` handles row clicks, thumb dragging, and haptics. A plain `Switch` with `onCheckedChange = null` only displays state. Name the behavior that changes. For example, turning off [cross-axis interception](layout.md#pager) restores Compose's native paging gestures. It doesn't disable swiping.

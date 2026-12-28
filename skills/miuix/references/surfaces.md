@@ -43,6 +43,8 @@ Use `GlassNavigationBar` or `GlassNavigationRail` to switch destinations. Use `G
 
 Keep both bars in composition in the same bottom slot and switch between them with `visible`. Pass `enterDelayMillis = 100L` when the action bar replaces the bottom navigation bar. Keep `0L` when using it independently alongside a navigation rail or top navigation. The delay applies only when entering from a fully hidden state. Showing the bar during exit immediately reverses the transition. To switch the top app bar buttons at the same time, use `showAlternateButtons`, `alternateNavigationIcon` and `alternateActions`. Pass `null` to an alternate slot to keep the original buttons or `{}` to hide the buttons on that side.
 
+Because `GlassIconButton` defaults to top-bar dimensions, material, `GlassTopAppBarDefaults.buttonFill()`, and `GlassShadows.Regular` while `GlassNavigationBar.trailingAction` owns its own size and surface outside the capsule, style a circular `trailingAction` button explicitly with `size = GlassNavigationBarDefaults.Height`, the bar's `backdrop`, `material = GlassNavigationBarDefaults.material()`, `stroke = GlassNavigationBarDefaults.stroke()`, `shadow = GlassShadows.Float`, a matching fallback `fill`, and a `28.dp` inner icon.
+
 <a id="sampling"></a>
 ## OS4: which layer each component samples
 
