@@ -1,8 +1,8 @@
 ---
 name: miuix
 description: >-
-  Build, migrate, debug, or review Miuix (top.yukonga.miuix.kmp) UI for Android Jetpack Compose, Compose Multiplatform, and Desktop JVM. Use when the project uses Miuix or the user explicitly requests it. Covers HyperOS 3/4 (OS3/OS4), miuix-preference, miuix-blur, miuix-glass, SmallTitle, collapsing top app bars, smooth corners, overscroll, navigation, search, overlays, adaptive layouts, and desktop windows.
-  使用 Miuix 开发、迁移、排查和审查 Compose 界面，涵盖设置页、折叠顶栏、分组标题、玻璃效果、平滑圆角、越界回弹、导航、搜索、弹层和自适应布局。适用于已使用或明确选用 Miuix 的项目。
+  Build, migrate, debug, or review Miuix (top.yukonga.miuix.kmp) UI for Android Jetpack Compose, Compose Multiplatform, and Desktop JVM. Use when the project uses Miuix or the user explicitly requests it. Covers HyperOS 3/4 (OS3/OS4), miuix-preference, miuix-blur, miuix-glass, SmallTitle, collapsing top app bars, smooth corners, overscroll, HorizontalPager cross-axis interception, navigation, search, overlays, adaptive layouts, and desktop windows.
+  使用 Miuix 开发、迁移、排查和审查 Compose 界面，涵盖设置页、折叠顶栏、分组标题、玻璃效果、平滑圆角、越界回弹、横滑切页与跨轴拦截、导航、搜索、弹层和自适应布局。适用于已使用或明确选用 Miuix 的项目。
 ---
 
 # Build with Miuix
@@ -28,6 +28,7 @@ Reply in the user's language unless asked otherwise. Keep API names and identifi
 | Build or migrate another page | Reuse the host. Combine [layout and scrolling](references/layout.md) with [components and materials](references/surfaces.md). For runtime switching, see [DualStyle.kt](assets/examples/DualStyle.kt). |
 | Change theme, corners, or blur | [Theme and device support](references/theme.md), [OS3 bar blur](references/blur.md), [OS4 backdrop layers](references/surfaces.md#sampling) |
 | Edit settings or lists | [Preference rows and pickers](references/preferences.md), [headings and joined cards](references/groups.md) |
+| Swipe between tabs or fix a missed first drag | [Pager and list gestures](references/layout.md#pager), [tab selection](references/navigation.md#tabs) |
 | Handle overlays, input, or search | [Modal focus and back](references/overlays.md#dialogs), [search and restoration](references/overlays.md#search) |
 | Change navigation, icons, or windows | [Routes and page state](references/navigation.md), [symbols](references/optional.md#symbols), [top app bar action spacing](references/optional.md#top-bar-actions), [desktop windows](references/optional.md#window) |
 | Debug or review | Trace the interaction through state, layout, drawing, and dismissal. Use the [checklist](references/verify.md) to report the trigger, location, impact, and fix. |

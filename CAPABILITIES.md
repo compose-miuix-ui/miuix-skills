@@ -29,6 +29,7 @@ Choose `--platform` (`android`, `kmp`, or `jvm`), `--theme` (`os3` or `os4`), an
 | Migrate between OS3 and OS4 | Preserve interactions and business state while changing [visual components](skills/miuix/references/surfaces.md). |
 | Apply a theme or fallback | Separate preferences from effective [light, dark, Monet, corner, and blur settings](skills/miuix/references/theme.md). |
 | Lay out navigation, forms, or two panes | Use [available space](skills/miuix/references/layout.md) to handle insets, collapsing titles, overscroll on both axes, RTL, and large text. |
+| Swipe between tabs with scrollable lists | The starter switches tabs on tap. For swipes, choose [cross-axis interception or native paging](skills/miuix/references/layout.md#pager) independently of the bar style. |
 | Diagnose solid fills, ghosting, or seams | Check [bar blur](skills/miuix/references/blur.md), [glass sampling bounds](skills/miuix/references/surfaces.md#sampling), and [joined card fills](skills/miuix/references/groups.md). |
 | Edit preferences | Choose [rows and pickers](skills/miuix/references/preferences.md) for switches, checkboxes, radio buttons, grouped dropdowns, sliders, and exact input. |
 | Handle overlays and keyboards | Coordinate focus, screen readers, submission, and dismissal for [dialogs, sheets, menus, and search](skills/miuix/references/overlays.md). |
@@ -52,6 +53,7 @@ Copy the files listed in each guide into the same package. [Runtime switching](s
 | [NotesHost.kt](skills/miuix/assets/examples/NotesHost.kt) | Navigate to details, handle back, and clip transitions. |
 | [ScalePreference.kt](skills/miuix/assets/examples/ScalePreference.kt) | Preview a percentage and validate exact input before confirmation. |
 | [SyncPolicy.kt](skills/miuix/assets/examples/SyncPolicy.kt) | Offer mutually exclusive choices with explanatory text in a dialog. |
+| [TabPager.kt](skills/miuix/assets/examples/TabPager.kt) | Connect a tab row and two lists to one pager, switch gesture modes, and realign interrupted page changes. |
 
 <a id="checks"></a>
 ## Local verification

@@ -160,6 +160,8 @@ def main():
         tests.mkdir(parents=True)
         shutil.copy(TESTS / "SettingsTest.kt", tests)
         shutil.copy(examples / "GroupedSettings.kt", tests)
+        shutil.copy(examples / "TabPager.kt", tests)
+        shutil.copy(TESTS / "TabPagerTest.kt", tests)
         if theme == "os4":
             for name in ("NavigationIcons", "GlassNavigation", "GlassSearch", "ScalePreference", "SyncPolicy", "NotesHost", "DualStyle"):
                 shutil.copy(examples / f"{name}.kt", tests)
@@ -177,6 +179,7 @@ def main():
         (package / "MainActivity.kt").write_text(ACTIVITY, encoding="utf-8")
         if theme == "os3":
             shutil.copy(examples / "FloatingTabs.kt", package)
+            shutil.copy(examples / "TabPager.kt", package)
             shutil.copy(examples / "NavigationIcons.kt", package)
         else:
             shutil.copy(SKILL / "assets/os3/SettingsShell.kt", package / "Os3Shell.kt")

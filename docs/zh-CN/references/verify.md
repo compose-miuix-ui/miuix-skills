@@ -60,6 +60,8 @@
 | [分组标题](groups.md#small-title) | 对照全宽列表和已有 `12.dp` 缩进的表单。使用默认行内距且起始侧没有前置内容时，标题与行文字起边都距正文起边 `28.dp`，标题上下各 `8.dp`。隐藏空组时一并移除组间距。 |
 | [纵向越界](layout.md#overscroll) | 在列表首尾继续拖动，按住时观察位移，松手后正文回到原位。短内容也能回弹。反复拖动后检查滚动位置、顶栏材质和单次回弹效果。 |
 | 横向与嵌套滚动 | 在横向标签栏和工具行两端拖动，松手后再点选，顶栏高度保持稳定。搜索结果、弹窗和面板回弹时底页保持原位。启用下拉刷新或下拉关闭时检查手势交接。 |
+| [跨轴拦截](layout.md#pager) | 分别在列表惯性滚动和 Miuix 竖向回弹时横滑切页。在新页露出的区域立即竖滑。先确认页面还在横向移动，再确认第一次竖滑就让新页列表发生位移。吸附期间反向横滑。另测横向子控件、Shift+滚轮、触控板和无障碍翻页。 |
+| [分页模式与中断](layout.md#pager) | 切换到原生分页模式，向两个方向横滑切页。若提供持久化，重启核对选择。两种模式下都在分页吸附期间打开弹层，横滑底页或点击底层标签都不应切页。关闭弹层后，预期标签页对齐且偏移归零，只有该页响应操作，点击和横滑切页均恢复正常。 |
 | 搜索 | 关模糊后展开，检查顶栏转场与首项避让。输入、收起、重开，检查清空和点选历史词恢复。查询变化后回顶，区分加载、无匹配、失败和重试。选择同标题的不同记录，核对结果 ID。快速重开时检查底页隔离、焦点和退场内容。 |
 | 编辑 | 编辑中重建恢复草稿。分别用取消、遮罩、返回关闭，重开同一项显示已保存值。检查短窗口、IME 和退场中重新打开。 |
 | 提交 | 连点保存只提交一次；取消后即使在退场期间点击保存，也保留原值。失败可重试，失效选项待重选后写回。破坏性操作说明后果并使用对应角色。 |
@@ -84,4 +86,5 @@
 - **构建与兼容性**：[版本目录](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/gradle/libs.versions.toml)、[接入指南](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/docs/zh_CN/guide/getting-started.md)
 - **图标与桌面**：[符号图标](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/docs/zh_CN/guide/icons.md)、[窗口接入与 ProGuard](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/docs/zh_CN/guide/miuix-window.md)
 - **导航与布局**：[导航层级与栏位布局](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/example/shared/src/commonMain/kotlin/AppContent.kt)、[边距与顶栏](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/example/shared/src/commonMain/kotlin/utils/PageUtils.kt)
+- **分页手势**：[模式与输入支持](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/docs/zh_CN/guide/utils.md)、[手势接管与嵌套滚动](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/miuix-ui/src/commonMain/kotlin/top/yukonga/miuix/kmp/utils/PagerGestureUtils.kt)
 - **材质与列表**：[设置页与模糊](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/example/shared/src/commonMain/kotlin/SettingsPage.kt)、[玻璃表面](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/example/shared/src/commonMain/kotlin/GlassPage.kt)、[拼接卡片与接缝](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/example/shared/src/commonMain/kotlin/component/GroupedCardItems.kt)

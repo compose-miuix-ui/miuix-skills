@@ -8,7 +8,7 @@
 两代样式的标准设置行都优先用 `miuix-preference`。视觉表面交给 `Card` 或 `GlassCard`，额外内容优先用行内插槽。打开新表面时再按[样式与采样](surfaces.md)选择对应组件。
 
 - **只读**：用 `BasicComponent(title = …, summary = …)`，由组件测量长文字和尾部控件。跳转箭头留给可操作的行。
-- **开关**：`SwitchPreference` 保留整行点击、滑块拖动和触觉反馈。基础 `Switch` 在 `onCheckedChange = null` 时只展示状态。
+- **开关**：`SwitchPreference` 保留整行点击、滑块拖动和触觉反馈。基础 `Switch` 在 `onCheckedChange = null` 时只展示状态。名称要说清改变的行为。例如，关闭[跨轴拦截](layout.md#pager)后恢复 Compose 原生分页手势，并不禁止横滑切页。
 - **复选**：各项独立切换用 `CheckboxPreference`，传 `checked` 和 `onCheckedChange`。图标放 `startAction`，尾部复选框用 `checkboxLocation = CheckboxLocation.End`。单独使用基础 `Checkbox` 时，二态也用 `checked: Boolean` 和 `onCheckedChange`；由父行处理点击时传 `onCheckedChange = null`。需要半选才用 `state: ToggleableState` 和 `onClick`。
 - **单选**：互斥选项共用一个选中 ID，父容器加 `Modifier.selectableGroup()`。每项由 `RadioButtonPreference` 统一处理点击和角色，外层只负责布局。再次选择当前项可关弹窗，保持原值。
 - **滑杆**：单值用 `SliderPreference`，区间用 `RangeSliderPreference`。用 `valueText` 显示数值，用 `onClick` 打开[精确输入弹窗](#scale)。

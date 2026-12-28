@@ -8,7 +8,7 @@ The [`miuix`](skills/miuix/SKILL.md) skill helps coding agents build, migrate, a
 
 - **Project setup:** Generate Kotlin sources for a HyperOS 3 (OS3) or HyperOS 4 (OS4) settings page, a Gradle dependency snippet, and an optional desktop entry point.
 - **Components and theme:** Prefer `miuix-preference` for standard settings rows. For OS4 dialogs, sheets, dropdowns, and menus, prefer the Glass components in the target version. Handle light and dark modes, Monet colors, smooth corners, background blur, and device fallbacks.
-- **Layout and scrolling:** Adapt bottom bars, navigation rails, list-detail panes, and system insets. Coordinate collapsing top app bars, section headings, and vertical and horizontal overscroll.
+- **Layout and scrolling:** Adapt bottom bars, navigation rails, list-detail panes, and system insets. Coordinate collapsing top app bars, section headings, overscroll, and [vertical scrolling during a page change](skills/miuix/references/layout.md#pager).
 - **Navigation and interaction:** Separate destinations from contextual actions. Handle grouped dropdowns, search history, dialog focus, system back, and state restoration.
 - **Debugging and review:** Check components against the resolved library version. Diagnose ghosting, hairline seams, double padding, and lost state.
 

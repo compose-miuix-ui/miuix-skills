@@ -35,7 +35,7 @@
 └─ 根 popup host（含菜单、弹窗、底部面板和遮罩）
 ```
 
-- **标签**：在宽窄分支外持有导航栈和选中 ID。[固定标签模板](../../../skills/miuix/assets/Settings.kt) 用 `rememberSaveable` 保存选中项，每页保留自己的列表和顶栏滚动状态。`SaveableStateProvider` 只包正文；共享 `Scaffold`、底栏和录制层保持挂载，让指示器从原位置过渡。支持横滑时，手势与点击共用一个 `PagerState`。[动态标签按 ID 定位](navigation.md#tabs)。
+- **标签**：在宽窄分支外持有导航栈和选中 ID。[固定标签模板](../../../skills/miuix/assets/Settings.kt) 用 `rememberSaveable` 保存选中项，每页保留自己的列表和顶栏滚动状态。`SaveableStateProvider` 只包正文；共享 `Scaffold`、底栏和录制层保持挂载，让指示器从原位置过渡。[支持横滑](#pager)时，手势与点击共用一个 `PagerState`。[动态标签按 ID 定位](navigation.md#tabs)。
 - **正文**：同一栈始终由同一个 `NavDisplay` 承载。保持正文宿主的调用位置；需要换位时，用 `remember` 持有 `movableContentOf`，移动整个宿主。仅复用同一个 Composable 函数和 `PagerState`，页内列表和草稿仍可能重建。转场中各页独立持有列表、滚动行为和顶栏采样源。
 - **侧栏**：首次进入或跨过展开断点时采用默认值。同一区间内优先恢复用户的手动选择。[OS4 模板](../../../skills/miuix/assets/os4/SettingsShell.kt) 保存上一次断点区间，`LaunchedEffect` 只在区间变化时更新展开状态。
 - **弹层**：保留根 `popupHost`。支持 `renderInRootScaffold` 的弹层默认由根宿主承载。只有内层弹层都有其他宿主时才可在内层设置 `popupHost = {}`。直接在 `BoxScope` 绘制的菜单放在[采样范围](surfaces.md#sampling)之外，给菜单留出完整显示区域。
@@ -136,6 +136,33 @@ LazyColumn(
 **嵌套手势**：列表使用 `overScrollVertical` 时，按上例在列表上连接顶栏。外层 `PullToRefresh` 不再传 `topAppBarScrollBehavior`，避免回弹被计入正文滚动量。若刷新容器能处理本次下拉，纵向回弹会让路。底部面板仅在 `enableNestedScroll` 和 `allowDismiss` 均开启，且从内容顶部开始下拉时才可接管。一次拖动中途到达顶部，不会转为关闭面板。
 
 验收回弹时按住拖动；用滚轮、键盘或触控板的滚轮事件验证普通滚动。
+
+<a id="pager"></a>
+## 横滑切页与跨轴拦截
+
+标签页支持横向切换、页内列表纵向滚动时，优先使用跨轴拦截。列表还在惯性滚动时，可以横滑切页；新页还没停稳时，也能在已露出的区域竖滑列表。按**新一次拖动的方向**决定由哪个组件处理。仅通过点击切换标签的模板不需要 Pager。
+
+### 横向拖动只交给一个手势处理器
+
+`HorizontalPager` 默认使用 Compose 原生手势。添加 `pagerGestureOverride` 后，修饰符默认使用 Miuix 的 `PagerInterceptionMode.CrossAxis` 模式。修饰符、Pager 自身的滚动开关和嵌套滚动连接需要配套配置：
+
+| 交互方式 | 横向手势处理方 | `pageNestedScrollConnection` |
+| --- | --- | --- |
+| `PagerInterceptionMode.CrossAxis` | 由 Miuix 处理翻页。设 `userScrollEnabled = false`，避免两个手势处理器同时处理同一次拖动。 | `PagerGestureNestedScrollConnection` 将竖向位移和速度留给页内内容，分页吸附期间也能竖滑。 |
+| `PagerInterceptionMode.Native` | 修饰符不接管手势。设 `userScrollEnabled = true` 恢复 Compose 原生分页手势。 | `PagerDefaults.pageNestedScrollConnection(state, Orientation.Horizontal)` |
+| 任一模式下临时禁止横滑 | 将修饰符的 `enabled` 和 Pager 的 `userScrollEnabled` 同时设为 `false`。 | 保留所选模式对应的连接。 |
+
+修饰符和 Pager 共用同一个 `PagerState` 和同一个 `flingBehavior` 实例。要在竖向回弹时横滑切页，使用 [Miuix 回弹](#overscroll)或 `MiuixOverscrollFactory`。其他效果不保证能在回弹期间接管手势。
+
+### 连接标签栏与列表
+
+将 [TabPager.kt](../../../skills/miuix/assets/examples/TabPager.kt) 复制到已接入 Compose Foundation 和 `miuix-ui` 的模块。在 `MiuixTheme` 内有高度约束的窗格中调用 `TabPagerHost(inbox, archive)`，传入两组消息标题。宿主使用 `TabRow`，每页各有一个 `LazyColumn`。已有[标签宿主](navigation.md#tabs)时，复用其状态，直接调用 `TabPager`。两者都不依赖 `miuix-nav` 或 Glass。
+
+示例用 `snapAnimationSpec = PagerNavigationSpringSpec` 创建 `PagerDefaults.flingBehavior`，让分页吸附和点击标签使用相同的弹簧参数。示例还设置 `beyondViewportPageCount = 1`，在可见区域两侧各预布局一页。预布局会增加布局开销，既不是跨轴拦截的必要条件，也不能替代嵌套滚动连接。
+
+- **手势偏好**：示例默认开启跨轴拦截。已有应用沿用自己的默认值和存储策略。若允许用户[切换模式](preferences.md#rows)，[单独保存选择](setup.md#state)，不与模糊、平滑圆角或着色器能力绑定。通过 `crossAxisEnabled` 立即应用选择。关闭后恢复原生分页手势。
+- **临时禁用**：[弹层接管输入](overlays.md#dialogs)时传 `navigationEnabled = false`，不改用户偏好。宿主既拦截标签点击，也向分页容器传入 `swipeEnabled = false`。只禁止横滑时，代码仍可发起翻页。
+- **切页中断**：移除手势处理器后，即使页码不变，页面也可能停在两页之间。切换模式或交互权限时检查 `isScrollInProgress` 和 `currentPageOffsetFraction`，不必逐帧检查。示例中的标签顺序固定，使用 `requestScrollToPage` 对齐最近的一页。若产品要求撤销未完成的切换，则按 ID 恢复上次确认的标签。
 
 ## 按内容决定宽度
 

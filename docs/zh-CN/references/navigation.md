@@ -64,6 +64,7 @@ NotesHost(fullScreen = !isInMultiWindowMode && !inPane)
 **目的地**回答“现在在哪一页”，切换后保留选中项。**操作**回答“现在做什么”，例如分享、归档。即使两者共用[底栏](layout.md#bottom-bar)，执行操作也应保留原目的地。图标按[用途](optional.md#icon-style)选。
 
 - **固定标签**：成员与顺序都固定时，可像[设置模板](../../../skills/miuix/assets/Settings.kt)一样保存下标。
+- **可横滑的标签**：[分页容器和标签控件](layout.md#pager)共用一个 `PagerState`。在共同宿主的组合中用 `rememberPagerState` 持有分页状态，用 `val scope = rememberCoroutineScope()` 取得协程作用域。在点击回调中，只有允许导航时才执行 `scope.launch { pagerState.springAnimateToPage(index) }`。指示器跟随 `currentPage`，页面停稳并对齐后按 `settledPage` 确认选中项。拖动中 `targetPage` 还会变化。不要因预加载页面就压入路由、上报选中事件或启用该页的操作和返回处理。
 - **动态标签**：选中项、快捷方式、深链和页面状态都用稳定 ID。底栏、侧栏和 Pager 共用可见列表。渲染时由 ID 查下标，点击或滑动结束后再取回 ID。隐藏前一项时，当前页随 ID 移到新下标；当前项已隐藏时按产品约定回到可见根页或提示用户。列表为空时显示空态。
 - **各标签独立返回**：在分支外为每个标签创建独立的控制器，并用 `rememberSaveableStateHolder()` 创建一个共享的状态持有者。只组合当前标签时，用 `pages.SaveableStateProvider(tab.id)` 包住 `NavDisplay`。Android 上的键须稳定、唯一且能存入 Bundle，例如 `String` 或 `Long`。`NotesHost` 的每个标签最多打开一篇笔记，附件展开状态按标签保存：从附件返回时保留，从列表新开笔记时重置。允许同栈多开时按页面实例区分。常驻 ViewModel 由稳定父级持有，或保留各标签宿主。
 - **Android 入口**：首次启动处理一次启动 `Intent`，宿主重建时优先恢复已有栈。`LaunchedEffect(Unit)` 随重建再次执行，需另行区分首次启动和恢复。每个新 `Intent` 都按导航约定处理，包括再次打开同一目标。

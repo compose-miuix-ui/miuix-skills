@@ -33,7 +33,7 @@ Root theme → Miuix Scaffold (contentWindowInsets = WindowInsets(0) when hostin
 └─ Root popup host (menus, dialogs, bottom sheets and scrims)
 ```
 
-- **Tabs:** Keep the stack and selected ID outside the layout branches. The [fixed-tab starter](../assets/Settings.kt) saves the selection with `rememberSaveable`. Each page retains its own list and top app bar scroll state. Wrap only the page content in `SaveableStateProvider`. Keep the shared `Scaffold`, bottom bar and recording layer mounted so the indicator animates from its previous position. If tabs support swiping, share one `PagerState` between gestures and taps. [Locate dynamic tabs by ID](navigation.md#tabs).
+- **Tabs:** Keep the stack and selected ID outside the layout branches. The [fixed-tab starter](../assets/Settings.kt) saves the selection with `rememberSaveable`. Each page retains its own list and top app bar scroll state. Wrap only the page content in `SaveableStateProvider`. Keep the shared `Scaffold`, bottom bar and recording layer mounted so the indicator animates from its previous position. For [swipeable tabs](#pager), share one `PagerState` between gestures and taps. [Locate dynamic tabs by ID](navigation.md#tabs).
 - **Content:** Always host the same stack in the same `NavDisplay`. Keep the content host at the same call site. If it needs to move, use `remember` to retain `movableContentOf` and move the entire host. Reusing just the same composable function and `PagerState` can still recreate lists and drafts within pages. During transitions, each page keeps its own list, scroll behavior and top app bar backdrop.
 - **Navigation rail:** Use the default expansion state on first entry or when crossing the expansion breakpoint. Within the same range, prefer restoring the user’s manual choice. The [OS4 starter](../assets/os4/SettingsShell.kt) saves the previous breakpoint range. Its `LaunchedEffect` updates the expansion state only when the range changes.
 - **Overlays:** Keep the root `popupHost`. Overlays that support `renderInRootScaffold` use the root host by default. Only set `popupHost = {}` on an inner scaffold if all its overlays have another host. Place menus drawn directly in `BoxScope` outside the [sampling area](surfaces.md#sampling) and leave enough room to display them in full.
@@ -134,6 +134,33 @@ LazyColumn(
 **Nested gestures:** With `overScrollVertical` on the list, connect the top app bar there as shown above. Leave `topAppBarScrollBehavior` unset on the outer `PullToRefresh` so rebound does not count as content scrolling. Overscroll yields to a refresh container that can handle the pull. A sheet can take over only if `enableNestedScroll` and `allowDismiss` are both on and the downward drag starts at the top of the content. Reaching the top midway through a drag does not dismiss the sheet.
 
 Test overscroll by dragging and holding. Use a mouse wheel, keyboard, or trackpad wheel events to verify normal scrolling.
+
+<a id="pager"></a>
+## Cross-axis interception in a horizontal pager
+
+Prefer cross-axis interception when users swipe between tabs with vertically scrolling lists. A horizontal swipe can switch tabs while a list is still flinging. A vertical drag on the incoming page can scroll its list before the pager snaps into place. Let the **direction of the new drag** determine which component handles it. The tap-only starter doesn't need a pager.
+
+### Configure one horizontal gesture handler
+
+`HorizontalPager` uses Compose gestures by default. Adding `pagerGestureOverride` installs Miuix's `PagerInterceptionMode.CrossAxis` handler by default. Configure the modifier, the pager's own scrolling and its nested scroll connection together:
+
+| Interaction | Horizontal gesture handler | `pageNestedScrollConnection` |
+| --- | --- | --- |
+| `PagerInterceptionMode.CrossAxis` | Miuix handles paging. Set `userScrollEnabled = false` to prevent both handlers from processing the same drag. | `PagerGestureNestedScrollConnection` leaves vertical movement and velocity to the page, even during a snap. |
+| `PagerInterceptionMode.Native` | The modifier does nothing. Set `userScrollEnabled = true` to restore Compose paging. | `PagerDefaults.pageNestedScrollConnection(state, Orientation.Horizontal)` |
+| Temporarily block swipes in either mode | Set both the modifier's `enabled` and the pager's `userScrollEnabled` to `false`. | Keep the connection for the chosen mode. |
+
+Pass the same `PagerState` and `flingBehavior` instance to the modifier and the pager. For horizontal takeover during vertical rebound, use [Miuix overscroll](#overscroll) or `MiuixOverscrollFactory`. Other effects don't guarantee takeover during rebound.
+
+### Connect tabs and lists
+
+Copy [TabPager.kt](../assets/examples/TabPager.kt) into a module with Compose Foundation and `miuix-ui`. In a pane with bounded height under `MiuixTheme`, call `TabPagerHost(inbox, archive)` with two lists of message titles. The host uses a `TabRow` and a separate `LazyColumn` per page. If the app already has a [tab host](navigation.md#tabs), reuse its state and call `TabPager` directly. Neither component needs `miuix-nav` or Glass.
+
+The example uses `PagerDefaults.flingBehavior` with `snapAnimationSpec = PagerNavigationSpringSpec` to match the spring used for tab taps. It sets `beyondViewportPageCount = 1` to lay out one extra page on each side. Preloading costs extra layout work. It isn't required for cross-axis interception and can't replace the nested scroll connection.
+
+- **Gesture preference:** The example defaults to cross-axis interception. Keep an existing app's defaults and storage policy. If users can [switch modes](preferences.md#rows), [save their choice](setup.md#state) independently of blur, smooth corners and shader support. Apply it immediately through `crossAxisEnabled`. Turning it off restores native paging.
+- **Temporary blocking:** While an [overlay owns input](overlays.md#dialogs), pass `navigationEnabled = false` without changing the preference. The host blocks tab taps as well as passing `swipeEnabled = false` to the pager. Disabling swipes alone still allows programmatic navigation.
+- **Interrupted snap:** Removing a gesture handler can leave a partial offset even if the page index hasn't changed. Check `isScrollInProgress` and `currentPageOffsetFraction` when the mode or input permission changes, not on every animation frame. For tabs in a fixed order, this example uses `requestScrollToPage` to align the nearest page. If the product cancels unfinished navigation, restore the last confirmed tab by ID instead.
 
 ## Choose width based on content
 
