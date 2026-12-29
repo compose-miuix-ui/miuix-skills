@@ -6,7 +6,7 @@
 
 检查 UI 模块、`settings.gradle.kts` 和版本目录。Miuix 坐标为 `top.yukonga.miuix.kmp:<module>:<version>`，各模块使用同一版本。沿用项目的 Compose 编译器和运行时，确认仓库包含 `google()` 和 `mavenCentral()`。
 
-模板基于 `0.9.5-rc07`，[rc07 构建](verify.md#sources)使用 Kotlin 2.5.0、Compose Multiplatform 1.13.0 和 JDK 21。按[工程实际解析的版本](verify.md#version)适配模板。含 Android 目标时先查[编译 SDK 与宿主要求](#android)。
+模板基于 `0.9.5-rc07`，[参考构建](verify.md#sources)使用 Kotlin 2.5.0、Compose Multiplatform 1.13.0 和 JDK 21。按[工程实际解析的版本](verify.md#version)适配模板。含 Android 目标时先查[编译 SDK 与宿主要求](#android)。
 
 | 工程 | 源码目录 | 依赖写在哪里 | 模块示例 |
 | --- | --- | --- | --- |
@@ -21,7 +21,7 @@
 - 两套模板都直接依赖 `miuix-preference` 和 `androidx.navigationevent:navigationevent-compose:1.2.0`。前者提供设置行，后者供 [DialogFocus](../../../skills/miuix/assets/DialogFocus.kt) 在弹窗退场时接管返回。
 - OS3 用普通组件。模板为栏位模糊引入 `miuix-blur`（传递导出 `miuix-material`）。若只用实色栏，可先从共享页面和 OS3 样式实现中移除 Blur 相关导入、采样源类型、录制、模糊绘制和开关，再移除 Blur 依赖。
 - OS4 加 `miuix-glass`，它传递引入 Blur、Material 和 UI，Preference 仍需单独声明。关闭模糊时保留 Glass 组件。双样式应用合并两套依赖。
-- rc07 的 `miuix-ui` 不再依赖 `material3-window-size-class`。直接使用该库时自行声明依赖。模板按[窗口形态和可用宽度](layout.md#breakpoints)换栏，无需该库。
+- `miuix-ui` 不依赖 `material3-window-size-class`。直接使用该库时自行声明依赖。模板按[窗口形态和可用宽度](layout.md#breakpoints)换栏，无需该库。
 - [导航](navigation.md)和[窗口](optional.md#window)按需添加。KMP 共享代码用共享资源；Activity、文件选择、AWT 和存储由平台层提供。iOS、macOS Native、JS、Wasm 先核实模块发布了哪些目标、工程的 Kotlin 工具链是否支持 Kotlin Archive。由 Gradle 从基础坐标解析平台变体。
 
 ## 生成与手动接入
@@ -74,7 +74,7 @@ fun SettingsDemo() {
 <a id="android"></a>
 ## Android 编译与宿主
 
-rc07 的 Android AAR 要求 **编译 SDK 至少为 37.2**，纯 Android 和 KMP 的 Android 目标都适用。使用 AGP 9.5.3 时，在模块的 `android { … }` 中指定次版本：
+Android AAR 要求 **编译 SDK 至少为 37.2**，纯 Android 和 KMP 的 Android 目标都适用。使用 AGP 9.5.3 时，在模块的 `android { … }` 中指定次版本：
 
 ```kotlin
 compileSdk {
@@ -105,7 +105,7 @@ SideEffect {
 
 **混合 View 宿主**：`MiuixTheme` 在 API 30+ 默认启用挖孔修正。它会给 `LocalView` 的父 View（否则根 View）设置 Insets 监听器和动画回调，最后一个使用该修正的主题离开组合时清空两项回调。若宿主已在同一 View 上设置其中任一回调，默认修正可能覆盖它。两项回调应由同一方管理。若由宿主接管，在主题外提供 `LocalDisplayCutoutFixEnabled provides false`（`.theme` 包），由宿主处理两项回调。验证横屏缺口和 IME 动画。
 
-rc07 仅在当前窗口与最大窗口的边界一致时优先采用窗口指标中的缺口，否则使用系统派发给当前窗口的 `DisplayCutout`。横屏切换分屏和小窗时，检查实际缺口处有避让，窗口外的挖孔不占用正文空间。
+该修正仅在当前窗口与最大窗口的边界一致时优先采用窗口指标中的缺口，否则使用系统派发给当前窗口的 `DisplayCutout`。横屏切换分屏和小窗时，检查实际缺口处有避让，窗口外的挖孔不占用正文空间。
 
 ### API 24–32 兼容
 

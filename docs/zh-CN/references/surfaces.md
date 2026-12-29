@@ -78,7 +78,7 @@ OS3 和 OS4 是两种应用样式，共用 `MiuixTheme`。以下包名都以 `to
 3. 底栏在 Pager 外时可单独录制 Pager，各页为自己的顶栏录制正文。遇到纯色或重影，先查录制顺序、采样范围和遮罩层数。横线若随列表接缝移动，查[拼接补色](groups.md)。
 
 <a id="fallback"></a>
-### 模糊关闭时的回退（rc07）
+### 模糊关闭时的回退
 
 用户关闭模糊或设备能力不足时，保留玻璃控件，停止应用负责的对应录制。`material = null` 仍可能采样背景。若只是关闭弹层，采样源保留到退场结束。例如 `GlassDropdownPreference` 在菜单卸载前就会回调 `onExpandedChange(false)`，因此让页面持有采样源。
 
@@ -93,4 +93,4 @@ OS3 和 OS4 是两种应用样式，共用 `MiuixTheme`。以下包名都以 `to
 | `GlassTransformPopup`、`GlassSecondaryPopup` | `null` 可能沿用锚点的源。同步检查按钮和头部继承的源；用 `GlassIconDropdownMenu` 时还要检查显式传入的 `secondaryBackdrop`。 |
 | `GlassSearchOverlay` | 显式传 `blurEnabled = blurActive`，使用 `glassSearchBarTransition` 时也传同一个值。两处默认均为 `true`，独立于页面的 `backdrop`。 |
 
-**自定义表面**：rc07 的 `glassPanel` 先按实际形状裁切，再应用 `fallback`。传 `fallback = Modifier.background(fill)` 即可，`fill` 取不透明主题色。已有 `surface: @Composable (Shape) -> Modifier` 插槽时可用 `glassSurface(backdrop, GlassPopupDefaults.visuals())`。
+**自定义表面**：`glassPanel` 先按实际形状裁切，再应用 `fallback`。传 `fallback = Modifier.background(fill)` 即可，`fill` 取不透明主题色。已有 `surface: @Composable (Shape) -> Modifier` 插槽时可用 `glassSurface(backdrop, GlassPopupDefaults.visuals())`。

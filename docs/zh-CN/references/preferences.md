@@ -57,14 +57,14 @@ ChoiceRows(percent, wifiOnly, page, onScaleChange, onWifiOnlyChange, fallback = 
 
 短说明优先用 `entry`。需要独立对话框时参考 [SyncPolicy.kt](../../../skills/miuix/assets/examples/SyncPolicy.kt)：`ArrowPreference` 打开 `GlassDialog`，`GlassCard` 中放单选组。长列表可改用 `GlassBottomSheet` 和限高的惰性列表。
 
-读屏要能识别整行的角色和选中状态。rc07 的 `RadioButtonPreference` 提供单选角色，示例用同一个布尔值设置 `selected` 和整行的 `Modifier.semantics { selected = checked }`，点击仍由设置行统一处理。
+读屏要能识别整行的角色和选中状态。`RadioButtonPreference` 提供单选角色，示例用同一个布尔值设置 `selected` 和整行的 `Modifier.semantics { selected = checked }`，点击仍由设置行统一处理。
 
 <a id="scale"></a>
 ## 滑杆与精确输入
 
 [ScalePreference.kt](../../../skills/miuix/assets/examples/ScalePreference.kt) 用 `SliderPreference` 显示百分比。设置 `onClick` 后自带箭头，点击打开输入框，`holdDownState` 保持按压反馈。调用方同步更新 `percent`，`page` 传[整页采样源](surfaces.md#sampling)。OS3 保留滑杆，弹窗、输入框和按钮换用 [普通组件](../../../skills/miuix/assets/os3/SettingsShell.kt)。
 
-| 调节方式 | rc07 参数 |
+| 调节方式 | 参数 |
 | --- | --- |
 | 连续 | `steps = 0` |
 | 等距分步 | `steps` 是两端之间的位置数。80%–110% 每次 1%，用 `steps = 29`。分步优先于磁吸。 |
@@ -72,7 +72,8 @@ ChoiceRows(percent, wifiOnly, page, onScaleChange, onWifiOnlyChange, fallback = 
 
 `onValueChange` 更新预览。`onValueChangeFinished` 在拖动结束或取消、点击轨道、辅助功能调值后都可能触发。缩放示例保留最后一次预览，仅在值变化时提交。需要明确确认的设置先更新草稿，由确认按钮提交。
 
+<a id="colors"></a>
 ## 颜色与数值选择
 
-- `ColorPalette` 默认 7 行、12 个色相列，另含 1 个灰度列。传 `includeGrayColumn = false` 可隐藏灰度列。`180.dp` 高度上限仅适用于色块网格，预览、透明度滑杆和间距另占空间。用 `cornerRadius` 调整网格外角。精确调色用 `ColorPicker`，颜色滑条支持点击轨道和拖动；轻点滑块应保持原值。
+- `ColorPalette` 默认 7 行、12 个色相列，另含 1 个灰度列。传 `includeGrayColumn = false` 可隐藏灰度列。`180.dp` 高度上限仅适用于色块网格，预览、透明度滑杆和间距另占空间。用 `cornerRadius` 调整网格外角。选中圆环按所选色块尺寸自动缩放，不支持隐藏。精确调色用 `ColorPicker`，颜色滑条支持点击轨道和拖动；轻点滑块应保持原值。
 - `NumberPicker` 适合从连续整数中逐项选择。`itemHeight` 表示相邻项的中心间距，默认 `42.dp`。调整间距时同时检查首尾项、选中位置和禁用态文字。

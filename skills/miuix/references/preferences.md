@@ -55,14 +55,14 @@ Remove the trigger while the dialog is open. Check that you can still save or ca
 
 Prefer `entry` for short descriptions. For a separate dialog, see [SyncPolicy.kt](../assets/examples/SyncPolicy.kt): an `ArrowPreference` opens a `GlassDialog` with a radio group inside a `GlassCard`. For long lists, consider a `GlassBottomSheet` with a height-constrained lazy list.
 
-Screen readers need both the role and selection state on the row. In rc07, `RadioButtonPreference` provides the radio role. The example uses the same boolean for `selected` and the row's `Modifier.semantics { selected = checked }`. The row still handles clicks.
+Screen readers need both the role and selection state on the row. `RadioButtonPreference` provides the radio role. The example uses the same boolean for `selected` and the row's `Modifier.semantics { selected = checked }`. The row still handles clicks.
 
 <a id="scale"></a>
 ## Sliders and exact input
 
 [ScalePreference.kt](../assets/examples/ScalePreference.kt) shows a percentage with `SliderPreference`. Setting `onClick` adds an arrow and lets the row open an input field. `holdDownState` keeps the pressed feedback. Update `percent` synchronously and supply the [page backdrop](surfaces.md#sampling) as `page`. On OS3, keep the slider and use [plain components](../assets/os3/SettingsShell.kt) for the dialog, field, and buttons.
 
-| Adjustment | rc07 parameters |
+| Adjustment | Parameters |
 | --- | --- |
 | Continuous | `steps = 0` |
 | Equal steps | `steps` counts positions between the endpoints. For 80%–110% in 1% increments, use `steps = 29`. Steps take precedence over snapping. |
@@ -70,7 +70,8 @@ Screen readers need both the role and selection state on the row. In rc07, `Radi
 
 Update the preview in `onValueChange`. `onValueChangeFinished` can run on drag end or cancellation, a track tap, or an accessibility adjustment. The example keeps the final preview and commits only changes. If an action requires explicit confirmation, update a draft first and commit from the confirmation button.
 
+<a id="colors"></a>
 ## Colors and numbers
 
-- `ColorPalette` defaults to 7 rows, 12 hue columns, and one grayscale column. Set `includeGrayColumn = false` to omit it. The `180.dp` height limit applies to the grid alone. Allow extra space for the preview, opacity slider, and gaps. Set `cornerRadius` for the grid's outer corners. Use `ColorPicker` for precise adjustments. Color sliders support track taps and dragging. Tapping the thumb should keep the value unchanged.
+- `ColorPalette` defaults to 7 rows, 12 hue columns, and one grayscale column. Set `includeGrayColumn = false` to omit it. The `180.dp` height limit applies to the grid alone. Allow extra space for the preview, opacity slider, and gaps. Set `cornerRadius` for the grid's outer corners. The selection ring scales automatically with the selected swatch and cannot be hidden. Use `ColorPicker` for precise adjustments. Color sliders support track taps and dragging. Tapping the thumb should keep the value unchanged.
 - `NumberPicker` steps through consecutive integers. `itemHeight` sets the center-to-center distance between adjacent items, defaulting to `42.dp`. After changing it, check the first and last items, selection alignment, and disabled text.

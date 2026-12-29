@@ -19,7 +19,7 @@
 - **操作**：按钮通常等宽、间隔 `12.dp`，空间不足时纵排。玻璃按钮的取消操作用默认角色，确认用 `Primary`，破坏性操作用 `Destructive`，文字跟随内容色。
 - **底部面板**：`OverlayBottomSheet` 的内容回调无参数，`GlassBottomSheet` 的内容回调接收 `PaddingValues`。后者默认将头部排在正文上方，传入的内距为零。开启 `progressiveBlur` 后头部覆盖正文，把这份内距交给内容根或列表应用一次。默认宿主已处理 IME，底部另用 `WindowInsets.systemBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Bottom)` 避让。
 - **面板滚动**：正文接入[纵向回弹](layout.md#overscroll)。开启渐进模糊时，`GlassBottomSheet` 通过嵌套滚动跟踪正文与标题的重叠；有 Pager 时可用 `scrollOffset` 返回当前页的像素偏移。允许下拉关闭时，保留面板的嵌套滚动与关闭手势。
-- **面板头部操作**：`startAction` 和 `endAction` 按代际与[顶栏操作按钮](optional.md#top-bar-actions)保持一致。OS3（`OverlayBottomSheet`、`WindowBottomSheet`）使用 `IconButton` 和 `24.dp` 图标；OS4（`GlassBottomSheet`）使用 `GlassIconButton`，只将内部图标设为 `28.dp` 以保留完整点击范围。两个插槽都是 `Box` 而非 `RowScope`，同一侧放多个按钮时用 `Row` 排列（OS3 `IconButton` 不额外加间距，OS4 `GlassIconButton` 用 `Arrangement.spacedBy(8.dp)`）。`GlassBottomSheet` 开启 `progressiveBlur = true` 时，按钮继承头部的材质和直径，仅在正文滚入头部下方后显示玻璃表面、阴影和描边高光。`progressiveBlur = false` 时头部排在正文上方、不悬浮在滚动内容之上，`GlassIconButton` 保持静止态，不显示玻璃表面、阴影和描边高光。rc07 在 `progressiveBlur = false` 时不提供头部上下文；除非工程解析的版本已自动提供静止态头部上下文，否则保持 `backdrop = null` 并传 `surfaceAlpha = 0f`、`stroke = null` 和 `shadow = null`。
+- **面板头部操作**：`startAction` 和 `endAction` 按代际与[顶栏操作按钮](optional.md#top-bar-actions)保持一致。OS3（`OverlayBottomSheet`、`WindowBottomSheet`）使用 `IconButton` 和 `24.dp` 图标；OS4（`GlassBottomSheet`）使用 `GlassIconButton`，只将内部图标设为 `28.dp` 以保留完整点击范围。两个插槽都是 `Box` 而非 `RowScope`，同一侧放多个按钮时用 `Row` 排列（OS3 `IconButton` 不额外加间距，OS4 `GlassIconButton` 用 `Arrangement.spacedBy(8.dp)`）。`GlassBottomSheet` 开启 `progressiveBlur = true` 时，按钮继承头部的材质和直径，仅在正文滚入头部下方后显示玻璃表面、阴影和描边高光。`progressiveBlur = false` 时头部排在正文上方、不悬浮在滚动内容之上，并提供静止态头部上下文，使 `GlassIconButton` 继承头部按钮尺寸并保持静止态，不显示玻璃表面、阴影和描边高光。
 - **返回**：先收起输入法或最上层弹层，再退出详情。
 
 <a id="search"></a>
@@ -31,7 +31,7 @@
 
 示例筛选时去除查询词首尾空白。关闭时，输入含非空白字符才用原文更新历史；空串或纯空白输入保留原有历史。普通关闭后恢复入口焦点；选择结果后把 ID 交给调用方，由详情页接管焦点。再次展开时输入框为空。有历史词时，用户点“Restore last search”（恢复上次搜索）才填入。搜索页离开组合时，由仍在组合中的[导航宿主](navigation.md#tabs)按页面保存历史。
 
-- **编辑中断**：若要恢复尚未提交的输入，清空前在页面或路由状态中另存快照。rc07 没有清空完成回调。要求无缝保留输入、选区或键盘时，沿用受控搜索框并复用玻璃材质。
+- **编辑中断**：若要恢复尚未提交的输入，清空前在页面或路由状态中另存快照。`GlassSearchOverlay` 没有清空完成回调。要求无缝保留输入、选区或键盘时，沿用受控搜索框并复用玻璃材质。
 - **焦点与返回**：只让当前可见页面响应搜索操作和返回。展开时聚焦输入框，底页的点击、焦点和读屏语义都应隔离。全屏搜索覆盖整个页面时，将底栏或侧栏一并纳入隔离范围；若页内搜索让栏位继续可见，点击栏位操作前先收起搜索。搜索展开与收起期间保持外层 `GlassNavigationBar` 或 `GlassNavigationRail` 挂载，让安全区占位稳定且采样连续。从详情返回时核对焦点和键盘。
 - **退场**：搜索层与菜单不同，退场期间仍挡住底页触摸。需要保留旧结果到动画结束时，收起前另存结果，快速重开时取消上次清理。
 

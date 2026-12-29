@@ -14,11 +14,12 @@ For a new project, use one compatible Miuix release across all modules. Before u
 
 | Area | Migration steps |
 | --- | --- |
-| Dependencies and symbols | Align all Miuix module versions. If the app uses `material3-window-size-class` directly, declare it in the app. Update renamed or removed symbols using the [icon mapping](optional.md#symbols). |
-| [Smooth corners](theme.md#corners) | `GlassShape` now takes `extension` instead of `smoothing`. Check positional arguments too. Use `1f` for circular arcs and keep the default for smooth corners. A custom `glassPanel` fallback is already clipped, so just supply the fill color. |
+| Dependencies and [symbols](optional.md#symbols) | Align all Miuix module versions. Declare `material3-window-size-class` directly if used. Update renamed/removed symbols: `BankCards` → `BankCardFill`, `BookmarkSelected` → `BookmarkFill`, `SelfieLine1` → `Selfie`, `WeatherForecastPlay` → `StartFill`, `Flashlight` → `FlashlightFill` (if filled), and replace removed `FingerprintFacePassword` (e.g. `Fingerprint`). |
+| [Smooth corners](theme.md#corners) | `GlassShape` now takes `extension` instead of `smoothing`; check positional arguments too (`1f` means circular arcs, default `1.1f` gives smooth corners). A custom `glassPanel` fallback is already clipped, so supply only the fill color. |
 | [Top app bar and navigation rail](layout.md#top-bar) | In manual layouts, share `MinTopInset` to align the top buttons, collapsed capsule and search area. For the expanded navigation rail, use the larger of the bottom margin and the bottom safe inset. |
 | [Bottom bar](layout.md#bottom-bar) | On standalone pages, prefer the default bottom spacing. Pass the current destination to `GlassNavigationBar`. Handle `GlassActionBar` commands separately so they keep the navigation selection intact. |
 | [Glass dropdown](preferences.md#dropdown) | Use `DropdownEntry` for grouping and `DropdownItem` for descriptions, icons and disabling individual items. Set `collapseOnSelection = true` when several groups share one selection. |
+| [ColorPalette](preferences.md#colors) | Remove `indicatorRadius` arguments. The selection ring scales automatically with the selected swatch and cannot be hidden. |
 | [Search](overlays.md#search) | Use `queryState` to read or set the query. Expansion clears the field. Store history separately and restore it on user request, not as soon as expansion starts. |
 | [Back navigation](navigation.md#back) | A pop commits Back. During the gesture and the spring back after cancellation, the underlying page stays at `STARTED` or below. After a pop, the new top page can reach `RESUMED` before the animation ends. |
 
@@ -77,9 +78,9 @@ Follow the project's instructions and use its Gradle wrapper to compile the affe
 For performance changes, compare composition, measurement and frame times using the same data and actions. Report compilation, rendering, interaction and physical-device results separately, and list the targets you didn't cover.
 
 <a id="sources"></a>
-## Optional: check the rc07 sources
+## Optional: check the upstream sources
 
-The instructions and Kotlin examples are included in the skill. The links below point to Miuix [v0.9.5-rc07](https://github.com/compose-miuix-ui/miuix/tree/v0.9.5-rc07) ([b461048b](https://github.com/compose-miuix-ui/miuix/commit/b461048b56b03983076a7c86d242410c8a1d3553)), not the installed files. If the app resolves another version, compare against its tag or commit instead of `main`.
+The instructions and Kotlin examples are included in the skill. The links below point to Miuix [v0.9.5-rc07](https://github.com/compose-miuix-ui/miuix/tree/v0.9.5-rc07) ([fd21be92](https://github.com/compose-miuix-ui/miuix/commit/fd21be92e00c385788c02f24e6f3eb75209f5a6f)), not the installed files. If the app resolves another version, compare against its tag or commit instead of `main`.
 
 - **Build and compatibility:** [Version catalog](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/gradle/libs.versions.toml), [Setup](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/docs/guide/getting-started.md)
 - **Icons and desktop:** [Symbol icons](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/docs/guide/icons.md), [Window integration and ProGuard](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/docs/guide/miuix-window.md)

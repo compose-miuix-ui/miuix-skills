@@ -16,7 +16,7 @@
 
 根主题以配色参数为键，用 `remember` 持有 `ThemeController`。普通模式为 `System`、`Light`、`Dark`，动态色为 `MonetSystem`、`MonetLight`、`MonetDark`。切换动态色时保留明暗选择。页面从 `MiuixTheme` 读取 `colorScheme` 和 `textStyles`。
 
-### Monet：显示生效的色彩规范（rc07）
+### Monet：显示生效的色彩规范
 
 `keyColor` 为空时走平台配色：Android 12+ 取系统调色板，较早的 Android 和 Skiko 使用内置种子色 `0xFF6750A4`。此时可收起种子色专用的风格和规范选项。显式传入 `keyColor` 时，按调色板风格提供选项：
 
@@ -35,6 +35,6 @@
 关闭平滑圆角或平台缺少运行时着色器时，Miuix 组件、玻璃表面和平滑圆角修饰符统一改用普通圆弧，正圆不变。单独关闭模糊时，仍按圆角偏好绘制。
 
 - **普通表面**：用 `.squircle` 包的 `squircleBackground`、`squircleClip`、`squircleSurface`（背景与涟漪一起裁）和同半径的 `squircleBorder`。用 start/end 支持 RTL。
-- **玻璃轮廓**：玻璃组件自动解析形状。rc07 将 `.material` 包的 `GlassShape` 参数 `smoothing` 换成 `extension`，控制曲线沿直边的最大延伸倍数，范围 `1f`–`2f`。原来的平滑效果用默认值 `1.1f`，需要固定普通圆弧时用 `1f`。迁移时也检查位置参数，旧值 `1f` 现在表示普通圆弧。
+- **玻璃轮廓**：玻璃组件自动解析形状。`.material` 包的 `GlassShape` 通过 `extension`（范围 `1f..2f`）控制曲线沿直边的最大延伸倍数；默认 `1.1f` 为连续平滑圆角，`1f` 为普通圆弧。
 - **Compose 裁切、背景和投影**：在组合中用 `.squircle` 包的 `rememberSquircleShape(shape)` 解析 `RoundedCornerShape`、`AbsoluteRoundedCornerShape` 或 `GlassShape`，将结果交给 `clip`、`background` 或 `shadow`。例如 `rememberSquircleShape(GlassCapsule)` 适用于横竖胶囊，正方形下为正圆。平滑开启时每角半径最多为短边的一半，需要更大的单角时直接用原始 `RoundedCornerShape`。
 - **自绘路径**：`Path.addSquircleRect` 在 API 24–32 也能绘制平滑圆角，且不读取全局开关。要与组件一致，在组合中读取 `isSquircleEnabled()`，显式传给 `squircleEnabled`。尺寸和半径用像素，缓存路径或 Painter 时包含生效值和尺寸。

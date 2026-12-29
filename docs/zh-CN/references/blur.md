@@ -26,7 +26,7 @@ OS3 用 `miuix-blur` 为 `TopAppBar`、`NavigationBar` 或 `FloatingNavigationBa
 
 ## 渐进模糊
 
-自定义渐变带时，rc07 的 `ProgressiveBlur` 在幂次映射后使用平滑插值，清晰端平缓过渡。`curve` 取正值，`1f` 为对称过渡；小于 `1f` 时变化集中在强模糊端，大于 `1f` 时集中在清晰端。普通矩形栏继续用 `textureBlur`。OS4 的 `GlassTopAppBar` 和 `GlassBottomSheet` 内置渐进模糊，`progressiveBlur` 默认 `false`。需要该效果时显式开启，并按[面板布局](overlays.md#dialogs)处理头部留白。
+自定义渐变带时，`ProgressiveBlur` 在幂次映射后使用平滑插值，清晰端平缓过渡。`curve` 取正值，`1f` 为对称过渡；小于 `1f` 时变化集中在强模糊端，大于 `1f` 时集中在清晰端。普通矩形栏继续用 `textureBlur`。OS4 的 `GlassTopAppBar` 和 `GlassBottomSheet` 内置渐进模糊，`progressiveBlur` 默认 `false`。需要该效果时显式开启，并按[面板布局](overlays.md#dialogs)处理头部留白。
 
 <a id="custom"></a>
 ## 自定义栏：录制和绘制共用一个条件

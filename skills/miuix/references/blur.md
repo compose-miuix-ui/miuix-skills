@@ -24,7 +24,7 @@ Use `rememberSquircleShape` to resolve a `RoundedCornerShape` with the same radi
 
 ## Progressive blur
 
-For custom gradients, rc07's `ProgressiveBlur` applies smooth interpolation after the power curve to soften the transition at the clear end. Use a positive `curve`. `1f` gives a symmetric transition. Values below `1f` concentrate the change near the most blurred end, and values above `1f` concentrate it near the clear end. Keep using `textureBlur` for plain rectangular bars. OS4's `GlassTopAppBar` and `GlassBottomSheet` have built-in progressive blur, but `progressiveBlur` defaults to `false`. Enable it explicitly when needed and follow the [sheet layout guidance](overlays.md#dialogs) for header spacing.
+For custom gradients, `ProgressiveBlur` applies smooth interpolation after the power curve to soften the transition at the clear end. Use a positive `curve`. `1f` gives a symmetric transition. Values below `1f` concentrate the change near the most blurred end, and values above `1f` concentrate it near the clear end. Keep using `textureBlur` for plain rectangular bars. OS4's `GlassTopAppBar` and `GlassBottomSheet` have built-in progressive blur, but `progressiveBlur` defaults to `false`. Enable it explicitly when needed and follow the [sheet layout guidance](overlays.md#dialogs) for header spacing.
 
 <a id="custom"></a>
 ## Custom bars: use one condition for recording and drawing

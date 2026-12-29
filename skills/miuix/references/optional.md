@@ -13,14 +13,12 @@ Add `implementation("top.yukonga.miuix.kmp:miuix-icons-symbol:$miuixVersion")`. 
 - To draw a symbol directly, use `.symbol.Symbol` with a weight in `150f..700f`. If you omit `tint`, it uses the icon's built-in color or falls back to black. Specify a color explicitly in dark UIs.
 - If you need an `ImageVector`, call `toImageVector()`. Use the icon and weight as `remember` keys if they can change. For continuous weight changes, use `Symbol` directly.
 
-**Upgrading to rc07:** Update both imports and usages: `BankCards` → `BankCardFill`, `BookmarkSelected` → `BookmarkFill`, `SelfieLine1` → `Selfie`, and `WeatherForecastPlay` → `StartFill`. `Flashlight` is now outlined. Use `FlashlightFill` to keep the old filled appearance. `FingerprintFacePassword` was removed. Use `Fingerprint` for fingerprint-only actions. For other actions, choose a symbol that matches the intended meaning.
-
 <a id="icon-style"></a>
 ### Choose filled or outlined icons by purpose
 
 For both OS3 and OS4, first distinguish [destinations from actions](navigation.md#tabs). For example, use `AppSettings` for Settings as a persistent destination in a bottom bar or navigation rail, and `Settings` for a top app bar action. These are design recommendations.
 
-| Purpose | Preferred style | rc07 examples |
+| Purpose | Preferred style | Examples |
 | --- | --- | --- |
 | Navigation destinations in bottom bars, floating bottom bars, and navigation rails | Filled | Home `HomeScreen`, Profile `Profile`, Notes `NotesFill`, Settings `AppSettings` |
 | Bottom bar actions during multi-selection and icons in top app bars, toolbars, preference rows, menus, dialogs, and bottom sheets | Outlined | Settings `Settings`, Search `Search`, Manual entry `Edit`, OS4 Back `ChevronBackward` |
@@ -49,7 +47,7 @@ When sharing actions across styles, add the gap only in the glass branch. Spacin
 <a id="window"></a>
 ## miuix-window: desktop hosts and title bars
 
-`miuix-window` is for Desktop JVM only (Windows 10/11, macOS, and Linux). Use JDK 21 to match the [rc07 toolchain](setup.md). Keep the Compose Desktop runtime for the current platform and add `implementation("top.yukonga.miuix.kmp:miuix-window:$miuixVersion")` to the KMP desktop source set. For a standalone JVM module, use `miuix-window-desktop` instead.
+`miuix-window` is for Desktop JVM only (Windows 10/11, macOS, and Linux). Use JDK 21 to match the [target toolchain](setup.md). Keep the Compose Desktop runtime for the current platform and add `implementation("top.yukonga.miuix.kmp:miuix-window:$miuixVersion")` to the KMP desktop source set. For a standalone JVM module, use `miuix-window-desktop` instead.
 
 1. Follow the [setup steps](setup.md) to prepare the shared sources, one style implementation, and [SettingsWindow.kt](../assets/desktop/SettingsWindow.kt), or generate them with `--window`. Apply `@OptIn(ExperimentalComposeUiApi::class)` locally to the entry point. If you already use `Window`, replace it with `MiuixWindow`.
 2. Let `application` own window state. Share [theme and smooth corners preferences](theme.md#corners) across windows. Each window manages its own focus, insets, and back stack. Wrap `MiuixWindow` in the theme and call `SettingsScreen` in the content. Draw a title bar only if the window uses custom decorations, isn't full screen, and has a positive title bar height.
@@ -68,4 +66,4 @@ Linux supports X11/XWayland and JBR's WLToolkit. If neither is available, `Linux
 --add-opens=java.desktop/java.awt=ALL-UNNAMED
 ```
 
-**Release builds with ProGuard:** Keep the classes and members in `com.sun.jna.**` and `top.yukonga.miuix.kmp.window.**`. Preserve the names JNA uses for your library interfaces, callbacks and structure fields. Reuse rules already supplied by your packaging plugin. Launch the packaged app and test window dragging and controls. See [rc07 packaging rules](verify.md#sources) for comparison.
+**Release builds with ProGuard:** Keep the classes and members in `com.sun.jna.**` and `top.yukonga.miuix.kmp.window.**`. Preserve the names JNA uses for your library interfaces, callbacks and structure fields. Reuse rules already supplied by your packaging plugin. Launch the packaged app and test window dragging and controls. See [upstream packaging rules](verify.md#sources) for comparison.

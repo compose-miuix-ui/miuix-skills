@@ -15,14 +15,12 @@
 - 直接绘制用 `.symbol.Symbol`，字重范围为 `150f..700f`。省略 `tint` 时优先使用图标内置色，缺少内置色时回退到黑色。暗色界面显式指定颜色。
 - 需要 `ImageVector` 时调用 `toImageVector()`，图标或字重可变时将它们作为 `remember` 的键。连续调整字重时直接用 `Symbol`。
 
-**升级到 rc07**：同步更新导入和使用处：`BankCards` → `BankCardFill`、`BookmarkSelected` → `BookmarkFill`、`SelfieLine1` → `Selfie`、`WeatherForecastPlay` → `StartFill`。`Flashlight` 改为描边，保留原填充效果用 `FlashlightFill`。`FingerprintFacePassword` 已移除，仅涉及指纹的操作用 `Fingerprint`，其他用途按实际含义重新选图标。
-
 <a id="icon-style"></a>
 ### 按用途选填充或描边
 
 OS3 和 OS4 都先区分[目的地与操作](navigation.md#tabs)。例如“设置”作为底栏或侧栏的常驻入口用 `AppSettings`，作为顶栏操作用 `Settings`。以下是设计建议。
 
-| 用途 | 优先风格 | rc07 示例 |
+| 用途 | 优先风格 | 示例 |
 | --- | --- | --- |
 | 底栏、悬浮底栏和侧栏的导航目的地 | 填充（fill） | 首页 `HomeScreen`、资料 `Profile`、笔记 `NotesFill`、设置 `AppSettings` |
 | 多选时的底栏操作，以及顶栏、工具栏、设置行、菜单、弹窗和底部面板中的图标 | 描边（outline） | 设置 `Settings`、搜索 `Search`、手动输入 `Edit`、OS4 返回 `ChevronBackward` |
@@ -51,7 +49,7 @@ OS3 和 OS4 都先区分[目的地与操作](navigation.md#tabs)。例如“设�
 <a id="window"></a>
 ## miuix-window：桌面宿主与标题栏
 
-`miuix-window` 仅用于 Desktop JVM（Windows 10/11、macOS、Linux）。使用 JDK 21 可与 [rc07 工具链](setup.md)保持一致。保留 Compose Desktop 当前平台运行时，在 KMP 桌面源集添加 `implementation("top.yukonga.miuix.kmp:miuix-window:$miuixVersion")`。纯 JVM 模块改用 `miuix-window-desktop`。
+`miuix-window` 仅用于 Desktop JVM（Windows 10/11、macOS、Linux）。使用 JDK 21 以匹配[目标工具链](setup.md)。保留 Compose Desktop 当前平台运行时，在 KMP 桌面源集添加 `implementation("top.yukonga.miuix.kmp:miuix-window:$miuixVersion")`。纯 JVM 模块改用 `miuix-window-desktop`。
 
 1. 按[接入步骤](setup.md)准备共享源码、一套样式实现和 [SettingsWindow.kt](../../../skills/miuix/assets/desktop/SettingsWindow.kt)，或用 `--window` 生成。入口局部标注 `@OptIn(ExperimentalComposeUiApi::class)`。已有 `Window` 时用 `MiuixWindow` 替换它。
 2. `application` 持有窗口状态。多个窗口共享[主题与圆角偏好](theme.md#corners)，各自管理焦点、边距和导航栈。把主题放在 `MiuixWindow` 外，正文调用 `SettingsScreen`。窗口使用自绘装饰、处于非全屏状态且标题栏高度大于零时才绘制标题栏。
@@ -70,4 +68,4 @@ Linux 支持 X11/XWayland 和 JBR 的 WLToolkit。两者都不可用时，`Linux
 --add-opens=java.desktop/java.awt=ALL-UNNAMED
 ```
 
-**发布版使用 ProGuard 时**：保留 `com.sun.jna.**` 和 `top.yukonga.miuix.kmp.window.**` 中的类及成员。应用自定义的库接口、回调和结构体字段也要保留原名，供 JNA 查找。打包插件已提供的规则可直接复用。启动打包后的应用，验证窗口拖动和窗口控制按钮。需要对照时见 [rc07 打包规则](verify.md#sources)。
+**发布版使用 ProGuard 时**：保留 `com.sun.jna.**` 和 `top.yukonga.miuix.kmp.window.**` 中的类及成员。应用自定义的库接口、回调和结构体字段也要保留原名，供 JNA 查找。打包插件已提供的规则可直接复用。启动打包后的应用，验证窗口拖动和窗口控制按钮。需要对照时见[上游打包规则](verify.md#sources)。

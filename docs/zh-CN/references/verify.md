@@ -16,11 +16,12 @@
 
 | 检查项 | 迁移要点 |
 | --- | --- |
-| 依赖和符号 | 统一 Miuix 模块版本。直接使用 `material3-window-size-class` 时在应用声明依赖，按[图标对照](optional.md#symbols)更新改名或移除的符号。 |
-| [平滑圆角](theme.md#corners) | `GlassShape` 从 `smoothing` 改用 `extension`，同时检查位置参数。普通圆弧用 `1f`，平滑效果沿用默认值。自定义 `glassPanel` 回退已裁切，传填色即可。 |
+| 依赖和[符号](optional.md#symbols) | 统一 Miuix 模块版本。直接使用 `material3-window-size-class` 时自行声明依赖。更新改名或移除的符号：`BankCards` → `BankCardFill`、`BookmarkSelected` → `BookmarkFill`、`SelfieLine1` → `Selfie`、`WeatherForecastPlay` → `StartFill`、`Flashlight` → `FlashlightFill`（保留填充效果），并替换已移除的 `FingerprintFacePassword`（如 `Fingerprint`）。 |
+| [平滑圆角](theme.md#corners) | `GlassShape` 从 `smoothing` 改用 `extension`，同时检查位置参数（`1f` 表示普通圆弧，默认 `1.1f` 为平滑圆角）。自定义 `glassPanel` 回退已裁切，传填色即可。 |
 | [顶栏和侧栏](layout.md#top-bar) | 手动布局时共用 `MinTopInset`，让顶部按钮、折叠胶囊和搜索区对齐。展开侧栏的底边距和安全区取最大值。 |
 | [底栏](layout.md#bottom-bar) | 独立页面优先用组件默认底距。把当前目的地传给 `GlassNavigationBar`。单独处理 `GlassActionBar` 的操作，保留导航选中项。 |
 | [玻璃下拉](preferences.md#dropdown) | `DropdownEntry` 用于分组，`DropdownItem` 提供说明、图标和逐项禁用。多组共用一个选中值时设置 `collapseOnSelection = true`。 |
+| [ColorPalette](preferences.md#colors) | 移除 `indicatorRadius` 参数。选中圆环按所选色块尺寸自动缩放，不支持隐藏。 |
 | [搜索](overlays.md#search) | 用 `queryState` 读取或填入搜索词。展开会清空输入框。历史词单独保存，展开后由用户点选恢复，避免在展开时立即回填。 |
 | [导航返回](navigation.md#back) | 以实际出栈为返回提交的标志。跟手与取消回弹期间，下层页面的生命周期最多到 `STARTED`。出栈后，新栈顶可在动画结束前进入 `RESUMED`。 |
 
@@ -79,9 +80,9 @@
 性能变更用相同数据和操作比较组合、测量与帧耗时。交付时区分编译、渲染、交互和真机结果，列出未覆盖的目标。
 
 <a id="sources"></a>
-## 按需核对 rc07 源码
+## 按需核对上游源码
 
-操作步骤和 Kotlin 示例已随技能安装。下列链接指向 Miuix [v0.9.5-rc07](https://github.com/compose-miuix-ui/miuix/tree/v0.9.5-rc07)（[b461048b](https://github.com/compose-miuix-ui/miuix/commit/b461048b56b03983076a7c86d242410c8a1d3553)），不是包内文件。若应用解析到其他版本，改查对应标签或提交，不以 `main` 为准。
+操作步骤和 Kotlin 示例已随技能安装。下列链接指向 Miuix [v0.9.5-rc07](https://github.com/compose-miuix-ui/miuix/tree/v0.9.5-rc07)（[fd21be92](https://github.com/compose-miuix-ui/miuix/commit/fd21be92e00c385788c02f24e6f3eb75209f5a6f)），不是包内文件。若应用解析到其他版本，改查对应标签或提交，不以 `main` 为准。
 
 - **构建与兼容性**：[版本目录](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/gradle/libs.versions.toml)、[接入指南](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/docs/zh_CN/guide/getting-started.md)
 - **图标与桌面**：[符号图标](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/docs/zh_CN/guide/icons.md)、[窗口接入与 ProGuard](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/docs/zh_CN/guide/miuix-window.md)

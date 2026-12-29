@@ -14,7 +14,7 @@ Store blur and smooth corners separately at the app level. Both preferences defa
 
 In the root theme, use `remember` to retain the `ThemeController`, keyed by the color parameters. The standard modes are `System`, `Light` and `Dark`. Their dynamic color counterparts are `MonetSystem`, `MonetLight` and `MonetDark`. Preserve the light or dark mode choice when toggling dynamic color. Read `colorScheme` and `textStyles` from `MiuixTheme` on each screen.
 
-### Monet: show the effective color specification (rc07)
+### Monet: show the effective color specification
 
 When `keyColor` is null, the platform determines the palette. Android 12+ uses the system palette. Earlier Android versions and Skiko use the built-in seed color `0xFF6750A4`. You can hide the style and specification options that apply only to a custom seed color. When you supply `keyColor` explicitly, offer the following options by palette style:
 
@@ -33,6 +33,6 @@ Persist `smoothCorners` and `blurEnabled` separately. At each Compose root, wrap
 When smooth corners are off or the platform lacks runtime shader support, Miuix components, glass surfaces and smooth corner modifiers all use circular arcs instead. Circles stay circular. Turning off blur alone leaves the corner preference in effect.
 
 - **Plain surfaces:** Use `squircleBackground`, `squircleClip`, `squircleSurface` (clips the background and ripple together) and `squircleBorder` with a matching radius from `.squircle`. Use start/end for RTL support.
-- **Glass outlines:** Glass components resolve their shapes automatically. In rc07, `GlassShape` in `.material` replaces `smoothing` with `extension`. This multiplier limits how far the curve extends along a straight edge and ranges from `1f` to `2f`. Use the default `1.1f` for the previous smoothing effect or `1f` to always use circular arcs. Check positional arguments during migration too: `1f` now means circular arcs.
+- **Glass outlines:** Glass components resolve their shapes automatically. `GlassShape` in `.material` takes `extension` (in `1f..2f`) to limit how far the curve extends along a straight edge. Use the default `1.1f` for continuous smooth corners or `1f` for circular arcs.
 - **Compose clipping, backgrounds and shadows:** In composition, use `rememberSquircleShape(shape)` from `.squircle` to resolve a `RoundedCornerShape`, `AbsoluteRoundedCornerShape` or `GlassShape`. Pass the result to `clip`, `background` or `shadow`. For example, `rememberSquircleShape(GlassCapsule)` works for horizontal and vertical capsules and produces a circle in square bounds. With smoothing on, each corner radius is limited to half the shorter side. Use the original `RoundedCornerShape` directly if one corner needs a larger radius.
 - **Custom paths:** `Path.addSquircleRect` can draw smooth corners even on API 24–32 and ignores the global switch. To match the components, read `isSquircleEnabled()` in composition and pass it explicitly to `squircleEnabled`. Specify dimensions and radii in pixels. Include the effective state and dimensions in the cache key for a path or Painter.

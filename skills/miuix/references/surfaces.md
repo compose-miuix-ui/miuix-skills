@@ -76,7 +76,7 @@ Both styles pair a joined-track secondary switcher with open or pill-based tabs 
 3. If the bottom bar sits outside a Pager, you can record the Pager separately and let each page record its content for its own top app bar. For solid colors or ghosting, first check recording order, sampling bounds and the number of scrims. If a horizontal line moves with a list seam, see [how to fill seams](groups.md).
 
 <a id="fallback"></a>
-### Fallbacks when blur is off (rc07)
+### Fallbacks when blur is off
 
 If the user disables blur or the device lacks support, keep the glass controls and stop the corresponding app-managed recordings. `material = null` can still allow background sampling. If you're only closing an overlay, keep the backdrop until exit finishes. For example, `GlassDropdownPreference` calls `onExpandedChange(false)` before the menu leaves composition, so let the screen own the backdrop.
 
@@ -91,4 +91,4 @@ If the user disables blur or the device lacks support, keep the glass controls a
 | `GlassTransformPopup`, `GlassSecondaryPopup` | `null` may reuse the anchor's backdrop. Also check backdrops inherited from the button and header. With `GlassIconDropdownMenu`, check any explicit `secondaryBackdrop` too. |
 | `GlassSearchOverlay` | Explicitly pass `blurEnabled = blurActive`. Pass the same value to `glassSearchBarTransition` if you use it. Both default to `true`, independently of the page's `backdrop`. |
 
-**Custom surfaces:** In rc07, `glassPanel` clips to the resolved shape before applying `fallback`. Pass `fallback = Modifier.background(fill)` with an opaque theme color for `fill`. If you already have a `surface: @Composable (Shape) -> Modifier` slot, you can use `glassSurface(backdrop, GlassPopupDefaults.visuals())`.
+**Custom surfaces:** `glassPanel` clips to the resolved shape before applying `fallback`. Pass `fallback = Modifier.background(fill)` with an opaque theme color for `fill`. If you already have a `surface: @Composable (Shape) -> Modifier` slot, you can use `glassSurface(backdrop, GlassPopupDefaults.visuals())`.

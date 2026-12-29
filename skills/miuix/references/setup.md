@@ -4,7 +4,7 @@
 
 Check the UI module, `settings.gradle.kts` and the version catalog. Use `top.yukonga.miuix.kmp:<module>:<version>` with the same version for all Miuix modules. Keep the project's Compose compiler and runtime, and check that the repositories include `google()` and `mavenCentral()`.
 
-The starter targets `0.9.5-rc07`. The [rc07 build](verify.md#sources) uses Kotlin 2.5.0, Compose Multiplatform 1.13.0 and JDK 21. Match the starter to the [version your project resolves](verify.md#version). For Android, check the [compile SDK and host requirements](#android) first.
+The starter targets `0.9.5-rc07`. The [reference build](verify.md#sources) uses Kotlin 2.5.0, Compose Multiplatform 1.13.0 and JDK 21. Match the starter to the [version your project resolves](verify.md#version). For Android, check the [compile SDK and host requirements](#android) first.
 
 | Project | Source directory | Where to declare dependencies | Example modules |
 | --- | --- | --- | --- |
@@ -19,7 +19,7 @@ Use the base names below for Miuix modules in KMP. Append `-android` in Android-
 - Both starters depend directly on `miuix-preference` for preference rows and `androidx.navigationevent:navigationevent-compose:1.2.0` so [DialogFocus](../assets/DialogFocus.kt) can handle Back while a dialog exits.
 - OS3 uses plain components. The starter adds `miuix-blur` (which exports `miuix-material`) for bar blur. For solid bars only, you can remove the Blur dependency after removing its imports, backdrop types, recording, blur drawing, and toggle from both the shared page and the OS3 shell.
 - For OS4, add `miuix-glass`. It brings in Blur, Material and UI transitively. Declare Preference separately. Keep the Glass components when blur is off. Apps that support both styles need both sets of dependencies.
-- As of rc07, `miuix-ui` no longer depends on `material3-window-size-class`. Declare it if you use it directly. The starter uses [window shape and usable width](layout.md#breakpoints) instead.
+- `miuix-ui` does not depend on `material3-window-size-class`. Declare it if you use it directly. The starter uses [window shape and usable width](layout.md#breakpoints) instead.
 - Add [navigation](navigation.md) and [window support](optional.md#window) as needed. Use shared resources in shared KMP code. Provide the Activity, file picker, AWT and storage in the platform layer. For iOS, macOS Native, JS and Wasm, check which targets the module publishes and whether your Kotlin toolchain supports Kotlin Archive. Gradle resolves platform variants from the base coordinates.
 
 ## Generate a starter or integrate it manually
@@ -72,7 +72,7 @@ The `remember` demo keeps preferences only in the current composition. The page 
 <a id="android"></a>
 ## Android compile SDK and host
 
-The rc07 Android AARs require **compile SDK 37.2 or higher** for both Android-only modules and KMP Android targets. With AGP 9.5.3, specify the minor version in the module’s `android { … }` block:
+The Android AARs require **compile SDK 37.2 or higher** for both Android-only modules and KMP Android targets. With AGP 9.5.3, specify the minor version in the module’s `android { … }` block:
 
 ```kotlin
 compileSdk {
@@ -103,7 +103,7 @@ Share theme, smooth corner, and blur preferences across activities. Let each Act
 
 **Mixed View/Compose hosts:** `MiuixTheme` enables the display cutout fix by default on API 30+. It installs an insets listener and an animation callback on the parent View of `LocalView`, or the root View if there's no parent View. It clears the callbacks when the last theme using the fix leaves composition. If the host already sets either callback on that View, the fix can replace it. Choose one owner for both callbacks. To keep the host in control, set `LocalDisplayCutoutFixEnabled provides false` (from `.theme`) outside the theme and handle both in the host. Verify landscape cutouts and IME animations.
 
-In rc07, the fix prefers the cutout from window metrics only when the current window bounds match the maximum window bounds. Otherwise it uses the `DisplayCutout` the system dispatches to the current window. In landscape, switch between split-screen and freeform windows. Check that content avoids the actual cutout without losing space to a cutout outside the window.
+The fix prefers the cutout from window metrics only when the current window bounds match the maximum window bounds. Otherwise it uses the `DisplayCutout` the system dispatches to the current window. In landscape, switch between split-screen and freeform windows. Check that content avoids the actual cutout without losing space to a cutout outside the window.
 
 ### API 24–32 compatibility
 
