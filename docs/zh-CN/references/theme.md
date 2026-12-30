@@ -34,8 +34,8 @@
 
 关闭平滑圆角或平台缺少运行时着色器时，Miuix 组件、玻璃表面和平滑圆角修饰符统一改用普通圆弧，正圆不变。单独关闭模糊时，仍按圆角偏好绘制。
 
-- **普通表面**：用 `.squircle` 包的 `squircleBackground`、`squircleClip`、`squircleSurface`（背景与涟漪一起裁）和同半径的 `squircleBorder`。用 start/end 支持 RTL。
-- **玻璃轮廓**：玻璃组件自动解析形状。`.material` 包的 `GlassShape` 通过 `extension`（范围 `1f..2f`）控制曲线沿直边的最大延伸倍数；默认 `1.1f` 为连续平滑圆角，`1f` 为普通圆弧。
-- **Compose 裁切、背景和投影**：在组合中用 `.squircle` 包的 `rememberSquircleShape(shape)` 解析 `RoundedCornerShape`、`AbsoluteRoundedCornerShape` 或 `GlassShape`，将结果交给 `clip`、`background` 或 `shadow`。例如 `rememberSquircleShape(GlassCapsule)` 适用于横竖胶囊，正方形下为正圆。平滑开启时每角半径最多为短边的一半，需要更大的单角时直接用原始 `RoundedCornerShape`。
-- **自绘路径**：`Path.addSquircleRect` 在 API 24–32 也能绘制平滑圆角，且不读取全局开关。要与组件一致，在组合中读取 `isSquircleEnabled()`，显式传给 `squircleEnabled`。尺寸和半径用像素，缓存路径或 Painter 时包含生效值和尺寸。
-- **图标与徽章**：应用内展示图标或徽章时，使用 `squircleClip` 裁切，使其跟随 `LocalSquircleEnabled` 并与周围卡片保持一致曲率。仅为文字徽章或需要容器的图标填充底色；外源或圆形图标保持透明底色，让 `squircleClip` 在保留原有轮廓的同时柔化方形边角。
+- **普通表面（`.squircle`）**：仅填色或不裁剪的圆角动画用 `squircleBackground`（无离屏层）。静态卡片、列表项和贴边叠层用 `squircleSurface`（裁背景与涟漪）或 `squircleClip`（Android API 33+ 复用离屏缓存且无毛边，Skiko 直接裁剪）。同半径描边用 `squircleBorder`，start/end 支持 RTL。
+- **每帧重绘与 Compose `Shape`**：用 `rememberSquircleShape(shape)` 解析 `RoundedCornerShape`、`AbsoluteRoundedCornerShape` 或 `GlassShape`，交给 `clip`、`background` 或 `shadow`——内容每帧重绘（视频、实时画布）时优先用 `clip` 替代 `squircleClip`，避开 Android 离屏缓存失效。`rememberSquircleShape(GlassCapsule)` 适配胶囊与正圆；平滑开启时每角上限为短边一半（更大单角直接用 `RoundedCornerShape`）。
+- **玻璃轮廓**：玻璃组件自动解析形状。`.material` 的 `GlassShape` 通过 `extension` 控制延伸倍数（`1f..2f`，默认 `1.1f`，`1f` 为圆弧）。
+- **自绘路径**：`Path.addSquircleRect` 支持 API 24–32 且不读全局开关——显式传 `isSquircleEnabled()` 给 `squircleEnabled`，用像素单位，并将两者纳入路径/Painter 缓存键。
+- **图标与徽章**：用 `squircleClip` 跟随 `LocalSquircleEnabled` 并匹配周围卡片曲率。仅文字徽章或需要容器的图标填底色，外源或圆形图标保持透明。
