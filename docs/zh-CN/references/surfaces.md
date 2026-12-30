@@ -28,13 +28,13 @@ OS3 和 OS4 是两种应用样式，共用 `MiuixTheme`。以下包名都以 `to
 | 页内分类 / 页面操作 | [TabRowWithContour 或 TabRow](#tabs)、`FloatingActionButton`、`FloatingToolbar` | [GlassSegmentedTabRow、GlassScrollableTabRow 或 GlassTabRow](#tabs)；`GlassFloatingActionButton` 和 `GlassFloatingToolbar` 采样下方内容 |
 | 选中内容后的批量操作 | `FloatingToolbar` | [GlassActionBar](../../../skills/miuix/assets/examples/GlassNavigation.kt)，操作完成后回到原导航状态 |
 | 页面分组 | `SmallTitle` → `Card` 或拼接卡片 | 正文沿用不透明卡片，玻璃表面内的分组用 `GlassCard` |
-| 跳转、开关、复选、单选、滑杆 | `ArrowPreference`、`SwitchPreference`、`CheckboxPreference`、`RadioButtonPreference`、`SliderPreference` | 同样[优先用这些 Preference](preferences.md#rows)，包括玻璃弹层内的设置行 |
+| 跳转、开关、复选、单选、滑杆与行内输入 | `ArrowPreference`、`SwitchPreference`、`CheckboxPreference`、`RadioButtonPreference`、`SliderPreference`、`TextFieldPreference` | 同样[优先用这些 Preference](preferences.md#rows)，包括玻璃弹层内的设置行 |
 | 短文本单选 | `OverlayDropdownPreference` | `GlassDropdownPreference` 自带触发行，传入[菜单采样源](#sampling) |
 | 带说明、图标或分组的选择 | `OverlayDropdownPreference` 或 `OverlaySpinnerPreference`，传 `entry` 或 `entries` | [GlassDropdownPreference](preferences.md#dropdown) 同样支持 `entry` 和 `entries`。需要独立确认或自定义布局时用 `GlassDialog` 或 `GlassBottomSheet` |
 | 菜单与多级操作 | `OverlayDropdownMenu` 等适配锚点的菜单 | 核对 `BoxScope` 下的 `GlassIconDropdownMenu`、`GlassPopup`、`GlassDropdownPopup`、`GlassTransformPopup`、`GlassSecondaryPopup`，按锚点和内容选 |
 | [页面搜索](overlays.md#search) | `SearchBar` 配合 `InputField` 和结果列表 | `GlassSearchOverlay` 配合结果列表，外部填词时传 `queryState` |
 | 筛选当前列表 | 列表上方常驻 `InputField` | 同样保留 `InputField` 和原列表 |
-| 编辑业务数据 | `TextField` | 普通表面用 `TextField`，玻璃弹层内用 `GlassTextField` |
+| 编辑业务数据 | 行内单行设置用 `TextFieldPreference`，其他用 `TextField` | 行内单行设置用 `TextFieldPreference`，普通表面用 `TextField`，玻璃弹层内用 `GlassTextField` |
 | 对话框、底部面板 | `OverlayDialog`、`OverlayBottomSheet` | `GlassDialog`、`GlassBottomSheet`，默认用最外层 `Scaffold` 的弹层宿主。[独立窗口各建宿主](optional.md#window) |
 | 对话框和底部面板内的卡片、输入和[操作](overlays.md#dialogs) | `Card`、`TextField`、`Button` / `TextButton`，面板头部和工具图标用 `IconButton` | `GlassCard`、`GlassTextField`、`GlassDialogButton` + `Text`，面板头部和工具图标用 `GlassIconButton` |
 

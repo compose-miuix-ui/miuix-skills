@@ -58,7 +58,7 @@ python3 .agents/skills/miuix/scripts/starter.py --platform kmp --theme os4 --lay
 
 Merge the generated sources and the Gradle snippet printed to the terminal into an existing Compose module. Replace the starter's English labels with your project's localized resources.
 
-The starter targets [Miuix 0.9.5-rc07](skills/miuix/references/verify.md#sources). Android requires [compile SDK 37.2 or later and a back event host](skills/miuix/references/setup.md#android). For existing projects, see [upgrade notes](skills/miuix/references/verify.md#upgrade).
+The starter targets [Miuix 0.9.5-rc08](skills/miuix/references/verify.md#sources). Android requires [compile SDK 37.2 or later and a back event host](skills/miuix/references/setup.md#android). For existing projects, see [upgrade notes](skills/miuix/references/verify.md#upgrade).
 
 ## Maintain the guides
 

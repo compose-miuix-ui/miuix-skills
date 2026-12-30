@@ -12,12 +12,12 @@
 新工程选择满足要求的 Miuix 版本，各模块保持一致。升级前核对弃用、模块迁移、平台门槛和本地补丁。仅在需要时查阅[同版源码](#sources)。
 
 <a id="upgrade"></a>
-## 升级到 0.9.5-rc07
+## 升级到 0.9.5-rc08
 
 | 检查项 | 迁移要点 |
 | --- | --- |
-| 依赖和[符号](optional.md#symbols) | 统一 Miuix 模块版本。直接使用 `material3-window-size-class` 时自行声明依赖。更新改名或移除的符号：`BankCards` → `BankCardFill`、`BookmarkSelected` → `BookmarkFill`、`SelfieLine1` → `Selfie`、`WeatherForecastPlay` → `StartFill`、`Flashlight` → `FlashlightFill`（保留填充效果），并替换已移除的 `FingerprintFacePassword`（如 `Fingerprint`）。 |
-| [平滑圆角](theme.md#corners) | `GlassShape` 从 `smoothing` 改用 `extension`，同时检查位置参数（`1f` 表示普通圆弧，默认 `1.1f` 为平滑圆角）。自定义 `glassPanel` 回退已裁切，传填色即可。 |
+| 依赖和[符号](optional.md#symbols) | 统一 Miuix 模块版本。直接使用 `material3-window-size-class` 时自行声明依赖。核对改名或移除的 `MiuixIcons.Symbol` 符号（如 `AppSettings` → `SettingsFill`、`HomeScreen` → `HomeFill` 以及已移除的 `Recent`；从 `0.9.5-rc06` 或更早版本升级时，还需处理 `BankCards` → `BankCardFill`、`BookmarkSelected` → `BookmarkFill`、`SelfieLine1` → `Selfie`、`WeatherForecastPlay` → `StartFill`、`Flashlight` → `FlashlightFill`，以及已移除的 `FingerprintFacePassword` 如 `Fingerprint`）。 |
+| [平滑圆角](theme.md#corners) | `GlassShape` 使用 `extension` 代替 `smoothing`，同时检查位置参数（`1f` 表示普通圆弧，默认 `1.1f` 为平滑圆角）。自定义 `glassPanel` 回退已裁切，传填色即可。 |
 | [顶栏和侧栏](layout.md#top-bar) | 手动布局时共用 `MinTopInset`，让顶部按钮、折叠胶囊和搜索区对齐。展开侧栏的底边距和安全区取最大值。 |
 | [底栏](layout.md#bottom-bar) | 独立页面优先用组件默认底距。把当前目的地传给 `GlassNavigationBar`。单独处理 `GlassActionBar` 的操作，保留导航选中项。 |
 | [玻璃下拉](preferences.md#dropdown) | `DropdownEntry` 用于分组，`DropdownItem` 提供说明、图标和逐项禁用。多组共用一个选中值时设置 `collapseOnSelection = true`。 |
@@ -42,7 +42,7 @@
 | 场景 | 操作与预期 |
 | --- | --- |
 | 接入 | 用生成的 Gradle 片段验证源集及消费模块访问 `Settings.mode`。两套模板都有 Preference，纯 OS3 仅用普通组件和 Blur。Android 另查 [AAR 编译门槛、合并清单和返回宿主](setup.md#android)。 |
-| 选型 | 检查开关、滑杆、复选、单选和跳转行是否优先复用 Preference。OS3 中次级或顶栏头部切换使用 `TabRowWithContour`，主级分类条使用 `TabRow`。OS4 的标签栏（`GlassSegmentedTabRow`、`GlassScrollableTabRow` 或 `GlassTabRow`）、下拉、弹窗、面板和菜单均采用目标版本已有的 Glass 封装。双样式切回 OS3 时只创建普通组件；切换中保留选中项、列表位置与输入草稿。 |
+| 选型 | 检查开关、滑杆、复选、单选、行内输入（`TextFieldPreference`）和跳转行是否优先复用 Preference。OS3 中次级或顶栏头部切换使用 `TabRowWithContour`，主级分类条使用 `TabRow`。OS4 的标签栏（`GlassSegmentedTabRow`、`GlassScrollableTabRow` 或 `GlassTabRow`）、下拉、弹窗、面板和菜单均采用目标版本已有的 Glass 封装。双样式切回 OS3 时只创建普通组件；切换中保留选中项、列表位置与输入草稿。 |
 | 主题 | 对已接入存储的应用，连续修改两个字段，等异步回写后重启并核对两个值。分别切换模糊和圆角，检查普通表面、自绘和可配置的玻璃形状。仅用于预览的调整不应改动已保存的偏好。 |
 | Monet | 核对平台色与显式种子色。用同一种子色从 `TonalSpot` 的 2025 切到 `Rainbow`、`Cmf` 再切回，显示值依次为 2021、2026、2025。 |
 | Android 宿主 | 按实际入口打开名称弹窗，系统返回后重开。让应用与系统使用相反的明暗模式，确认系统栏图标清晰。在明暗模式下分别核对冷启动遮罩与多任务卡片（含应用内覆盖主题时），确认启动明暗与多任务表面和当前主题保持一致。切换语言或旋转后，核对偏好、详情栈、草稿、触摸和键盘输入。混合 View 宿主检查 Insets 与 IME 回调。 |
@@ -90,10 +90,10 @@
 <a id="sources"></a>
 ## 按需核对上游源码
 
-操作步骤和 Kotlin 示例已随技能安装。下列链接指向 Miuix [v0.9.5-rc07](https://github.com/compose-miuix-ui/miuix/tree/v0.9.5-rc07)（[fd21be92](https://github.com/compose-miuix-ui/miuix/commit/fd21be92e00c385788c02f24e6f3eb75209f5a6f)），不是包内文件。若应用解析到其他版本，改查对应标签或提交，不以 `main` 为准。
+操作步骤和 Kotlin 示例已随技能安装。下列链接指向 Miuix [v0.9.5-rc08](https://github.com/compose-miuix-ui/miuix/tree/v0.9.5-rc08)（[14a5fe7c](https://github.com/compose-miuix-ui/miuix/commit/14a5fe7c8f897f65f3041bc3348b19a1b7fc89cd)），不是包内文件。若应用解析到其他版本，改查对应标签或提交，不以 `main` 为准。
 
-- **构建与兼容性**：[版本目录](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/gradle/libs.versions.toml)、[接入指南](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/docs/zh_CN/guide/getting-started.md)
-- **图标与桌面**：[符号图标](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/docs/zh_CN/guide/icons.md)、[窗口接入与 ProGuard](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/docs/zh_CN/guide/miuix-window.md)
-- **导航与布局**：[导航层级与栏位布局](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/example/shared/src/commonMain/kotlin/AppContent.kt)、[边距与顶栏](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/example/shared/src/commonMain/kotlin/utils/PageUtils.kt)
-- **分页手势**：[模式与输入支持](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/docs/zh_CN/guide/utils.md)、[手势接管与嵌套滚动](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/miuix-ui/src/commonMain/kotlin/top/yukonga/miuix/kmp/utils/PagerGestureUtils.kt)
-- **材质与列表**：[设置页与模糊](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/example/shared/src/commonMain/kotlin/SettingsPage.kt)、[玻璃表面](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/example/shared/src/commonMain/kotlin/GlassPage.kt)、[拼接卡片与接缝](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc07/example/shared/src/commonMain/kotlin/component/GroupedCardItems.kt)
+- **构建与兼容性**：[版本目录](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc08/gradle/libs.versions.toml)、[接入指南](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc08/docs/zh_CN/guide/getting-started.md)
+- **图标与桌面**：[符号图标](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc08/docs/zh_CN/guide/icons.md)、[窗口接入与 ProGuard](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc08/docs/zh_CN/guide/miuix-window.md)
+- **导航与布局**：[导航层级与栏位布局](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc08/example/shared/src/commonMain/kotlin/AppContent.kt)、[边距与顶栏](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc08/example/shared/src/commonMain/kotlin/utils/PageUtils.kt)
+- **分页手势**：[模式与输入支持](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc08/docs/zh_CN/guide/utils.md)、[手势接管与嵌套滚动](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc08/miuix-ui/src/commonMain/kotlin/top/yukonga/miuix/kmp/utils/PagerGestureUtils.kt)
+- **材质与列表**：[设置页与模糊](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc08/example/shared/src/commonMain/kotlin/SettingsPage.kt)、[玻璃表面](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc08/example/shared/src/commonMain/kotlin/GlassPage.kt)、[拼接卡片与接缝](https://github.com/compose-miuix-ui/miuix/blob/v0.9.5-rc08/example/shared/src/commonMain/kotlin/component/GroupedCardItems.kt)

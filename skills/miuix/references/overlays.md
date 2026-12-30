@@ -36,7 +36,7 @@ Follow the app’s conventions. Choose the entry point by how often people searc
 | Search as the main task | Keep the search field visible. Consider a separate search destination if search needs its own back stack or history. |
 | Open search from a settings group | An `ArrowPreference` can describe the scope and open the same search UI. |
 | Filter the current list | Keep an `InputField` above the list. Update the rows in place and retain the title and related controls. |
-| Edit data such as a display name | Use `TextField` on a plain surface or `GlassTextField` inside a [glass overlay](surfaces.md). |
+| Edit data such as a display name | Use `TextFieldPreference` for inline single-line preference rows, `TextField` on a plain surface, or `GlassTextField` inside a [glass overlay](surfaces.md). |
 
 For expandable search on OS3, place `InputField` in `SearchBar` and share `expanded` and `onExpandedChange`. The field supplies the magnifier and clear action. The bar supplies horizontal spacing. For a standalone field, let the page supply that spacing.
 

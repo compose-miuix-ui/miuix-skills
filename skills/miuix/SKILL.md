@@ -7,7 +7,7 @@ description: >-
 
 # Build with Miuix
 
-Identify what people work with, what they do most often, and the outcome they expect. Decide where Back leads, who owns the state, and how much space is available. Then choose components and materials. Examples target `0.9.5-rc07`.
+Identify what people work with, what they do most often, and the outcome they expect. Decide where Back leads, who owns the state, and how much space is available. Then choose components and materials. Examples target `0.9.5-rc08`.
 
 Reuse the app’s existing code or adapt the linked examples in `assets/`. Helpers defined there are not Miuix APIs.
 
@@ -36,7 +36,7 @@ Reply in the user's language unless asked otherwise. Keep API names and identifi
 
 ## Implementation principles
 
-1. **Choose controls by action and surfaces by material.** In both styles, prefer `miuix-preference` for switches, sliders, checkboxes, radio buttons, and navigation rows. Use plain components for OS3. For OS4 bars, tab rows, dialogs, bottom sheets, dropdowns, and menus, check the target version's Glass components first. Reuse what fits and compose only the missing behavior.
+1. **Choose controls by action and surfaces by material.** In both styles, prefer `miuix-preference` for switches, sliders, checkboxes, radio buttons, inline text fields, and navigation rows. Use plain components for OS3. For OS4 bars, tab rows, dialogs, bottom sheets, dropdowns, and menus, check the target version's Glass components first. Reuse what fits and compose only the missing behavior.
 2. **Give each state one owner.** The app stores preferences, the navigation host owns history, the page retains drafts across recreation, and components handle transient feedback. Keep business state across style and window changes. See [state lifetimes](references/setup.md#state).
 3. **Account for each obstruction once.** On the same edge, take the maximum for obstructions measured from the same origin. Add their sizes only when one starts where the other ends. Decide separately whether to change navigation, cap content width, or split into list and detail. Share scroll behavior between the body and top app bar. Use one [overscroll effect](references/layout.md#overscroll) per scrollable region.
 4. **Sample only what's behind the control.** Record the entire sampled region, excluding the control and scrim. Store smooth corners and blur separately. Render what the [device supports](references/theme.md#blur).

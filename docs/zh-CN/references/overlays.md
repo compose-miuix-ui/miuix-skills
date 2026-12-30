@@ -38,7 +38,7 @@
 | 以搜索为主 | 常驻搜索框。搜索需要独立返回栈或历史记录时，可设为独立目的地。 |
 | 从设置分组打开搜索 | 可用 `ArrowPreference` 说明搜索范围，打开同一搜索界面。 |
 | 筛选当前列表 | 在列表上方常驻 `InputField`，原地更新列表，保留标题和相关操作。 |
-| 编辑显示名称等业务数据 | 普通表面用 `TextField`，[玻璃弹层](surfaces.md)内用 `GlassTextField`。 |
+| 编辑显示名称等业务数据 | 行内单行设置用 `TextFieldPreference`，普通表面用 `TextField`，[玻璃弹层](surfaces.md)内用 `GlassTextField`。 |
 
 OS3 展开式搜索把 `InputField` 放进 `SearchBar`，两者共用 `expanded` 和 `onExpandedChange`。输入框自带放大镜和清空操作，搜索栏负责水平留白。独立输入框由页面提供水平留白。
 

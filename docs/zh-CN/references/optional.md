@@ -4,7 +4,7 @@
 
 按需选择[图标样式](#icon-style)、[顶栏操作按钮](#top-bar-actions)、[返回按钮](#back)或[桌面宿主](#window)。[导航与返回栈](navigation.md#nav)可单独接入。
 
-示例使用 `0.9.5-rc07`，`miuixVersion` 与主库同版。下文用 KMP 坐标，纯 Android 和纯 JVM 分别为 Miuix 模块名加 `-android` 和 `-desktop`，见[平台选择](setup.md)。
+示例使用 `0.9.5-rc08`，`miuixVersion` 与主库同版。下文用 KMP 坐标，纯 Android 和纯 JVM 分别为 Miuix 模块名加 `-android` 和 `-desktop`，见[平台选择](setup.md)。
 
 <a id="symbols"></a>
 ## miuix-icons-symbol：查找图标并接入栏位
@@ -18,14 +18,14 @@
 <a id="icon-style"></a>
 ### 按用途选填充或描边
 
-OS3 和 OS4 都先区分[目的地与操作](navigation.md#tabs)。例如“设置”作为底栏或侧栏的常驻入口用 `AppSettings`，作为顶栏操作用 `Settings`。以下是设计建议。
+OS3 和 OS4 都先区分[目的地与操作](navigation.md#tabs)。例如“设置”作为底栏或侧栏的常驻入口用 `SettingsFill`，作为顶栏操作用 `Settings`。以下是设计建议。
 
 | 用途 | 优先风格 | 示例 |
 | --- | --- | --- |
-| 底栏、悬浮底栏和侧栏的导航目的地 | 填充（fill） | 首页 `HomeScreen`、资料 `Profile`、笔记 `NotesFill`、设置 `AppSettings` |
+| 底栏、悬浮底栏和侧栏的导航目的地 | 填充（fill） | 首页 `HomeFill`、资料 `Profile`、笔记 `NotesFill`、设置 `SettingsFill` |
 | 多选时的底栏操作，以及顶栏、工具栏、设置行、菜单、弹窗和底部面板中的图标 | 描边（outline） | 设置 `Settings`、搜索 `Search`、手动输入 `Edit`、OS4 返回 `ChevronBackward` |
 
-- **同组图标**：先按操作含义选符号，再按实际显示尺寸比较轮廓和字重。`AppSettings` 和 `Keyboard` 都是填充图标。与 `Scan`、`Image` 并列的“手动输入”可用描边的 `Edit`。某项缺少对应变体时，优先保留原意，再为整组选择风格相近的图标。当占满画布的方形外框描边符号（如 `Image`）与相邻开放轮廓图标相比显得偏重时，将其放入统一尺寸的居中槽位并微调绘制尺寸或 `Symbol` 字重做光学平衡。
+- **同组图标**：先按操作含义选符号，再按实际显示尺寸比较轮廓和字重。`SettingsFill` 和 `Keyboard` 都是填充图标。与 `Scan`、`Image` 并列的“手动输入”可用描边的 `Edit`。某项缺少对应变体时，优先保留原意，再为整组选择风格相近的图标。当占满画布的方形外框描边符号（如 `Image`）与相邻开放轮廓图标相比显得偏重时，将其放入统一尺寸的居中槽位并微调绘制尺寸或 `Symbol` 字重做光学平衡。
 - **选中状态**：优先用栏组件的指示器和颜色区分选中项。需要用图形表示状态时，为同一操作配对选中和未选中的图标。
 - **宽窄切换**：[共享模板](../../../skills/miuix/assets/Settings.kt)给底栏和侧栏提供同一组图标。OS3 将 `ImageVector` 传给各导航项，见 [NavigationIcons.kt](../../../skills/miuix/assets/examples/NavigationIcons.kt)。OS4 用 `GlassNavigationItem`，见 [OS4 模板](../../../skills/miuix/assets/os4/SettingsShell.kt)。
 

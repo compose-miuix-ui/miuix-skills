@@ -2,7 +2,7 @@
 
 See [Icon styles](#icon-style), [Top app bar actions](#top-bar-actions), [Back buttons](#back), or [Desktop hosts](#window). You can add [navigation and back stacks](navigation.md#nav) separately.
 
-The examples use `0.9.5-rc07`. Keep `miuixVersion` in sync with the main library. The coordinates below are for KMP. For Android-only and JVM-only projects, append `-android` and `-desktop`, respectively, to the Miuix module name. See [Platform selection](setup.md).
+The examples use `0.9.5-rc08`. Keep `miuixVersion` in sync with the main library. The coordinates below are for KMP. For Android-only and JVM-only projects, append `-android` and `-desktop`, respectively, to the Miuix module name. See [Platform selection](setup.md).
 
 <a id="symbols"></a>
 ## miuix-icons-symbol: find icons and use them in bars
@@ -16,14 +16,14 @@ Add `implementation("top.yukonga.miuix.kmp:miuix-icons-symbol:$miuixVersion")`. 
 <a id="icon-style"></a>
 ### Choose filled or outlined icons by purpose
 
-For both OS3 and OS4, first distinguish [destinations from actions](navigation.md#tabs). For example, use `AppSettings` for Settings as a persistent destination in a bottom bar or navigation rail, and `Settings` for a top app bar action. These are design recommendations.
+For both OS3 and OS4, first distinguish [destinations from actions](navigation.md#tabs). For example, use `SettingsFill` for Settings as a persistent destination in a bottom bar or navigation rail, and `Settings` for a top app bar action. These are design recommendations.
 
 | Purpose | Preferred style | Examples |
 | --- | --- | --- |
-| Navigation destinations in bottom bars, floating bottom bars, and navigation rails | Filled | Home `HomeScreen`, Profile `Profile`, Notes `NotesFill`, Settings `AppSettings` |
+| Navigation destinations in bottom bars, floating bottom bars, and navigation rails | Filled | Home `HomeFill`, Profile `Profile`, Notes `NotesFill`, Settings `SettingsFill` |
 | Bottom bar actions during multi-selection and icons in top app bars, toolbars, preference rows, menus, dialogs, and bottom sheets | Outlined | Settings `Settings`, Search `Search`, Manual entry `Edit`, OS4 Back `ChevronBackward` |
 
-- **Icon groups:** Choose symbols for what the actions mean, then compare their outlines and weights at the actual display size. Both `AppSettings` and `Keyboard` are filled. For Manual entry alongside `Scan` and `Image`, you can use the outlined `Edit`. If an icon lacks a matching variant, preserve its meaning first, then choose visually similar icons for the group. When outlined symbols with full-bleed frames (such as `Image`) look heavier than open-contour neighbors, place them in a uniform centered slot and adjust their draw size or `Symbol` weight slightly for optical balance.
+- **Icon groups:** Choose symbols for what the actions mean, then compare their outlines and weights at the actual display size. Both `SettingsFill` and `Keyboard` are filled. For Manual entry alongside `Scan` and `Image`, you can use the outlined `Edit`. If an icon lacks a matching variant, preserve its meaning first, then choose visually similar icons for the group. When outlined symbols with full-bleed frames (such as `Image`) look heavier than open-contour neighbors, place them in a uniform centered slot and adjust their draw size or `Symbol` weight slightly for optical balance.
 - **Selection:** Prefer the bar's indicator and colors to show selection. If the icon itself needs to convey state, pair selected and unselected icons for the same action.
 - **Switching between narrow and wide layouts:** The [shared starter](../assets/Settings.kt) uses the same icons for the bottom bar and navigation rail. OS3 passes an `ImageVector` to each navigation item, as in [NavigationIcons.kt](../assets/examples/NavigationIcons.kt). OS4 uses `GlassNavigationItem`, as in the [OS4 starter](../assets/os4/SettingsShell.kt).
 

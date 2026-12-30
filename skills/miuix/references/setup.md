@@ -4,7 +4,7 @@
 
 Check the UI module, `settings.gradle.kts` and the version catalog. Use `top.yukonga.miuix.kmp:<module>:<version>` with the same version for all Miuix modules. Keep the project's Compose compiler and runtime, and check that the repositories include `google()` and `mavenCentral()`.
 
-The starter targets `0.9.5-rc07`. The [reference build](verify.md#sources) uses Kotlin 2.5.0, Compose Multiplatform 1.13.0 and JDK 21. Match the starter to the [version your project resolves](verify.md#version). For Android, check the [compile SDK and host requirements](#android) first.
+The starter targets `0.9.5-rc08`. The [reference build](verify.md#sources) uses Kotlin 2.5.0, Compose Multiplatform 1.13.0 and JDK 21. Match the starter to the [version your project resolves](verify.md#version). For Android, check the [compile SDK and host requirements](#android) first.
 
 | Project | Source directory | Where to declare dependencies | Example modules |
 | --- | --- | --- | --- |

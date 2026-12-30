@@ -12,6 +12,7 @@
 - **复选**：各项独立切换用 `CheckboxPreference`，传 `checked` 和 `onCheckedChange`。图标放 `startAction`，尾部复选框用 `checkboxLocation = CheckboxLocation.End`。单独使用基础 `Checkbox` 时，二态也用 `checked: Boolean` 和 `onCheckedChange`；由父行处理点击时传 `onCheckedChange = null`。需要半选才用 `state: ToggleableState` 和 `onClick`。
 - **单选**：互斥选项共用一个选中 ID，父容器加 `Modifier.selectableGroup()`。每项由 `RadioButtonPreference` 统一处理点击和角色，外层只负责布局。再次选择当前项可关弹窗，保持原值。
 - **滑杆**：单值用 `SliderPreference`，区间用 `RangeSliderPreference`。用 `valueText` 显示数值，用 `onClick` 打开[精确输入弹窗](#scale)。
+- **行内输入**：直接在设置行中编辑简短单行文本时，用 `TextFieldPreference(state = …, title = …, placeholder = …)`。需要多行输入、字段旁校验提示或显式保存/取消确认时，改用包含 `TextField` 或 `GlassTextField` 的弹窗。
 - **选项变化**：用同一份可见列表计算 `selectedIndex` 和处理回调。空列表禁用入口并说明原因。旧值失效时提示重选，确认后写回稳定 ID。
 
 ### 明确变更何时生效
@@ -102,4 +103,4 @@ ChoiceRows(
 ## 颜色与数值选择
 
 - `ColorPalette` 默认 7 行、12 个色相列，另含 1 个灰度列。传 `includeGrayColumn = false` 可隐藏灰度列。`180.dp` 高度上限仅适用于色块网格，预览、透明度滑杆和间距另占空间。用 `cornerRadius` 调整网格外角。选中圆环按所选色块尺寸自动缩放，不支持隐藏。精确调色用 `ColorPicker`，颜色滑条支持点击轨道和拖动；轻点滑块应保持原值。
-- `NumberPicker` 适合从连续整数中逐项选择。`itemHeight` 表示相邻项的中心间距，默认 `42.dp`。调整间距时同时检查首尾项、选中位置和禁用态文字。
+- `NumberPicker` 适合从连续整数中逐项选择。`itemHeight` 表示相邻项的中心间距，默认 `42.dp`。`onValueChange` 会在拖动经过每一项时回调，松手惯性滚动时立即提交预测目标，中途打断时回退到截停项；回调内保持轻量或只更新草稿。调整 `itemHeight` 时同时检查首尾项、选中位置和禁用态文字。

@@ -15,7 +15,7 @@ import top.yukonga.miuix.kmp.basic.NavigationBar
 import top.yukonga.miuix.kmp.basic.NavigationBarItem
 import top.yukonga.miuix.kmp.icon.MiuixIcons
 import top.yukonga.miuix.kmp.icon.symbol.Back
-import top.yukonga.miuix.kmp.icon.symbol.HomeScreen
+import top.yukonga.miuix.kmp.icon.symbol.HomeFill
 import top.yukonga.miuix.kmp.icon.symbol.More
 import top.yukonga.miuix.kmp.icon.symbol.NotesFill
 import top.yukonga.miuix.kmp.icon.symbol.Search
@@ -76,7 +76,7 @@ fun NotesTabs(
     selected: Int,
     select: (Int) -> Unit
 ) {
-    val home = remember { MiuixIcons.Symbol.HomeScreen.toImageVector() }
+    val home = remember { MiuixIcons.Symbol.HomeFill.toImageVector() }
     val notes = remember { MiuixIcons.Symbol.NotesFill.toImageVector() }
     NavigationBar {
         NavigationBarItem(

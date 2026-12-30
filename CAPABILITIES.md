@@ -31,7 +31,7 @@ Choose `--platform` (`android`, `kmp`, or `jvm`), `--theme` (`os3` or `os4`), an
 | Lay out navigation, forms, or two panes | Use [available space](skills/miuix/references/layout.md) to handle insets, collapsing titles, overscroll on both axes, RTL, and large text. |
 | Switch peer pages | The starter shares one [pager](skills/miuix/references/layout.md#pager) between taps and swipes. Taps use a spring except on an expanded OS4 rail, where they switch immediately. Choose swipe behavior separately. |
 | Diagnose solid fills, ghosting, or seams | Check [bar blur](skills/miuix/references/blur.md), [glass sampling bounds](skills/miuix/references/surfaces.md#sampling), and [joined card fills](skills/miuix/references/groups.md). |
-| Edit preferences | Choose [rows and pickers](skills/miuix/references/preferences.md) for switches, checkboxes, radio buttons, grouped dropdowns, sliders, and exact input. |
+| Edit preferences | Choose [rows and pickers](skills/miuix/references/preferences.md) for switches, checkboxes, radio buttons, grouped dropdowns, sliders, inline text input, and exact input. |
 | Handle overlays and keyboards | Coordinate focus, screen readers, submission, and dismissal for [dialogs, sheets, menus, and search](skills/miuix/references/overlays.md). |
 | Manage detail screens, tabs, and gestures | Give each stack and draft its own identity in the [navigation host](skills/miuix/references/navigation.md). Coordinate predictive back, transition corners, and external entry points. |
 | Select icons or manage windows | Check [optional modules](skills/miuix/references/optional.md) for icon style, direction, accessible names, and overlay ownership across windows. |
@@ -60,7 +60,7 @@ Copy the files listed in each guide into the same package. [Runtime switching](s
 
 From the repository root, run `python3 tests/check.py` offline. It checks document pairs, anchors, local links, source link versions, and code samples. It also checks generator arguments, source directories, dependencies, and protection against overwriting existing output. Review the meaning of conditions, defaults, and exceptions in both languages separately. The skill package excludes `tests/`.
 
-To verify `0.9.5-rc07`, use JDK 21, Android SDK 37.2, and an existing Gradle 9.9.4 wrapper. Choose a new directory. Dependencies resolve from Google Maven and Maven Central by default. If the target version is only available locally, add the local Maven repository to `dependencyResolutionManagement.repositories` in the generated `settings.gradle.kts` before the second command.
+To verify `0.9.5-rc08`, use JDK 21, Android SDK 37.2, and an existing Gradle 9.9.4 wrapper. Choose a new directory. Dependencies resolve from Google Maven and Maven Central by default. If the target version is only available locally, add the local Maven repository to `dependencyResolutionManagement.repositories` in the generated `settings.gradle.kts` before the second command.
 
 ```sh
 python3 tests/prepare.py /tmp/miuix-checks

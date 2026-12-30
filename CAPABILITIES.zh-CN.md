@@ -31,7 +31,7 @@
 | 栏位、表单与双栏 | [可用空间](docs/zh-CN/references/layout.md)决定布局，处理安全区、折叠标题、横纵回弹、RTL 与大字体 |
 | 切换同级页面 | 模板的点击与横滑共用[分页容器](docs/zh-CN/references/layout.md#pager)。OS4 侧栏展开时点击即时切页，其他栏位点击采用弹簧转场。横滑方式单独选择。 |
 | 纯色、重影或接缝 | 核对[普通栏模糊](docs/zh-CN/references/blur.md)、[玻璃采样范围](docs/zh-CN/references/surfaces.md#sampling)和[分组补色](docs/zh-CN/references/groups.md) |
-| 设置与输入 | [Preference 与选择器](docs/zh-CN/references/preferences.md)处理开关、复选、单选、分组下拉、滑杆与精确输入 |
+| 设置与输入 | [Preference 与选择器](docs/zh-CN/references/preferences.md)处理开关、复选、单选、分组下拉、滑杆、行内输入与精确输入 |
 | 表面层级与键盘 | [弹窗、底部面板、菜单和搜索](docs/zh-CN/references/overlays.md)分别处理焦点、读屏、提交和退出 |
 | 详情、多标签与手势 | [导航宿主](docs/zh-CN/references/navigation.md)隔离各栈和草稿，协调预测返回、转场圆角与外部入口 |
 | 符号与窗口 | [可选模块](docs/zh-CN/references/optional.md)说明图标风格、方向、操作名称和多窗口弹层归属 |
@@ -60,7 +60,7 @@
 
 在仓库根目录运行 `python3 tests/check.py`，离线检查双语文档配对、锚点、本地链接、源码链接的版本和代码示例。脚本还检查生成参数、源码目录、依赖和已有输出保护。条件、默认值和例外的含义仍需逐项对照两版审查。`tests/` 位于技能安装包外。
 
-验证 `0.9.5-rc07` 模板时，准备 JDK 21、Android SDK 37.2 和 Gradle 9.9.4。选择一个新目录，使用已有的 Gradle Wrapper。默认从 Google Maven 和 Maven Central 解析依赖；若目标版本仅在本地发布，在生成工程的 `settings.gradle.kts` 中把本地 Maven 仓库加到 `dependencyResolutionManagement.repositories`，再执行第二条命令。
+验证 `0.9.5-rc08` 模板时，准备 JDK 21、Android SDK 37.2 和 Gradle 9.9.4。选择一个新目录，使用已有的 Gradle Wrapper。默认从 Google Maven 和 Maven Central 解析依赖；若目标版本仅在本地发布，在生成工程的 `settings.gradle.kts` 中把本地 Maven 仓库加到 `dependencyResolutionManagement.repositories`，再执行第二条命令。
 
 ```sh
 python3 tests/prepare.py /tmp/miuix-checks

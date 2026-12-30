@@ -68,7 +68,7 @@ def main():
     if args.window and not kmp:
         modules.append("window")
     print("// Merge into the existing Compose module. Align with the project's verified Miuix version.")
-    print('val miuixVersion = "0.9.5-rc07"')
+    print('val miuixVersion = "0.9.5-rc08"')
     if kmp:
         print("kotlin {")
         print("    sourceSets {")

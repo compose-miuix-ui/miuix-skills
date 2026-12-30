@@ -6,7 +6,7 @@
 
 检查 UI 模块、`settings.gradle.kts` 和版本目录。Miuix 坐标为 `top.yukonga.miuix.kmp:<module>:<version>`，各模块使用同一版本。沿用项目的 Compose 编译器和运行时，确认仓库包含 `google()` 和 `mavenCentral()`。
 
-模板基于 `0.9.5-rc07`，[参考构建](verify.md#sources)使用 Kotlin 2.5.0、Compose Multiplatform 1.13.0 和 JDK 21。按[工程实际解析的版本](verify.md#version)适配模板。含 Android 目标时先查[编译 SDK 与宿主要求](#android)。
+模板基于 `0.9.5-rc08`，[参考构建](verify.md#sources)使用 Kotlin 2.5.0、Compose Multiplatform 1.13.0 和 JDK 21。按[工程实际解析的版本](verify.md#version)适配模板。含 Android 目标时先查[编译 SDK 与宿主要求](#android)。
 
 | 工程 | 源码目录 | 依赖写在哪里 | 模块示例 |
 | --- | --- | --- | --- |

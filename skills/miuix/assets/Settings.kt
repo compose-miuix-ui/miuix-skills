@@ -59,8 +59,8 @@ import top.yukonga.miuix.kmp.blur.LayerBackdrop
 import top.yukonga.miuix.kmp.blur.layerBackdrop
 import top.yukonga.miuix.kmp.blur.rememberLayerBackdrop
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.symbol.AppSettings
 import top.yukonga.miuix.kmp.icon.symbol.Profile
+import top.yukonga.miuix.kmp.icon.symbol.SettingsFill
 import top.yukonga.miuix.kmp.material.isRuntimeShaderSupported
 import top.yukonga.miuix.kmp.preference.ArrowPreference
 import top.yukonga.miuix.kmp.preference.SwitchPreference
@@ -103,7 +103,7 @@ internal val modeGroups = listOf(
 internal fun rememberTabIcons() = remember {
     listOf(
         MiuixIcons.Symbol.Profile.toImageVector(),
-        MiuixIcons.Symbol.AppSettings.toImageVector()
+        MiuixIcons.Symbol.SettingsFill.toImageVector()
     )
 }
 

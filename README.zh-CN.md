@@ -58,7 +58,7 @@ python3 .agents/skills/miuix/scripts/starter.py --platform kmp --theme os4 --lay
 
 将新目录中的源码和终端打印的依赖片段合入已有 Compose 模块。将模板的英文文案替换为项目的本地化资源。
 
-模板基于 [Miuix 0.9.5-rc07](docs/zh-CN/references/verify.md#sources)，Android 需要[编译 SDK 37.2 或更高版本及返回事件宿主](docs/zh-CN/references/setup.md#android)。已有项目可先看[升级要点](docs/zh-CN/references/verify.md#upgrade)。
+模板基于 [Miuix 0.9.5-rc08](docs/zh-CN/references/verify.md#sources)，Android 需要[编译 SDK 37.2 或更高版本及返回事件宿主](docs/zh-CN/references/setup.md#android)。已有项目可先看[升级要点](docs/zh-CN/references/verify.md#upgrade)。
 
 ## 维护指南
 
